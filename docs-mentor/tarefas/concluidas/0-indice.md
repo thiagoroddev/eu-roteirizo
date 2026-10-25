@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 25/10/26 18:10 | [`TASK-RF-120`](./2026-10-25--18h10--TASK-RF-120--estudo-humano.md) | RF | Seletor de modo exclusivo no mapa e experiência de desenho integrada | 3/3 de TASK-RF-117 | concluida | nao_requer |
 | 25/10/26 17:39 | [`TASK-DOC-015`](./2026-10-25--17h39--TASK-DOC-015--estudo-humano.md) | DOC | Documentar o produto combinado A* por tempo e Âncoras na Rota do Operador para reimplementação independente de linguagem | - | concluida | nao_requer |
 | 25/10/26 17:10 | [`TASK-RF-119`](./2026-10-25--17h10--TASK-RF-119--estudo-humano.md) | RF | Agrupamento cromático neutro e captura magnética de ordem no redutor | 2/3 de TASK-RF-117 | concluida | nao_requer |
 | 25/10/26 16:45 | [`TASK-RF-118`](./2026-10-25--16h45--TASK-RF-118--estudo-humano.md) | RF | Inferência em curvas e checkpoints de continuidade no trilho rígido | 1/3 de TASK-RF-117 | concluida | nao_requer |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 07/10/26 23:13 | [`TASK-RF-089`](./2026-10-07--23h13--TASK-RF-089--estudo-humano.md) | RF | LaboratoryMap: botões shadcn, camadas padrão e zoom automático no endereço selecionado | 3/4 de TASK-RF-086 | concluida | aprovado |
 | 07/10/26 20:53 | [`TASK-BG-019`](./2026-10-07--20h53--TASK-BG-019--estudo-humano.md) | BG | Respeitar as restricoes de conversao do OSM (no_* e only_*) no roteamento veicular | - | concluida | aprovado |
 | 07/10/26 08:57 | [`TASK-SPIKE-006`](./2026-10-07--08h57--TASK-SPIKE-006--estudo-humano.md) | SPIKE | Laboratorio: prototipo de A* por tempo (velocidade por tipo de via, segundos por conversao a direita, a esquerda e retorno, espera por semaforo do OSM) como motor novo do laboratorio, sem tocar o A* do app, decidindo caminho e ordem pelo menor tempo; validado por cenarios com resposta conhecida (oraculo) onde distancia e tempo escolhem diferente. Se der certo, o tempo entra nos resultados com parcelas a mostra; se nao, descarta e nada muda | - | concluida | nao_requer |
-| 07/10/26 07:44 | [`TASK-RF-088`](./2026-10-07--07h44--TASK-RF-088--estudo-humano.md) | RF | labMapPopups: módulo isolado de popups e marcadores unificados com dados completos e sem IDs crus | 2/4 de TASK-RF-086 | concluida | nao_requer |

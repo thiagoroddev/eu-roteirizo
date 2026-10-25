@@ -2,14 +2,6 @@
 
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
-## Epicos em fatias
-
-| ID | Titulo | Fatias abertas |
-|---|---|---|
-| `TASK-RF-117` | Modo exclusivo de roteirização por gestos e fluidez em interseções | TASK-RF-120 |
-
-> Epico nao se executa: executam-se as fatias. Por isso ele nao entra na fila.
-
 ## Fila
 
 > A ordem da tabela e a ordem de execucao. Ela e calculada, nunca digitada.
@@ -17,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-120` | Seletor de modo exclusivo no mapa e experiência de desenho integrada 🔍 | 3/3 de TASK-RF-117 | importante | normal | M/M | - | RF-79 |
+| | | Nenhuma tarefa na fila | | | | | | |

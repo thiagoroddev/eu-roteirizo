@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Seletor de modo exclusivo no mapa e experiência de desenho integrada",
   "fatia_de": "TASK-RF-117",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -27,7 +27,7 @@
   "criada_em": "25/10/26 16:21",
   "iniciada_em": "25/10/26 17:11",
   "commit_base": "514cd03e01cb08958fd9e266403b7d8e7bbd1c1e",
-  "concluida_em": null,
+  "concluida_em": "25/10/26 18:10",
   "plano": {
     "muda": [
       "src/constants/uiLabels.ts",
@@ -202,16 +202,16 @@
     }
   },
   "achados": [],
-  "validacao": "pendente",
+  "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-25--18h10--TASK-RF-120--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-modo-exclusivo-roteirizacao-por-gestos.md",
     "sha256": "4f04fcd03ba0f4ed0f6bc5bd213874bee62b62943f2964c23a8597e92216a38d",
@@ -254,5 +254,15 @@
     },
     "escopo_examinado": "src/components/map/MapModeToggle.tsx, src/components/map/GestureRouteOverlay.tsx, src/pages/MapPage.tsx, src/constants/uiLabels.ts, src/__tests__/components/map/MapModeToggle.test.tsx, src/__tests__/components/map/GestureRouteOverlay.test.tsx",
     "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Fatia 3 concluída com sucesso: seletor de modo exclusivo no mapa, isolamento de cliques manuais e ocultação do painel no modo de gestos, renderização de grupos neutros com cores vibrantes e contagem, e continuidade do trilho por checkpoints.",
+    "aprendizados": [
+      "A alternância estrita entre modo Clássico e Gestos elimina a sobrecarga cognitiva do usuário e previne a disputa de eventos de toque entre marcadores do Leaflet e o Canvas.",
+      "Projetar a âncora veicular na aresta mais próxima com nearestEdge ao fechar o laço dá retorno visual imediato de onde o caminhão vai parar."
+    ],
+    "limites_conhecidos": [
+      "O traçado do trilho utiliza a malha viária local carregada no cache OSM; em áreas sem grafo viário carregado, opera em fallback euclidiano."
+    ]
   }
 }

@@ -39,4 +39,4 @@
 | `RF-76` | RF | Exibir comparativo pedestre de referencia e overhead veicular na inspecao de trechos | importante | TASK-RF-111 |
 | `RF-77` | RF | Copiar comando CLI de malha local na interface do laboratório | desejavel | TASK-RF-112, TASK-BG-096, TASK-BG-097 |
 | `RF-78` | RF | Roteirização manual por gestos no Meu roteiro: laço livre para agrupar e cursor em trilho rígido na via | importante | TASK-RF-114, TASK-RF-115, TASK-RF-116, TASK-RF-113 |
-| `RF-79` | RF | Modo exclusivo de roteirização por gestos, grupos cromáticos neutros e fluidez em cruzamentos | importante | TASK-RF-118, TASK-RF-119, TASK-RF-117, TASK-RF-120 |
+| `RF-79` | RF | Modo exclusivo de roteirização por gestos, grupos cromáticos neutros e fluidez em cruzamentos | importante | TASK-RF-118, TASK-RF-119, TASK-RF-120, TASK-RF-117 |
