@@ -264,3 +264,39 @@ O componente `src/components/map/GestureRouteOverlay.tsx` renderiza sobre o Leaf
 Planejamento de épico pronto para ser fatiado em tarefas formais (`TASK-RF-...` ou `TASK-SPIKE-...`) via `node mentor.mjs task nova` quando o mantenedor autorizar o início da implementação.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Síntese da Conclusão do Épico
+O épico `TASK-RF-113` cumpriu integralmente seu objetivo de conceber, prototipar e validar no PWA a mecânica de roteirização manual por gestos combinando Agrupamento por Laço Livre (*Lasso*) e Traçado em Trilho Rígido na Malha Viária (*Graph-Constrained Cursor*), dividido e entregue em 3 fatias ortogonais:
+
+1. **Fatia 1 (`TASK-RF-114`):** Núcleo puro de geometria e grafos em TypeScript sem dependências de DOM/React (`src/utils/routing/gestureLasso.ts` e `gestureRail.ts`). Implementou ray-casting em polígonos, indexação reversa de contramão (`createRailGraphIndex`), lookahead de avanço multi-hop e máquina de estados de bloqueio (`BLOCKED_WRONG_WAY`, `BLOCKED_TURN`, `BLOCKED_CURB`) e retração contínua (`RETRACTING`).
+2. **Fatia 2 (`TASK-RF-115`):** Módulo de captura magnética (`src/utils/routing/gestureCapture.ts`) e consolidação no redutor de estado (`routeBuilderReducer`). Gerou âncoras viárias automáticas (`vehicleStop`) na aresta percorrida mais próxima do grupo e ordenação interna a pé (`nearestFirstOrder`).
+3. **Fatia 3 (`TASK-RF-116`):** Camada visual em `<canvas>` HTML5 2D sobreposta ao Leaflet (`src/components/map/GestureRouteOverlay.tsx`) com renderização a 60fps, arbitragem de toque (1 dedo desenha, 2 dedos movem o mapa), acompanhamento automático de borda (*edge panning* a 60fps), tolerância suave a conversões em esquinas (`evaluateIntersectionCandidates`), affordances visuais de sentidos permitidos (setas verdes) e contramãos veiculares (⛔), barra vertical estilo Photoshop/Figma com tooltips e checkpoints automáticos a partir do último ponto roteirizado.
+
+### 2. Validação Real do Usuário e Aprendizados Operacionais
+- **Validação Manual no Navegador:** O usuário validou a experiência completa do protótipo no app real rodando em `http://localhost:5173`.
+- **Sensação de Controle e Feedback:** A mecânica de trilho rígido respeitando a mão de direção e impedindo contramão foi validada e aprovada visualmente.
+- **Armadilhas e Limitações Identificadas para o Próximo Épico:**
+  - *Modos Exclusivos:* Misturar o fluxo padrão de adição sequencial de paradas com a roteirização por gestos gera conflito de expectativas cognitivas. O usuário estabeleceu que deve haver uma escolha clara e mutuamente exclusiva de modo de roteirização ("ou tradicional ou por gestos").
+  - *Navegação em Cruzamentos:* Embora as margens de aproximação tenham sido ampliadas, cruzamentos complexos ainda demandam maior facilidade de inferência do ramo de saída pretendido pelo usuário.
+  - *Identidade Visual de Grupos:* Grupos de laço devem manter distinção puramente cromática sem forçar numerações prévias, deixando a sequência ordinal exclusivamente a cargo do traçado do trilho.
+- O fechamento deste épico foi explicitamente aprovado pelo usuário para permitir o planejamento e abertura de um novo épico focado no Modo Exclusivo de Roteirização por Gestos e refinamento fino das transições viárias.
+
+### 3. Gates do Projeto
+Todas as 3 fatias passaram por 100% dos gates estritos de tipo (`tsc -b`), lint (`eslint .`) e build (`vite build`), além de suítes de testes unitários discriminatórios em Vitest para cada módulo puro e componente.
+
+```json mentor:memoria
+{
+  "resultado": "Épico concluído com sucesso: todas as 3 fatias técnicas entregues, integradas e aprovadas pelo usuário no protótipo funcional PWA.",
+  "aprendizados": [
+    "A separação estrita entre matemática pura de grafos (gestureRail, gestureLasso) e camada visual (canvas 2D overlay) viabilizou 100% de cobertura por testes unitários sem mock complexo de navegador.",
+    "O traçado rígido restrito ao grafo viário provou ser muito superior ao map matching sobre traço livre, conferindo controle e previsibilidade ao usuário.",
+    "A experiência de roteirização por gestos demanda um modo de operação isolado e exclusivo na aplicação para evitar ambiguidade com o criador sequencial de rotas."
+  ],
+  "limites_conhecidos": [
+    "Em determinados cruzamentos fechados, a atração do cursor ainda pode apresentar resistência mecânica ao identificar o ramo pretendido; isso será endereçado no próximo épico com motor de inferência direcional refinado e modo exclusivo."
+  ]
+}
+```
+
