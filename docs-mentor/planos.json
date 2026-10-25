@@ -74,5 +74,13 @@
     "sha256": "4dd66ce54faed1249885391e571806829e2c0ca48cb32588ddbdcc922984a078",
     "secao": null,
     "registrado_em": "21/10/26"
+  },
+  {
+    "id": "PLAN-2026-10-25--epico-modo-exclusi",
+    "titulo": "Épico: Modo Exclusivo de Roteirização por Gestos e Fluidez em Interseções",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-modo-exclusivo-roteirizacao-por-gestos.md",
+    "sha256": "4f04fcd03ba0f4ed0f6bc5bd213874bee62b62943f2964c23a8597e92216a38d",
+    "secao": null,
+    "registrado_em": "25/10/26"
   }
 ]

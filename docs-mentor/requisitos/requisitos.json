@@ -1247,5 +1247,25 @@
     "criado_em": "25/10/26 10:52",
     "implementado_em": "25/10/26 15:37",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-79",
+    "tipo": "RF",
+    "enunciado": "Modo exclusivo de roteirização por gestos, grupos cromáticos neutros e fluidez em cruzamentos",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Modo exclusivo no mapa sem misturar com criação sequencial clássica",
+      "Agrupamento por laço com cores e âncora viária sem ordem de parada inicial",
+      "Numeração de paradas P1, P2... gerada estritamente pela passagem do trilho na âncora",
+      "Checkpoints automáticos por parada salvando o progresso para continuação contínua",
+      "Inferência angular inteligente em esquinas e cruzamentos com transição fluida sem bloqueio indevido de meio-fio"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "25/10/26 16:20",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]

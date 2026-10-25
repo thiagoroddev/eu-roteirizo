@@ -1,0 +1,60 @@
+{
+  "id": "TASK-RF-119",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Agrupamento cromático neutro e captura magnética de ordem no redutor",
+  "fatia_de": "TASK-RF-117",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-118"
+  ],
+  "ordem_motivo": "Sequência técnica: núcleo de curvas no grafo viário > modelo e redutor de grupos neutros > interface e seletor de modos",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-79",
+  "requisitos": [
+    "RF-79"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 16:21",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-modo-exclusivo-roteirizacao-por-gestos.md",
+    "sha256": "4f04fcd03ba0f4ed0f6bc5bd213874bee62b62943f2964c23a8597e92216a38d",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-modo-exclusivo-roteirizacao-por-gestos.md": "4f04fcd03ba0f4ed0f6bc5bd213874bee62b62943f2964c23a8597e92216a38d"
+    }
+  },
+  "plano_do_epico": null
+}
