@@ -38,3 +38,4 @@
 | `RF-75` | RF | Calcular referência cinemática e velocidades equivalentes no inspetor do Laboratório | importante | TASK-RF-105 |
 | `RF-76` | RF | Exibir comparativo pedestre de referencia e overhead veicular na inspecao de trechos | importante | TASK-RF-111 |
 | `RF-77` | RF | Copiar comando CLI de malha local na interface do laboratório | desejavel | TASK-RF-112, TASK-BG-096, TASK-BG-097 |
+| `RF-78` | RF | Roteirização manual por gestos no Meu roteiro: laço livre para agrupar e cursor em trilho rígido na via | importante | TASK-RF-114, TASK-RF-113, TASK-RF-115, TASK-RF-116 |

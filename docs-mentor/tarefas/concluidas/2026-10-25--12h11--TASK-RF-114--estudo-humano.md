@@ -264,3 +264,25 @@ O componente `src/components/map/GestureRouteOverlay.tsx` renderiza sobre o Leaf
 Planejamento de épico pronto para ser fatiado em tarefas formais (`TASK-RF-...` ou `TASK-SPIKE-...`) via `node mentor.mjs task nova` quando o mantenedor autorizar o início da implementação.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas
+- Implementados os módulos puramente matemáticos e desacoplados de interface para roteirização por gestos:
+  - `src/utils/routing/gestureLasso.ts`: ray-casting 2D puro para inclusão de pontos em polígonos, simplificação de traçado e detecção de fechamento do laço.
+  - `src/utils/routing/gestureRail.ts`: índice de arestas reversas (`RailGraphIndex`), ancoragem de cursor e máquina de estados (`stepRailCursor`) com suporte a avanço reto na guia magnética, bloqueio rígido de contramão (`BLOCKED_WRONG_WAY`), conversão proibida (`BLOCKED_TURN`), acesso restrito a veículos (`BLOCKED_NO_MOTOR_VEHICLE`), meio-fio/calçada (`BLOCKED_CURB`) e retração contínua (`RETRACTING`) sem falsos positivos em vias de mão única.
+- 18 testes automatizados em Vitest criados e aprovados:
+  - `src/__tests__/utils/routing/gestureLasso.test.ts` (10 testes)
+  - `src/__tests__/utils/routing/gestureRail.test.ts` (8 testes)
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Congelamento do Cursor na Calçada (`BLOCKED_CURB`):** Quando o usuário puxa o dedo perpendicularmente à via fora do corredor de tolerância (`leashRadiusMeters = 25m`), o cursor não deve atualizar a posição `t` para o meio da quadra puxada; deve congelar exatamente onde estava antes da tentativa inválida, devolvendo o vetor de tentativa para animação de resistência transversal na UI.
+- **Retração em Mão Única (`RETRACTING`):** Retrair o traço puxando o dedo de volta sobre a própria linha de passagem não pode ser interpretado como invasão de contramão. Ao verificar retração sobre `committedPath` antes da validação de arestas de entrada, a máquina de estados desempilha segmentos de forma natural.
+- **Portabilidade para React Native / Skia:** Ambos os módulos foram implementados com zero dependências de DOM, Canvas HTML5, React ou Leaflet, viabilizando importação direta no futuro aplicativo mobile com `@shopify/react-native-skia`.
+
+### 3. Desfecho dos Gates
+- `tipos`: Aprovado (`tsc -b`).
+- `lint`: Aprovado (`eslint .` com conformidade Prettier).
+- `build`: Aprovado (`tsc -b && vite build` em 3.38s).
+- `criterios`: Todos os 8 critérios de aceite da tarefa foram verificados e comprovados via testes no Vitest com código de saída 0.
+

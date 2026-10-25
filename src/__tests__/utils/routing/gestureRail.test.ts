@@ -1,0 +1,198 @@
+import { describe, it, expect } from "vitest";
+import { createRailGraphIndex, initRailCursor, stepRailCursor } from "../../../utils/routing/gestureRail";
+import type { RoadGraph } from "../../../utils/routing/graph";
+
+describe("gestureRail · createRailGraphIndex", () => {
+  it("indexa arestas de entrada para todos os nós de destino", () => {
+    // Grafo sintético:
+    // A -> B (mão única)
+    // B <-> C (mão dupla)
+    const graph: RoadGraph = {
+      coords: new Map([
+        ["A", { lat: 0, lng: 0 }],
+        ["B", { lat: 0, lng: 0.001 }],
+        ["C", { lat: 0, lng: 0.002 }],
+      ]),
+      adj: new Map([
+        ["A", [{ to: "B", weight: 111, wayName: "Rua 1", wayId: 1 }]],
+        ["B", [{ to: "C", weight: 111, wayName: "Rua 2", wayId: 2 }]],
+        ["C", [{ to: "B", weight: 111, wayName: "Rua 2", wayId: 2 }]],
+      ]),
+    };
+
+    const index = createRailGraphIndex(graph);
+
+    // A não tem entradas
+    expect(index.incomingByNode.get("A") ?? []).toHaveLength(0);
+
+    // B tem entrada de A e de C
+    const incB = index.incomingByNode.get("B") ?? [];
+    expect(incB.map((e) => e.from).sort()).toEqual(["A", "C"]);
+
+    // C tem entrada apenas de B
+    const incC = index.incomingByNode.get("C") ?? [];
+    expect(incC.map((e) => e.from)).toEqual(["B"]);
+  });
+});
+
+describe("gestureRail · stepRailCursor State Machine", () => {
+  // Cenário de teste:
+  //      D (0, 0.001, lat +0.001)
+  //      ^
+  //      | (D -> B mão única contra B)
+  // A -> B -> C (A->B->C mão única leste)
+  //      |
+  //      v
+  //      E (conversão proibida de A para E em B)
+  const syntheticGraph: RoadGraph = {
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: 0.001 }], // ~111m a leste de A
+      ["C", { lat: 0, lng: 0.002 }], // ~111m a leste de B
+      ["D", { lat: 0.001, lng: 0.001 }], // ~111m ao norte de B
+      ["E", { lat: -0.001, lng: 0.001 }], // ~111m ao sul de B
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 111, wayName: "Av Central", wayId: 10 }]],
+      [
+        "B",
+        [
+          { to: "C", weight: 111, wayName: "Av Central", wayId: 10 },
+          { to: "E", weight: 111, wayName: "Rua Sul", wayId: 30 },
+        ],
+      ],
+      ["C", []],
+      // D -> B é mão única descendo para B. Não existe B -> D.
+      ["D", [{ to: "B", weight: 111, wayName: "Rua Norte", wayId: 20 }]],
+      ["E", []],
+    ]),
+    turnRestrictions: {
+      byNode: new Map([
+        [
+          "B",
+          [
+            // no_right_turn de way 10 para way 30 em B
+            { fromWay: 10, toWay: 30, only: false },
+          ],
+        ],
+      ]),
+      byViaWay: new Map(),
+    },
+  };
+
+  const railIndex = createRailGraphIndex(syntheticGraph);
+
+  it("inicia o cursor sobre a aresta mais próxima do ponto de partida", () => {
+    const state = initRailCursor({ lat: 0, lng: 0.0001 }, syntheticGraph);
+    expect(state.activeEdge).not.toBeNull();
+    expect(state.activeEdge?.from).toBe("A");
+    expect(state.activeEdge?.to).toBe("B");
+    expect(state.committedPath).toHaveLength(0);
+    expect(state.status).toBe("IDLE");
+  });
+
+  it("desliza reto dentro da guia magnética na quadra ativa (0 < t < 1)", () => {
+    let state = initRailCursor({ lat: 0, lng: 0 }, syntheticGraph);
+
+    // Puxa o dedo a meio caminho de A até B, levemente deslocado lateralmente (~5m norte)
+    const pointer = { lat: 0.000045, lng: 0.0005 };
+    state = stepRailCursor(state, pointer, syntheticGraph, railIndex, { leashRadiusMeters: 25 });
+
+    expect(state.status).toBe("ADVANCING");
+    expect(state.activeEdge?.from).toBe("A");
+    expect(state.activeEdge?.to).toBe("B");
+    expect(state.activeEdge?.t).toBeCloseTo(0.5, 1);
+    // A linha desenhada no activeEdge.point permanece sobre o segmento (lat = 0)
+    expect(state.activeEdge?.point.lat).toBeCloseTo(0, 5);
+    expect(state.activeEdge?.point.lng).toBeCloseTo(0.0005, 4);
+    expect(state.committedPath).toHaveLength(0);
+  });
+
+  it("bloqueia em BLOCKED_CURB se puxar lateralmente para fora da guia sem cruzamento", () => {
+    let state = initRailCursor({ lat: 0, lng: 0 }, syntheticGraph);
+
+    // 1. Primeiro avança até a metade da quadra
+    state = stepRailCursor(state, { lat: 0, lng: 0.0005 }, syntheticGraph, railIndex);
+    expect(state.activeEdge?.t).toBeCloseTo(0.5, 1);
+
+    // 2. Agora puxa lateralmente para o norte por 50 metros (além dos 25m de guia)
+    const pointerOut = { lat: 0.00045, lng: 0.0005 };
+    state = stepRailCursor(state, pointerOut, syntheticGraph, railIndex, { leashRadiusMeters: 25 });
+
+    expect(state.status).toBe("BLOCKED_CURB");
+    expect(state.blockedAttemptVector).not.toBeNull();
+    expect(state.blockedAttemptVector?.reasonLabel).toBe("Fora da via");
+    // t congela onde estava (0.5), não pula para frente nem se perde
+    expect(state.activeEdge?.t).toBeCloseTo(0.5, 1);
+  });
+
+  it("bloqueia em BLOCKED_WRONG_WAY ao tentar entrar em contramão no cruzamento B", () => {
+    let state = initRailCursor({ lat: 0, lng: 0 }, syntheticGraph);
+
+    // Puxa em direção ao norte a partir de B (em direção a D, onde só existe D -> B)
+    const pointerNorth = { lat: 0.0008, lng: 0.001 };
+    state = stepRailCursor(state, pointerNorth, syntheticGraph, railIndex);
+
+    expect(state.status).toBe("BLOCKED_WRONG_WAY");
+    expect(state.activeEdge?.from).toBe("A");
+    expect(state.activeEdge?.to).toBe("B");
+    expect(state.activeEdge?.t).toBe(1);
+    expect(state.blockedAttemptVector?.reasonLabel).toBe("Contramão");
+    // Não avança para D nem cria curva
+    expect(state.committedPath).toHaveLength(0);
+  });
+
+  it("bloqueia em BLOCKED_TURN quando a conversão for proibida em B", () => {
+    let state = initRailCursor({ lat: 0, lng: 0 }, syntheticGraph);
+
+    // Puxa em direção ao sul (E), proibido pela restrição turnRestrictions
+    const pointerSouth = { lat: -0.0008, lng: 0.001 };
+    state = stepRailCursor(state, pointerSouth, syntheticGraph, railIndex);
+
+    expect(state.status).toBe("BLOCKED_TURN");
+    expect(state.activeEdge?.from).toBe("A");
+    expect(state.activeEdge?.to).toBe("B");
+    expect(state.activeEdge?.t).toBe(1);
+    expect(state.blockedAttemptVector?.reasonLabel).toBe("Conversão proibida");
+  });
+
+  it("avança para B -> C e empilha A -> B em committedPath ao seguir o fluxo permitido", () => {
+    let state = initRailCursor({ lat: 0, lng: 0 }, syntheticGraph);
+
+    // Puxa em direção a C (leste de B)
+    const pointerEast = { lat: 0, lng: 0.0015 };
+    state = stepRailCursor(state, pointerEast, syntheticGraph, railIndex);
+
+    expect(state.status).toBe("ADVANCING");
+    expect(state.committedPath).toHaveLength(1);
+    expect(state.committedPath[0]).toEqual({
+      from: "A",
+      to: "B",
+      wayId: 10,
+      wayName: "Av Central",
+      distanceMeters: 111,
+    });
+    expect(state.activeEdge?.from).toBe("B");
+    expect(state.activeEdge?.to).toBe("C");
+    expect(state.activeEdge?.t).toBeCloseTo(0.5, 1);
+  });
+
+  it("recolhe o caminho (RETRACTING) ao puxar o dedo de volta sobre a própria linha", () => {
+    let state = initRailCursor({ lat: 0, lng: 0 }, syntheticGraph);
+
+    // 1. Avança até o meio de B -> C
+    state = stepRailCursor(state, { lat: 0, lng: 0.0015 }, syntheticGraph, railIndex);
+    expect(state.committedPath).toHaveLength(1);
+    expect(state.activeEdge?.from).toBe("B");
+
+    // 2. Puxa de volta para o meio de A -> B
+    state = stepRailCursor(state, { lat: 0, lng: 0.0005 }, syntheticGraph, railIndex);
+
+    expect(state.status).toBe("RETRACTING");
+    // Desempilhou A -> B de committedPath e voltou a ser o activeEdge
+    expect(state.committedPath).toHaveLength(0);
+    expect(state.activeEdge?.from).toBe("A");
+    expect(state.activeEdge?.to).toBe("B");
+    expect(state.activeEdge?.t).toBeCloseTo(0.5, 1);
+  });
+});

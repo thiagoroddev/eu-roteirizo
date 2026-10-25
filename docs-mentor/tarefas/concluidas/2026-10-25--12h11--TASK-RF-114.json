@@ -1,0 +1,298 @@
+{
+  "id": "TASK-RF-114",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Núcleo puro de gestos: laço livre e cursor em trilho no grafo",
+  "fatia_de": "TASK-RF-113",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "Contratos matemáticos do trilho e laço primeiro; captura e construtor depois; interface e integração por fim",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-78",
+  "requisitos": [
+    "RF-78"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 10:53",
+  "iniciada_em": "25/10/26 10:54",
+  "commit_base": "839f8f86fd47b7168cdbb560a7ed2d7550ada2eb",
+  "concluida_em": "25/10/26 12:11",
+  "plano": {
+    "muda": [
+      "src/utils/routing/gestureLasso.ts",
+      "src/utils/routing/gestureRail.ts",
+      "src/__tests__/utils/routing/gestureLasso.test.ts",
+      "src/__tests__/utils/routing/gestureRail.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "isPointInPolygon detecta corretamente inclusao/exclusao de pontos em poligonos convexos e concavos",
+        "teste": "src/__tests__/utils/routing/gestureLasso.test.ts > gestureLasso · isPointInPolygon (Ray-Casting puro)",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureLasso.test.ts -t 'isPointInPolygon'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureLasso.test.ts (10 tests | 6 skipped) 5ms\n\n Test Files  1 passed (1)\n      Tests  4 passed | 6 skipped (10)\n   Start at  11:23:00\n   Duration  562ms (transform 44ms, setup 105ms, import 17ms, tests 5ms, environment 328ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-0-1792938181244.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      },
+      {
+        "texto": "isLassoClosed detecta fechamento quando ponta final <= 40px do inicio",
+        "teste": "src/__tests__/utils/routing/gestureLasso.test.ts > gestureLasso · simplifyLassoPolygon & isLassoClosed",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureLasso.test.ts -t 'simplifyLassoPolygon & isLassoClosed'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureLasso.test.ts (10 tests | 6 skipped) 6ms\n\n Test Files  1 passed (1)\n      Tests  4 passed | 6 skipped (10)\n   Start at  11:23:19\n   Duration  557ms (transform 44ms, setup 107ms, import 17ms, tests 6ms, environment 327ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-1-1792938200109.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      },
+      {
+        "texto": "createRailGraphIndex indexa corretamente arestas de entrada para todas as vias dirigidas",
+        "teste": "src/__tests__/utils/routing/gestureRail.test.ts > gestureRail · createRailGraphIndex",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureRail.test.ts -t 'createRailGraphIndex'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureRail.test.ts (8 tests | 7 skipped) 5ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 7 skipped (8)\n   Start at  11:23:20\n   Duration  596ms (transform 69ms, setup 113ms, import 41ms, tests 5ms, environment 323ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-2-1792938201547.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      },
+      {
+        "texto": "stepRailCursor avanca reto em quadra ativa dentro da guia magnetica e bloqueia em BLOCKED_CURB fora dela",
+        "teste": "src/__tests__/utils/routing/gestureRail.test.ts > gestureRail · stepRailCursor State Machine > desliza reto dentro da guia magnética na quadra ativa (0 < t < 1)",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureRail.test.ts -t 'guia magnética'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureRail.test.ts (8 tests | 7 skipped) 5ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 7 skipped (8)\n   Start at  11:23:22\n   Duration  585ms (transform 64ms, setup 106ms, import 39ms, tests 5ms, environment 328ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-3-1792938202994.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      },
+      {
+        "texto": "stepRailCursor detecta e bloqueia contramao em cruzamento com status BLOCKED_WRONG_WAY e vetor de tentativa",
+        "teste": "src/__tests__/utils/routing/gestureRail.test.ts > gestureRail · stepRailCursor State Machine > bloqueia em BLOCKED_WRONG_WAY ao tentar entrar em contramão no cruzamento B",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureRail.test.ts -t 'BLOCKED_WRONG_WAY'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureRail.test.ts (8 tests | 7 skipped) 5ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 7 skipped (8)\n   Start at  11:23:23\n   Duration  579ms (transform 63ms, setup 110ms, import 38ms, tests 5ms, environment 324ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-4-1792938204410.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      },
+      {
+        "texto": "stepRailCursor detecta e bloqueia conversao proibida com status BLOCKED_TURN",
+        "teste": "src/__tests__/utils/routing/gestureRail.test.ts > gestureRail · stepRailCursor State Machine > bloqueia em BLOCKED_TURN quando a conversão for proibida em B",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureRail.test.ts -t 'BLOCKED_TURN'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureRail.test.ts (8 tests | 7 skipped) 4ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 7 skipped (8)\n   Start at  11:23:25\n   Duration  589ms (transform 65ms, setup 111ms, import 41ms, tests 4ms, environment 324ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-5-1792938205835.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      },
+      {
+        "texto": "stepRailCursor retrai caminho suavemente com status RETRACTING ao puxar dedo de volta sobre a propria linha",
+        "teste": "src/__tests__/utils/routing/gestureRail.test.ts > gestureRail · stepRailCursor State Machine > recolhe o caminho (RETRACTING) ao puxar o dedo de volta sobre a própria linha",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureRail.test.ts -t 'recolhe o caminho'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureRail.test.ts (8 tests | 7 skipped) 5ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 7 skipped (8)\n   Start at  11:23:26\n   Duration  590ms (transform 66ms, setup 105ms, import 42ms, tests 5ms, environment 330ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-6-1792938207253.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      },
+      {
+        "texto": "stepRailCursor avança para B -> C e empilha A -> B em committedPath ao seguir o fluxo permitido",
+        "teste": "src/__tests__/utils/routing/gestureRail.test.ts > gestureRail · stepRailCursor State Machine > avança para B -> C e empilha A -> B em committedPath ao seguir o fluxo permitido",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureRail.test.ts -t 'avança para B -> C'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-114\n\n ✓ src/__tests__/utils/routing/gestureRail.test.ts (8 tests | 7 skipped) 6ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 7 skipped (8)\n   Start at  11:23:28\n   Duration  588ms (transform 66ms, setup 105ms, import 42ms, tests 6ms, environment 330ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-criterio-7-1792938208696.log",
+          "executado_em": "25/10/26 11:23"
+        }
+      }
+    ],
+    "impacto": "Adiciona modulos puros de calculo geometrico e rastreamento de trilho sem quebrar contratos existentes de roteamento.",
+    "riscos": [
+      "Precisao de ponto flutuante em projecao de vetores",
+      "Casos de arestas reversas em vias duplas paralelas"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediu-se o nucleo matematico puro da roteirizacao por gestos; propoem-se 2 arquivos novos de utilidade e 2 de testes, sem dependencias externas novas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Núcleo puramente geométrico e matemático do laço livre e do cursor em trilho rígido no grafo com bloqueio em contramão/meio-fio",
+      "porque": "Isola contratos puros de grafo e polígonos para testes unitários determinísticos e portabilidade direta ao React Native antes da UI"
+    },
+    "decisoes_aplicaveis": [
+      "ADR-001",
+      "ADR-002",
+      "ADR-013"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/utils/routing/graph.ts",
+        "src/utils/routing/match.ts",
+        "src/utils/routing/geo.ts"
+      ],
+      "novos": [
+        {
+          "caminho": "src/utils/routing/gestureLasso.ts",
+          "motivo": "Logica pura de poligono fechado e ray-casting para agrupamento livre"
+        },
+        {
+          "caminho": "src/utils/routing/gestureRail.ts",
+          "motivo": "Maquina de estados pura de cursor em trilho rigido no grafo com bloqueio em contramao"
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação em ondas e formalização do plano técnico.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Diretrizes de grafo viário dirigido, manobras e geometria.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Construção do índice de arestas e restrições de manobra do trilho.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Engenharia de testes determinísticos para grafo sintético em Vitest.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "M",
+      "complexidade": "Alta",
+      "dimensao_dominante": "profundidade_raciocinio",
+      "perfil": "avancado",
+      "effort": "alto"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "25/10/26 11:21",
+      "commit_execucao": "839f8f86fd47b7168cdbb560a7ed2d7550ada2eb",
+      "arvore_hash": "bd1bc7c1b4aa9d8f084b71a3351ffebeb59a25e8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-tipos-1792938077405.log",
+      "chave_cache": "7e7729a802c806c57d54a7235ecfcf0e15f691761c56b560884b6ce42f6e617b",
+      "digest_insumos": "bd1bc7c1b4aa9d8f084b71a3351ffebeb59a25e8",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "25/10/26 11:21",
+      "commit_execucao": "839f8f86fd47b7168cdbb560a7ed2d7550ada2eb",
+      "arvore_hash": "bd1bc7c1b4aa9d8f084b71a3351ffebeb59a25e8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-lint-1792938104977.log",
+      "chave_cache": "390e8d8f8a8b432735094dc731783ef8c2037490918b64ac4bd6999c69024d78",
+      "digest_insumos": "bd1bc7c1b4aa9d8f084b71a3351ffebeb59a25e8",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "25/10/26 11:22",
+      "commit_execucao": "839f8f86fd47b7168cdbb560a7ed2d7550ada2eb",
+      "arvore_hash": "bd1bc7c1b4aa9d8f084b71a3351ffebeb59a25e8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-114-build-1792938123344.log",
+      "chave_cache": "36614ac3bbd7b1507664364f32855ffd030ef7a96992baa980ffd2cf83e3cfee",
+      "digest_insumos": "bd1bc7c1b4aa9d8f084b71a3351ffebeb59a25e8",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-25--12h11--TASK-RF-114--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md",
+    "sha256": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7"
+    }
+  },
+  "revisao_de_task": {
+    "em": "25/10/26 12:11",
+    "commit_base": "839f8f86fd47b7168cdbb560a7ed2d7550ada2eb",
+    "digest_do_codigo": "d98ded18323ea66586e5a128a4029b1c1db88218bbdaa7e4b59dd572caa1eac2",
+    "duracao_ms": 1468,
+    "linhas_adicionadas": 905,
+    "arquivos": [
+      "src/__tests__/utils/routing/gestureLasso.test.ts",
+      "src/__tests__/utils/routing/gestureRail.test.ts",
+      "src/utils/routing/gestureLasso.ts",
+      "src/utils/routing/gestureRail.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Implementação do núcleo de gestos em src/utils/routing/gestureLasso.ts e gestureRail.ts, com testes unitários cobrindo ray-casting, simplificação, detecção de fechamento, índice de arestas e máquina de estados com bloqueios em contramão, conversão proibida e calçada.",
+    "achados": []
+  }
+}
