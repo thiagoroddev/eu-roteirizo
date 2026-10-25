@@ -135,6 +135,7 @@ Conferido em 17/10/26: a malha do teste A (Ipanema) deu 855 nós, o mesmo númer
 | `cheapest-insertion-road-v1` | Inserção Mais Econômica | Constrói a rota minimizando o desvio marginal (detour) no circuito |
 | `two-opt-directed-v1` | 2-opt Dirigido | Refinador local que testa inversões de arcos com recálculo dirigido |
 | `relocate-road-v1` | Realocação Direta (Relocate) | Refinador que move paradas isoladas sem inverter sentidos de mão única |
+| `operator-route-anchors-v1` | Âncoras na Rota do Operador | Forma paradas, âncoras e ordem por tempo modelado; sua especificação conjunta com o A* por tempo está em [Âncoras na Rota do Operador](algorithms/operatorRouteAnchors.md) |
 | `spike-individual-lab-v1` | Spike-003 Individual Lab | Adaptador da heurística histórica (Multi-Start NN + 2-opt) |
 
 ---

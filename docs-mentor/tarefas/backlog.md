@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| | | Nenhuma tarefa na fila | | | | | | |
+| 1 | `TASK-DOC-015` | Documentar o produto combinado A* por tempo e Âncoras na Rota do Operador para reimplementação independente de linguagem 🔍 | - | importante | normal | M/M | - | titulo-autossuficiente |

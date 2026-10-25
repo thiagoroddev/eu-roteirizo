@@ -4,9 +4,9 @@
   "tipo": "DOC",
   "titulo": "Documentar o produto combinado A* por tempo e Âncoras na Rota do Operador para reimplementação independente de linguagem",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
-  "perfil": null,
+  "perfil": "completo",
   "valor": "importante",
   "urgencia": "normal",
   "esforco": {
@@ -15,33 +15,211 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "25/10/26 16:56",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "25/10/26 16:58",
+  "commit_base": "7f87ebe558cf12eb160f73b848daed2c000d4c32",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md - consolidar a explicação existente da receita com a especificação operacional do motor A* por tempo e do fluxo integrado; incluir contrato de dados, fórmulas, parâmetros, pseudocódigo, exemplos sintéticos reproduzíveis, limitações, proveniência e mapa entre regras e fontes de código/teste.",
+      "__utilidades-back-office__/routing-lab/README.md - acrescentar entrada/link para a especificação combinada no catálogo do laboratório.",
+      "docs-mentor/tarefas/abertas/TASK-DOC-015.json - registrar plano, critérios, impacto, riscos, validação, decisões, reuso, skills e avaliação da tarefa.",
+      "docs-mentor/tarefas/abertas/TASK-DOC-015.md - preservar integralmente o implementation_plan aprovado e registrar o desfecho quando a execução terminar.",
+      "docs-mentor/contexto.json - artefato gerado pelo Mentor ao atualizar a contagem/estado da tarefa.",
+      "docs-mentor/tarefas/backlog.md - índice gerado pelo Mentor ao abrir a tarefa.",
+      "docs-mentor/tarefas/reserva.md - fila gerada pelo Mentor ao mover a tarefa da reserva para o ciclo."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A especificação descreve o percurso dos dados do grafo e do cenário até a matriz de caminhos, a construção de âncoras e a sequência final, indicando contratos de entrada e saída de cada parte e como selecionar o provedor A* por tempo para reproduzir a combinação.",
+        "teste": "Revisão cruzada da seção de fluxo contra __utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts, __utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts e __utilidades-back-office__/routing-lab/core/registry.ts; documentação cobre o contrato sem depender de tipos TypeScript."
+      },
+      {
+        "texto": "A busca por tempo tem descrição suficiente para implementação independente: estado de busca, transições dirigidas e restrições, custos e unidades, função heurística, A* par-a-par, Dijkstra um-para-muitos, busca em sequência com estado de chegada, retornos sem caminho, parcelas e eventos. O texto separa segundos efetivos de penalidades de busca.",
+        "teste": "Matriz de rastreabilidade do documento contra __utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts e __utilidades-back-office__/routing-lab/providers/timeCostSettings.ts; conferir casos nos testes timeAwareAStar.test.ts: custo contra Dijkstra, restrições OSM, agrupamento de semáforos, proteções fora da duração, continuidade entre pernas e sem caminho."
+      },
+      {
+        "texto": "A receita e sua interação com o motor estão descritas de ponta a ponta: candidatas de âncora, custo a pé, matriz dirigida de veículo, função objetivo, construção, vizinhanças, perturbações, semente, limites, orçamento, avaliação e diagnósticos; as premissas e os valores padrão são identificados com suas unidades e origem.",
+        "teste": "Matriz de rastreabilidade do documento contra __utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts, algorithms/operatorRouteAnchors.test.ts, providers/timeAwareRoadProvider.ts e core/registry.ts; cobrir os casos de âncora no cruzamento, transversal, caminhada curta na mesma rua, canteiro central, grupo por tempo total, reprodução dos testes A/E e determinismo/orçamento."
+      },
+      {
+        "texto": "O documento fornece exemplos determinísticos com entradas e resultados intermediários/finais derivados de fixtures existentes, e define equivalência numérica e desempates com honestidade: não promete igualdade bit a bit quando a ordem de iteração, o gerador aleatório ou a aritmética flutuante não forem contratos explícitos.",
+        "teste": "Conferir cada exemplo contra as fixtures e asserções nomeadas em timeAwareAStar.test.ts e operatorRouteAnchors.test.ts; demonstrar que se pode conferir validade, custo, rota/âncoras e critérios de aceitação sem rede."
+      },
+      {
+        "texto": "Limitações, estimativas e eficiência são separadas de fatos medidos; a revisão de código de referência é identificada e o README do laboratório aponta para a especificação canônica.",
+        "teste": "node mentor.mjs verificar para links e integridade documental; revisão textual confirma revisão-base 7f87ebe558cf12eb160f73b848daed2c000d4c32, referências resolvíveis, alegações de desempenho com fonte/condição e atualização do índice."
+      }
+    ],
+    "pedido_original": "Crie uma tarefa para documentar como funciona o motor A* por tempo e a receita “Âncoras na Rota do Operador” em nível que permita estudar e recriar do zero perfeitamente em outras linguagens. Os dois funcionam em conjunto; o resultado eficiente depende da combinação, então o produto é a junção dos dois.",
+    "solucao_sugerida": "Uma especificação de engenharia integrada, suficientemente completa para reimplementação independente de linguagem, que trate motor e receita como um único produto.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Especificações de algoritmos em uma fonte canônica integrada, com contratos, pseudocódigo independente de linguagem, unidades, exemplos, casos-limite e rastreabilidade para código/testes.",
+        "pegaria_o_caso": "Sim. Preserva a relação entre motor e receita, essencial para compreender o resultado e reconstruí-lo, enquanto deixa a implementação atual como fonte verificável.",
+        "custo": "Exige revisão minuciosa da especificação contra vários módulos e manutenção quando o comportamento mudar."
+      },
+      {
+        "pratica": "Separar em duas especificações modulares, uma para o motor e outra para a receita, com contratos e links de integração.",
+        "pegaria_o_caso": "Parcialmente. Facilita estudo isolado e ownership, mas a integração pode ficar implícita ou divergir entre documentos; neste caso o mantenedor pediu explicitamente o produto combinado.",
+        "custo": "Mais artefatos e revisões coordenadas; risco maior de desatualização entre as duas partes."
+      },
+      {
+        "pratica": "Criar uma implementação de referência em pseudocódigo executável ou uma segunda linguagem junto com testes de paridade.",
+        "pegaria_o_caso": "Pode comprovar portabilidade de forma mais forte, mas ultrapassa o pedido atual de documentação e duplica lógica antes de haver uma linguagem-alvo para validar.",
+        "custo": "Nova implementação, ambiente e manutenção; exigiria escopo e validação próprios."
+      }
+    ],
+    "problema_canonico": "Caminho mais rápido em grafo dirigido com custos de conversão e restrições dependentes do caminho (estado expandido em A*); combinado com uma heurística de localização de paradas/âncoras e ordenação de tour com caminhada — variante operacional do problema de covering tour/park-and-walk. Esses nomes descrevem a decomposição, não afirmam ótimo global para a receita.",
+    "discordancia": {
+      "o_que_faria_diferente": "Manteria uma especificação canônica única no documento já existente da receita e acrescentaria apenas o link no README, preservando módulos como capítulos e contratos explícitos. Implementaria uma segunda linguagem só depois, se houver linguagem-alvo e objetivo de portabilidade executada.",
+      "o_que_preocupa": "O documento atual já é extenso e mistura histórico de origem com comportamento. Expandir sem separar claramente algoritmo atual, rationale histórico e fatos medidos pode torná-lo difícil de manter; alguns exemplos reais no documento atual podem envelhecer. Mitigar com sumário, revisão-base e mapa fonte-regra-teste; usar exemplos sintéticos e rotular medições históricas.",
+      "o_que_existe_pronto_80_porcento": "O próprio operatorRouteAnchors.md já explica boa parte da receita; o código e testes do A* e do provedor fornecem contratos e oráculos. OSRM inspira a fórmula de conversão e o projeto já tem Valhalla como motor alternativo, mas nenhum deles contém a receita específica de âncoras/caminhada do operador nem substitui a especificação desta combinação."
+    },
+    "impacto": "Documentação e navegação interna do routing-lab. Nenhuma alteração de comportamento, custo, seleção, agrupamento, ranking ou motor do produto. Os leitores passam a ter uma referência canônica para estudar e portar a composição; o documento precisará acompanhar futuras mudanças nos algoritmos.",
+    "riscos": [
+      "Especificação pode divergir de um código que já sofreu evolução; mitigação: registrar SHA-base da revisão, mapa de evidência para arquivos/símbolos/testes e afirmar que a implementação atual é a referência.",
+      "“A* por tempo” pode ser interpretado como trânsito dinâmico por hora; o motor atual usa custos estáticos configuráveis estimados por classe de via, conversão e semáforo; explicitar essa distinção.",
+      "O custo minimizado internamente inclui proteções que não entram na duração reportada; omitir essa diferença induziria uma reimplementação incorreta.",
+      "Desempates e sequência exata podem variar entre linguagens por ordenação de coleções, precisão de ponto flutuante e RNG; documentar os comparadores, epsilon e semente onde forem contratos e usar equivalência por invariantes/custo quando a ordem não for garantida.",
+      "Resultados de velocidade observados em malhas sintéticas ou romaneios específicos não generalizam para outro aparelho/cidade; qualificar tamanho da instância, ambiente e origem e separar medição de expectativa.",
+      "A instalação do worktree reportou 9 vulnerabilidades npm (1 baixa, 3 moderadas, 5 altas) e scripts de esbuild/puppeteer sem cobertura de allowScripts. Sem auditoria de pacotes/caminhos, isso é indício a reportar, não atribuição de vulnerabilidade explorável a esta tarefa."
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram uma especificação conjunta para reimplementação independente de linguagem; propõe-se consolidar a documentação já existente em __utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md e inserir um link no README. A implementação atual já documenta substancialmente a receita; o novo trabalho completa o motor e a integração em um artefato canônico. Isso é do tamanho do pedido porque altera só dois documentos existentes, sem adicionar runtime, pacote, algoritmo, implementação em outra linguagem ou benchmark.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "revisao_documental",
+      "porque_nao_automatizado": "A entrega especifica algoritmos existentes; um teste que procure frases não demonstra fidelidade nem portabilidade. A validação é revisão cruzada regra por regra contra fontes de código e fixtures, complementada por node mentor.mjs verificar para links/integridade. Não adicionar nem executar testes de produto nesta tarefa documental.",
+      "roteiro": "Revisar a especificação usando o mapa fonte-regra-teste; conferir exemplos contra fixtures atuais, sem rede; rodar node mentor.mjs verificar após editar. Não declarar gate de suíte do produto aprovado por essa checagem documental.",
+      "artefato": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md",
+      "casos": "timeAwareAStar.test.ts e operatorRouteAnchors.test.ts são evidências existentes para rastreabilidade, não uma solicitação de nova suíte."
+    },
+    "composicao": null,
+    "versao": 2,
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "A especificação descreve a malha viária OSM dirigida e o uso local do grafo atual como contrato de entrada do motor; não muda a origem nem o serviço de roteamento.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-013",
+        "aplicacao": "A validação e os exemplos são offline e usam fixtures; a tarefa não adiciona teste automatizado com rede.",
+        "excecoes": null
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md - explicação existente de origem, candidatas, objetivo, busca e limitações da receita.",
+        "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts e timeAwareAStar.test.ts - comportamento e exemplos do motor.",
+        "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts e timeCostSettings.ts - integração, map-matching, preparação e parâmetros.",
+        "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts e operatorRouteAnchors.test.ts - algoritmo, parâmetros, fixtures e casos de aceitação.",
+        "__utilidades-back-office__/routing-lab/core/registry.ts, recipe.ts, runner.ts, formulas/presets.ts e README.md - seleção, capacidades, fórmula e ciclo de execução."
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano individual, mérito técnico proporcional, inventário de reuso, competências e avaliação multidimensional.",
+          "origem": ".agents/skills/planejamento/SKILL.md e .mentor/processos/planejamento.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Verificar as ADRs e restrições vigentes que moldam documentação e roteamento.",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        },
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "Entender a integração motor/receita, objetivo, diagnóstico e evidências do routing-lab.",
+          "origem": ".agents/skills/solvers-de-roteirizacao/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Ler corretamente estado, custos, heurística, otimalidade, determinismo e limitações demonstradas pelos oráculos.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Especificar unidades, direção OSM, conversões, semáforos, geometrias e diferença entre rede veicular e pedestre.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "seguranca-privacidade",
+          "motivo": "Registrar com precisão o alerta do npm ci e distinguir o resumo não triado do resultado indisponível de npm audit.",
+          "origem": ".agents/skills/seguranca-privacidade/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "Documentar o ciclo do provedor e da receita e as evidências do laboratório.",
+          "origem": ".agents/skills/solvers-de-roteirizacao/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Traduzir A* por estado expandido e os oráculos existentes para uma especificação independente de linguagem.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Descrever entradas OSM, grafo dirigido, unidades e caminhos de veículo/pedestre com precisão.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Alta",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "justificativa": "É preciso reconstruir contratos e invariantes de uma busca de caminho com custos dependentes do estado e uma heurística de tour com âncoras, e decidir como expressar equivalência entre linguagens sem falsear as garantias.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Alta",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "justificativa": "Há uma especificação extensa a consolidar, mas 80% do contexto da receita existe e só dois documentos mantidos manualmente mudam; o esforço concentra-se na fidelidade e clareza, sem implementação/runtime adicional.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    }
   },
   "gates": {},
-  "achados": [],
-  "validacao": "nao_requer",
+  "achados": [
+    {
+      "classe": 1,
+      "descricao": "npm ci no worktree reportou 9 vulnerabilidades em dependências (1 baixa, 3 moderadas, 5 altas); a saída não identificou os pacotes ou caminhos afetados. Duas tentativas de npm audit --json falharam ao resolver registry.npmjs.org (EAI_AGAIN), então não foi possível triar os avisos. A instalação também reportou scripts de esbuild@0.28.2 e puppeteer@25.9.0 sem cobertura de allowScripts. Não corrigido por esta tarefa.",
+      "destino": "risco_aceito",
+      "ref": "Aceitação explícita do mantenedor nesta conversa, opção 3: risco aceito sem identificação dos pacotes/advisories e sem correção nesta tarefa."
+    },
+    {
+      "classe": 4,
+      "descricao": "O quadro R2 da documentação existente dizia que não se atravessa cruzamento na mesma rua, enquanto o código permite um cruzamento se a caminhada não passar de 40 m; a divergência foi corrigida na especificação desta tarefa.",
+      "destino": "descartado",
+      "ref": "Corrigido em __utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md, seção 2 e parâmetros da seção 8, conforme operatorRouteAnchors.ts."
+    }
+  ],
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
-  "riscos_aceitos": [],
+  "riscos_aceitos": [
+    "Aceito o risco não triado reportado pelo npm ci: 9 vulnerabilidades em dependências (1 baixa, 3 moderadas, 5 altas), sem pacotes/caminhos identificados porque npm audit --json falhou duas vezes com EAI_AGAIN. Os scripts de esbuild@0.28.2 e puppeteer@25.9.0 também ficaram sem cobertura de allowScripts. Esta aceitação registra a decisão do mantenedor; não afirma que os avisos foram identificados, avaliados quanto à exploração ou corrigidos."
+  ],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "docs-mentor/tarefas/abertas/TASK-DOC-015.md"
 }
