@@ -1263,11 +1263,12 @@
       "Inferência angular inteligente em esquinas e cruzamentos com transição fluida sem bloqueio indevido de meio-fio"
     ],
     "tarefas": [
-      "TASK-RF-118"
+      "TASK-RF-118",
+      "TASK-RF-119"
     ],
     "adr": null,
     "criado_em": "25/10/26 16:20",
-    "implementado_em": "25/10/26 16:45",
+    "implementado_em": "25/10/26 17:10",
     "pendente_de_validacao": false
   }
 ]
