@@ -33,6 +33,17 @@ describe("deliverySettings (RF-007.2 — preferência global de tempo de entrega
     expect(loadDeliverySettings()).toEqual({ deliveryBaseSeconds: 55, deliveryPerPackageSeconds: 20 });
   });
 
+  it("persiste e recupera routingMethod de forma defensiva", () => {
+    saveDeliverySettings({ deliveryBaseSeconds: 60, deliveryPerPackageSeconds: 15, routingMethod: "gestures" });
+    expect(loadDeliverySettings().routingMethod).toBe("gestures");
+
+    saveDeliverySettings({ deliveryBaseSeconds: 60, deliveryPerPackageSeconds: 15, routingMethod: "classic" });
+    expect(loadDeliverySettings().routingMethod).toBe("classic");
+
+    store.set("deliverySettings", JSON.stringify({ routingMethod: "invalid_mode" }));
+    expect(loadDeliverySettings().routingMethod).toBeUndefined();
+  });
+
   it("valor parcial/inválido → cada campo cai no default", () => {
     store.set("deliverySettings", JSON.stringify({ deliveryBaseSeconds: 30 }));
     expect(loadDeliverySettings()).toEqual({ deliveryBaseSeconds: 30, deliveryPerPackageSeconds: DEFAULT_DELIVERY_SETTINGS.deliveryPerPackageSeconds });

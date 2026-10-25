@@ -66,8 +66,21 @@ export const UI_LABELS = {
     PER_PACKAGE_LABEL: "Adicional por pacote extra",
     MINUTES: "minutos",
     SECONDS: "segundos",
+    ROUTING_METHOD_LABEL: "Método de Roteirização",
+    ROUTING_METHOD_HELP: "Define o modo de criação e traçado das rotas no mapa.",
+    ROUTING_METHOD_CLASSIC: "Clássico (Manual por cliques)",
+    ROUTING_METHOD_GESTURES: "Gestos (Laço e trilho magnético)",
     SAVE: "Salvar",
     CANCEL: "Cancelar",
+  },
+  ROUTING_METHOD_ONBOARDING: {
+    TITLE: "Escolha como deseja roteirizar",
+    DESCRIPTION: "Selecione o método padrão para traçar e organizar suas rotas no Meu Roteiro. Você poderá alterar essa preferência a qualquer momento nas Configurações.",
+    CLASSIC_TITLE: "Modo Clássico (Sequencial)",
+    CLASSIC_DESC: "Sequencie paradas ponto a ponto por toques manuais no mapa e monte itinerários ordenados diretamente.",
+    GESTURES_TITLE: "Modo Gestos (Desenho Livre)",
+    GESTURES_DESC: "Circule bolsões de entrega com laço livre para agrupar por cores e conduza o trilho magnético na via para sequenciar.",
+    CONFIRM: "Confirmar e Começar",
   },
   // Diagnóstico da malha viária (TASK-CHORE-006, ADR-010): números das últimas
   // cargas de ruas, legíveis no aparelho (o smoke roda em build de produção).

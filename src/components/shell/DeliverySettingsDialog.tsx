@@ -6,6 +6,7 @@ import { useDeliverySettings } from "../../contexts/DeliverySettingsContext";
 import { clearGraphSamples, readGraphSamples } from "../../services/graphDiagnostics";
 import { clearGraphCache } from "../../services/graphCache";
 import { UI_LABELS } from "../../constants/uiLabels";
+import type { RoutingMethodPreference } from "../../services/deliverySettings";
 
 const S = UI_LABELS.DELIVERY_SETTINGS;
 const D = UI_LABELS.GRAPH_DIAGNOSTICS;
@@ -105,11 +106,16 @@ const minutesToSeconds = (value: string): number => Math.max(0, Math.round((Numb
  */
 export const DeliverySettingsDialog = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
   const { settings, updateSettings } = useDeliverySettings();
+  const [routingMethod, setRoutingMethod] = useState<RoutingMethodPreference>(settings.routingMethod ?? "classic");
   const baseRef = useRef<HTMLInputElement>(null);
   const perPackageRef = useRef<HTMLInputElement>(null);
 
   const handleSave = () => {
-    updateSettings({ deliveryBaseSeconds: minutesToSeconds(baseRef.current?.value ?? ""), deliveryPerPackageSeconds: toSeconds(perPackageRef.current?.value ?? "") });
+    updateSettings({
+      deliveryBaseSeconds: minutesToSeconds(baseRef.current?.value ?? ""),
+      deliveryPerPackageSeconds: toSeconds(perPackageRef.current?.value ?? ""),
+      routingMethod,
+    });
     onOpenChange(false);
   };
 
@@ -135,6 +141,37 @@ export const DeliverySettingsDialog = ({ open, onOpenChange }: { open: boolean; 
               <span className="text-sm text-muted-foreground">{S.SECONDS}</span>
             </div>
           </label>
+
+          <div className="space-y-1.5 border-t border-border pt-3">
+            <span className="text-sm font-medium">{S.ROUTING_METHOD_LABEL}</span>
+            <p className="text-xs text-muted-foreground">{S.ROUTING_METHOD_HELP}</p>
+            <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label={S.ROUTING_METHOD_LABEL}>
+              <button
+                type="button"
+                role="radio"
+                aria-label={S.ROUTING_METHOD_CLASSIC}
+                aria-checked={routingMethod === "classic"}
+                onClick={() => setRoutingMethod("classic")}
+                className={`flex flex-col items-center justify-center rounded-lg border p-2.5 text-center text-xs font-medium transition-all ${
+                  routingMethod === "classic" ? "border-primary bg-primary/10 text-primary ring-1 ring-primary" : "border-border bg-card text-muted-foreground hover:bg-accent/40"
+                }`}
+              >
+                <span>{S.ROUTING_METHOD_CLASSIC}</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-label={S.ROUTING_METHOD_GESTURES}
+                aria-checked={routingMethod === "gestures"}
+                onClick={() => setRoutingMethod("gestures")}
+                className={`flex flex-col items-center justify-center rounded-lg border p-2.5 text-center text-xs font-medium transition-all ${
+                  routingMethod === "gestures" ? "border-primary bg-primary/10 text-primary ring-1 ring-primary" : "border-border bg-card text-muted-foreground hover:bg-accent/40"
+                }`}
+              >
+                <span>{S.ROUTING_METHOD_GESTURES}</span>
+              </button>
+            </div>
+          </div>
         </div>
         <GraphDiagnostics />
         <DialogFooter>

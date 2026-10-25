@@ -1,0 +1,288 @@
+{
+  "id": "TASK-RF-122",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Configuração perene de modo, onboarding e remoção do toggle volátil",
+  "fatia_de": "TASK-RF-121",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "A persistência de modo e remoção do toggle estabelecem a arquitetura estável da tela; a navegação de câmera e badges ricos consolidam a usabilidade visual; a captura de endereços avulsos e integridade de grupos no redutor fecham a lógica de roteirização sem regressões.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-80",
+  "requisitos": [
+    "RF-80"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 18:16",
+  "iniciada_em": "25/10/26 18:27",
+  "commit_base": "9ec6c968339ceee09d8996a9b77711575aaa4028",
+  "concluida_em": "25/10/26 19:20",
+  "plano": {
+    "muda": [
+      "src/services/deliverySettings.ts",
+      "src/constants/uiLabels.ts",
+      "src/components/shell/RoutingMethodOnboardingDialog.tsx",
+      "src/components/shell/DeliverySettingsDialog.tsx",
+      "src/pages/MapPage.tsx",
+      "src/__tests__/services/deliverySettings.test.ts",
+      "src/__tests__/components/shell/DeliverySettingsDialog.test.tsx",
+      "src/__tests__/components/shell/RoutingMethodOnboardingDialog.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "DeliverySettings suporta persistir e carregar a preferência de método de roteirização ('classic' ou 'gestures') de forma defensiva no localStorage.",
+        "teste": "src/__tests__/services/deliverySettings.test.ts > deliverySettings (RF-007.2 — preferência global de tempo de entrega) > persiste e recupera routingMethod de forma defensiva",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/services/deliverySettings.test.ts -t 'routingMethod'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-122\n\n ✓ src/__tests__/services/deliverySettings.test.ts (4 tests | 3 skipped) 5ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  18:42:40\n   Duration  607ms (transform 47ms, setup 116ms, import 17ms, tests 5ms, environment 357ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-122-criterio-0-1792964561496.log",
+          "executado_em": "25/10/26 18:42"
+        }
+      },
+      {
+        "texto": "DeliverySettingsDialog permite visualizar e alterar o modo de roteirização padrão do usuário, persistindo a escolha.",
+        "teste": "src/__tests__/components/shell/DeliverySettingsDialog.test.tsx > DeliverySettingsDialog · routing method selection and persistence > updates and saves routing method when switching to gestures",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/shell/DeliverySettingsDialog.test.tsx -t 'routing method'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-122\n\n ✓ src/__tests__/components/shell/DeliverySettingsDialog.test.tsx (2 tests) 284ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  18:42:49\n   Duration  1.12s (transform 152ms, setup 116ms, import 242ms, tests 284ms, environment 367ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-122-criterio-1-1792964570475.log",
+          "executado_em": "25/10/26 18:42"
+        }
+      },
+      {
+        "texto": "Ao acessar Meu Roteiro sem preferência configurada, RoutingMethodOnboardingDialog é exibido, gravando a escolha e eliminando o botão de troca fácil do mapa.",
+        "teste": "src/__tests__/components/shell/RoutingMethodOnboardingDialog.test.tsx > RoutingMethodOnboardingDialog · onboarding de modo de roteirização > permite selecionar o modo de gestos e confirmar a escolha",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/shell/RoutingMethodOnboardingDialog.test.tsx",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-122\n\n ✓ src/__tests__/components/shell/RoutingMethodOnboardingDialog.test.tsx (3 tests) 290ms\n\n Test Files  1 passed (1)\n      Tests  3 passed (3)\n   Start at  18:42:57\n   Duration  1.11s (transform 110ms, setup 116ms, import 191ms, tests 290ms, environment 396ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-122-criterio-2-1792964578790.log",
+          "executado_em": "25/10/26 18:42"
+        }
+      }
+    ],
+    "impacto": "O modo de roteirização deixa de ser volátil no cabeçalho do mapa e passa a ser uma preferência perene salva nas configurações, mantendo a experiência estável e sem reset involuntário para o clássico.",
+    "riscos": [
+      "Usuários legados sem o campo 'routingMethod' no localStorage devem receber o diálogo de onboarding amigável sem quebrar o fluxo existente."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Propõe-se a adição de 1 diálogo de onboarding e a extensão do serviço e diálogo de configurações já existentes, sem bibliotecas externas adicionais, atendendo exatamente à demanda de persistência e separação estrita de modos.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Persistência do modo de roteirização em deliverySettings, diálogo de onboarding para primeiro acesso, seletor formal no modal de configurações e remoção do botão volátil do mapa.",
+      "porque": "Elimina a volatilidade de alternância indesejada e estabelece o modo gestos como ambiente de trabalho perene e estável para o entregador."
+    },
+    "decisoes_aplicaveis": [
+      "ADR-001 (todos os novos textos e rótulos de onboarding/configuração em src/constants/uiLabels.ts)",
+      "ADR-004 (diálogos construídos sobre primitivas Radix/shadcn e Tailwind)",
+      "ADR-013 (testes em isolamento no Vitest sem rede real)"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/services/deliverySettings.ts",
+        "src/contexts/DeliverySettingsContext.tsx",
+        "src/components/shell/DeliverySettingsDialog.tsx",
+        "src/pages/MapPage.tsx"
+      ],
+      "novos": [
+        "src/components/shell/RoutingMethodOnboardingDialog.tsx"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação em ondas e formalização do plano técnico.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Modelagem de fluxos de configuração e telas de onboarding.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "referencia-para-react",
+          "motivo": "Componentes de diálogo Radix e shadcn com estado em contextos.",
+          "origem": "docs-mentor/skills/referencia-para-react/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Composição acessível e ergonômica de diálogos e formulários.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Testes unitários e de renderização de componentes com Testing Library e Vitest.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Envolve sincronização de contexto de preferências globais com a interface do mapa e diálogos de configuração/onboarding."
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Implementação em componentes React e serviços com cobertura por testes automatizados no Vitest."
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "25/10/26 18:40",
+      "commit_execucao": "9ec6c968339ceee09d8996a9b77711575aaa4028",
+      "arvore_hash": "e1460f0279c84750db6bd0dfe979bc5f5d7b78f9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-122-tipos-1792964450527.log",
+      "chave_cache": "372d412f7d75dad78aee35fbc2d8ba7108f1ec4b46e6bfb89386eb4c0f7aeeb6",
+      "digest_insumos": "e1460f0279c84750db6bd0dfe979bc5f5d7b78f9",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "25/10/26 18:41",
+      "commit_execucao": "9ec6c968339ceee09d8996a9b77711575aaa4028",
+      "arvore_hash": "e1460f0279c84750db6bd0dfe979bc5f5d7b78f9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-122-lint-1792964494047.log",
+      "chave_cache": "5f67e360135ba723dab69647aa310e9c975753ed487e3a260e7b508ae09bfbcf",
+      "digest_insumos": "e1460f0279c84750db6bd0dfe979bc5f5d7b78f9",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "25/10/26 18:42",
+      "commit_execucao": "9ec6c968339ceee09d8996a9b77711575aaa4028",
+      "arvore_hash": "e1460f0279c84750db6bd0dfe979bc5f5d7b78f9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-122-build-1792964520340.log",
+      "chave_cache": "cc11e2db14cba63b1c1342031a5877da62e7b39319e20ef496aa5de3b19bbb1e",
+      "digest_insumos": "e1460f0279c84750db6bd0dfe979bc5f5d7b78f9",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo operador no navegador: modo gestos selecionado e fixo sem retorno ao clássico",
+      "executado_em": "25/10/26 19:19",
+      "commit_execucao": "9ec6c968339ceee09d8996a9b77711575aaa4028",
+      "arvore_hash": "20605512ee2b620e8a3d849a388e97f5aed76f12",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "25/10/26 19:19",
+  "validacao_motivo": "Validado pelo operador no navegador: modo gestos selecionado e fixo sem retorno ao clássico",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-25--19h20--TASK-RF-122--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md",
+    "sha256": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5"
+    }
+  },
+  "plano_do_epico": null,
+  "revisao_de_task": {
+    "em": "25/10/26 18:43",
+    "commit_base": "9ec6c968339ceee09d8996a9b77711575aaa4028",
+    "digest_do_codigo": "8771091bc128fadf649249cb6250dc2b91a6e8f4dfb8037b8c1ea9829b279aca",
+    "duracao_ms": 2434,
+    "linhas_adicionadas": 284,
+    "arquivos": [
+      "src/__tests__/components/shell/DeliverySettingsDialog.test.tsx",
+      "src/__tests__/components/shell/RoutingMethodOnboardingDialog.test.tsx",
+      "src/__tests__/services/deliverySettings.test.ts",
+      "src/components/shell/DeliverySettingsDialog.tsx",
+      "src/components/shell/RoutingMethodOnboardingDialog.tsx",
+      "src/constants/uiLabels.ts",
+      "src/pages/MapPage.tsx",
+      "src/services/deliverySettings.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:referencia-para-react",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "src/services/deliverySettings.ts, src/constants/uiLabels.ts, src/components/shell/RoutingMethodOnboardingDialog.tsx, src/components/shell/DeliverySettingsDialog.tsx, src/pages/MapPage.tsx, src/__tests__/services/deliverySettings.test.ts, src/__tests__/components/shell/DeliverySettingsDialog.test.tsx, src/__tests__/components/shell/RoutingMethodOnboardingDialog.test.tsx",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Fatia 1 concluída com sucesso: método de roteirização perene persistido em DeliverySettings, diálogo de onboarding para primeiro acesso, seletor formal no modal de configurações e remoção do botão volátil do cabeçalho do mapa.",
+    "aprendizados": [
+      "Tratar o método de roteirização como configuração global persistida elimina completamente a volatilidade de resetar para o clássico após aplicar paradas.",
+      "O diálogo de onboarding com cards descritivos resolve a indecisão inicial do usuário sem sobrecarregar a interface do mapa com toggles temporários."
+    ],
+    "limites_conhecidos": [
+      "A ferramenta de navegação de câmera (pan/zoom) e edição de âncoras na via serão implementadas na Fatia 2 (TASK-RF-123)."
+    ]
+  }
+}

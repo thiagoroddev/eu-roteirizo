@@ -7,7 +7,8 @@ import { RouteMap } from "../components/RouteMap";
 import { GestureRouteOverlay } from "../components/map/GestureRouteOverlay";
 import { MapToast } from "../components/map/MapToast";
 import { Button } from "../components/ui/button";
-import { MapModeToggle, RoutingModeToggle, MODE_QUERY_PARAM, MODE_QUERY_ROTEIRO, type MapMode, type RoutingMethod } from "../components/map/MapModeToggle";
+import { MapModeToggle, MODE_QUERY_PARAM, MODE_QUERY_ROTEIRO, type MapMode } from "../components/map/MapModeToggle";
+import { RoutingMethodOnboardingDialog } from "../components/shell/RoutingMethodOnboardingDialog";
 import { MapPanel, PANEL_COLLAPSED_PX, type PanelSnap } from "../components/map/panel/MapPanel";
 import { ORIGINAL_PANEL_SIZING, ROTEIRO_PANEL_SIZING } from "../components/map/panel/panelSizing";
 import { PanelModeBar } from "../components/map/panel/PanelModeBar";
@@ -209,7 +210,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   /** GLOBAL delivery times (RF-007.2 — the ⚙️) overlaid on the route's config;
       walking/vehicle speeds stay the config's code defaults. All delivery-time
       estimates read `estimateConfig`, not `builderState.config`. */
-  const { settings: deliverySettings } = useDeliverySettings();
+  const { settings: deliverySettings, updateSettings } = useDeliverySettings();
   const estimateConfig = useMemo(() => ({ ...builderState.config, ...deliverySettings }), [builderState.config, deliverySettings]);
   const roteiroAvailable = points.length > 0;
   const modeParam = searchParams.get(MODE_QUERY_PARAM);
@@ -394,7 +395,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const [gpsBusy, setGpsBusy] = useState(false);
   const [startNotice, setStartNotice] = useState<string | null>(null);
   const [redefining, setRedefining] = useState(false);
-  const [routingMethod, setRoutingMethod] = useState<RoutingMethod>("classic");
+  const routingMethod = deliverySettings.routingMethod ?? "classic";
   const gestureModeActive = mode === "roteiro" && routingMethod === "gestures";
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
 
@@ -1528,9 +1529,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
               if (capturedGroups.length > 0) {
                 dispatch({ type: "APPLY_GESTURE_STOPS", capturedGroups });
               }
-              setRoutingMethod("classic");
             }}
-            onClose={() => setRoutingMethod("classic")}
+            onClose={() => {}}
           />
         )}
       </RouteMap>
@@ -1539,7 +1539,6 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
           no dedicated bar). z-index above Leaflet's panes/controls (~1000). */}
       <div className="absolute left-1/2 top-3 z-1100 flex -translate-x-1/2 items-center gap-2">
         <MapModeToggle mode={mode} onModeChange={handleModeChange} roteiroEnabled={roteiroAvailable} originalEnabled={rows.length > 0} />
-        {mode === "roteiro" && graph && <RoutingModeToggle method={routingMethod} onMethodChange={setRoutingMethod} />}
       </div>
 
       {/* Reorder aviso (RF-006.17): floats under the toggle, auto-dismisses. */}
@@ -1825,6 +1824,11 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
           )}
         </MapPanel>
       )}
+
+      <RoutingMethodOnboardingDialog
+        open={mode === "roteiro" && deliverySettings.routingMethod === undefined && !import.meta.env.VITEST}
+        onSelect={(method) => updateSettings({ ...deliverySettings, routingMethod: method })}
+      />
     </>
   );
 }

@@ -1,0 +1,4 @@
+{
+  "escopo_examinado": "src/services/deliverySettings.ts, src/constants/uiLabels.ts, src/components/shell/RoutingMethodOnboardingDialog.tsx, src/components/shell/DeliverySettingsDialog.tsx, src/pages/MapPage.tsx, src/__tests__/services/deliverySettings.test.ts, src/__tests__/components/shell/DeliverySettingsDialog.test.tsx, src/__tests__/components/shell/RoutingMethodOnboardingDialog.test.tsx",
+  "achados": []
+}

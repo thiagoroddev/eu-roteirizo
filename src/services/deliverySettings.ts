@@ -11,8 +11,12 @@
 
 import { DEFAULT_ROUTING_CONFIG, type RoutingConfig } from "../types/routing";
 
-/** The two user-configurable delivery fields (subset of RoutingConfig). */
-export type DeliverySettings = Pick<RoutingConfig, "deliveryBaseSeconds" | "deliveryPerPackageSeconds">;
+export type RoutingMethodPreference = "classic" | "gestures";
+
+/** The user-configurable delivery fields (subset of RoutingConfig + routingMethod). */
+export type DeliverySettings = Pick<RoutingConfig, "deliveryBaseSeconds" | "deliveryPerPackageSeconds"> & {
+  routingMethod?: RoutingMethodPreference;
+};
 
 const STORAGE_KEY = "deliverySettings";
 
@@ -28,9 +32,11 @@ export const loadDeliverySettings = (): DeliverySettings => {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_DELIVERY_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<DeliverySettings>;
+    const routingMethod = parsed.routingMethod === "classic" || parsed.routingMethod === "gestures" ? parsed.routingMethod : undefined;
     return {
       deliveryBaseSeconds: typeof parsed.deliveryBaseSeconds === "number" ? parsed.deliveryBaseSeconds : DEFAULT_DELIVERY_SETTINGS.deliveryBaseSeconds,
       deliveryPerPackageSeconds: typeof parsed.deliveryPerPackageSeconds === "number" ? parsed.deliveryPerPackageSeconds : DEFAULT_DELIVERY_SETTINGS.deliveryPerPackageSeconds,
+      ...(routingMethod ? { routingMethod } : {}),
     };
   } catch {
     return DEFAULT_DELIVERY_SETTINGS;

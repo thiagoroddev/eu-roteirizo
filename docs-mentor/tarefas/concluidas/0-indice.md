@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 25/10/26 19:20 | [`TASK-RF-122`](./2026-10-25--19h20--TASK-RF-122--estudo-humano.md) | RF | Configuração perene de modo, onboarding e remoção do toggle volátil | 1/3 de TASK-RF-121 | concluida | aprovado |
 | 25/10/26 18:12 | [`TASK-RF-117`](./2026-10-25--18h12--TASK-RF-117--estudo-humano.md) | RF | Modo exclusivo de roteirização por gestos e fluidez em interseções | - | concluida | nao_requer |
 | 25/10/26 18:10 | [`TASK-RF-120`](./2026-10-25--18h10--TASK-RF-120--estudo-humano.md) | RF | Seletor de modo exclusivo no mapa e experiência de desenho integrada | 3/3 de TASK-RF-117 | concluida | nao_requer |
 | 25/10/26 17:39 | [`TASK-DOC-015`](./2026-10-25--17h39--TASK-DOC-015--estudo-humano.md) | DOC | Documentar o produto combinado A* por tempo e Âncoras na Rota do Operador para reimplementação independente de linguagem | - | concluida | nao_requer |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 07/10/26 23:59 | [`TASK-RF-086`](./2026-10-07--23h59--TASK-RF-086--estudo-humano.md) | RF | Consistência visual, interação e componentes shadcn no mapa do laboratório | - | concluida | nao_requer |
 | 07/10/26 23:51 | [`TASK-RF-090`](./2026-10-07--23h51--TASK-RF-090--estudo-humano.md) | RF | StepNavigator: migrar botões de passos para Button shadcn e tokens de tema | 4/4 de TASK-RF-086 | concluida | aprovado |
 | 07/10/26 23:13 | [`TASK-RF-089`](./2026-10-07--23h13--TASK-RF-089--estudo-humano.md) | RF | LaboratoryMap: botões shadcn, camadas padrão e zoom automático no endereço selecionado | 3/4 de TASK-RF-086 | concluida | aprovado |
-| 07/10/26 20:53 | [`TASK-BG-019`](./2026-10-07--20h53--TASK-BG-019--estudo-humano.md) | BG | Respeitar as restricoes de conversao do OSM (no_* e only_*) no roteamento veicular | - | concluida | aprovado |

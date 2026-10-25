@@ -1279,7 +1279,7 @@
     "enunciado": "Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Modo de roteirização configurável em DeliverySettings com diálogo inicial de onboarding e persistência perene",
       "Ferramenta de navegação de câmera (pan/zoom) no modo de gestos liberando arrasto do Leaflet",
@@ -1287,10 +1287,12 @@
       "Captura magnética pelo trilho de endereços avulsos livres sem necessidade de laço prévio",
       "Preservação de múltiplos grupos neutros não sequenciados no redutor sem geração de paradas P0"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-122"
+    ],
     "adr": null,
     "criado_em": "25/10/26 18:15",
-    "implementado_em": null,
+    "implementado_em": "25/10/26 19:20",
     "pendente_de_validacao": false
   }
 ]

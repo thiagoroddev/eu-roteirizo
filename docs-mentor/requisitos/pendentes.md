@@ -22,4 +22,3 @@
 | `RNF-20` | RNF | Cumprir LGPD e consentimento de anuncios: dados de terceiros ficam locais e UMP/consentimento ocorre antes de carregar SDK de ads. | essencial | - |
 | `RF-68` | RF | Identificar no laboratório a troca de fórmula e desenhar o raio das paradas no mapa como no app normal | importante | TASK-RF-081 |
 | `RNF-21` | RNF | Logs estruturados no console em todo fluxo com I/O, decisao ou falha: todo codigo novo ou alterado que le ou grava armazenamento, importa ou exporta arquivo, migra dados, calcula rota ou cai em fallback registra eventos por um modulo de log unico (pino, API compativel com o Fastify), com nivel adequado e sem dado pessoal (complementa a RNF-20) | importante | TASK-RNF-001 |
-| `RF-80` | RF | Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos | importante | TASK-RF-121, TASK-RF-122, TASK-RF-123, TASK-RF-124 |
