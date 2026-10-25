@@ -1240,11 +1240,12 @@
     "tarefas": [
       "TASK-RF-114",
       "TASK-RF-115",
-      "TASK-RF-116"
+      "TASK-RF-116",
+      "TASK-RF-113"
     ],
     "adr": null,
     "criado_em": "25/10/26 10:52",
-    "implementado_em": "25/10/26 15:32",
+    "implementado_em": "25/10/26 15:37",
     "pendente_de_validacao": false
   }
 ]

@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Protótipo PWA de roteirização manual por gestos (Laço Livre + Trilho Rígido na Via)",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "25/10/26 10:53",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "25/10/26 15:37",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -45,7 +45,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-25--15h37--TASK-RF-113--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": null,
     "problema_canonico": null,
@@ -68,5 +68,16 @@
     "manifesto": {
       "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7"
     }
+  },
+  "memoria_operacional": {
+    "resultado": "Épico concluído com sucesso: todas as 3 fatias técnicas entregues, integradas e aprovadas pelo usuário no protótipo funcional PWA.",
+    "aprendizados": [
+      "A separação estrita entre matemática pura de grafos (gestureRail, gestureLasso) e camada visual (canvas 2D overlay) viabilizou 100% de cobertura por testes unitários sem mock complexo de navegador.",
+      "O traçado rígido restrito ao grafo viário provou ser muito superior ao map matching sobre traço livre, conferindo controle e previsibilidade ao usuário.",
+      "A experiência de roteirização por gestos demanda um modo de operação isolado e exclusivo na aplicação para evitar ambiguidade com o criador sequencial de rotas."
+    ],
+    "limites_conhecidos": [
+      "Em determinados cruzamentos fechados, a atração do cursor ainda pode apresentar resistência mecânica ao identificar o ramo pretendido; isso será endereçado no próximo épico com motor de inferência direcional refinado e modo exclusivo."
+    ]
   }
 }
