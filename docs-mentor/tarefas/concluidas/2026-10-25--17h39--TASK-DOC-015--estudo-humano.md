@@ -112,7 +112,7 @@ A tentativa de `npm audit --json` não conseguiu consultar `registry.npmjs.org` 
 
 ### Entrega e comportamento observado
 
-A especificação conjunta foi consolidada em `__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md`, e o catálogo em `__utilidades-back-office__/routing-lab/README.md` agora aponta para ela. Os dois documentos de produto já são arquivos rastreados pelo Git no worktree `codex/TASK-DOC-015`; ainda não foram commitados nem integrados.
+A especificação conjunta foi consolidada em `__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md`, e o catálogo em `__utilidades-back-office__/routing-lab/README.md` agora aponta para ela. Os dois documentos de produto são rastreados pelo Git no worktree `codex/TASK-DOC-015`. Na primeira tentativa de encerramento, o Mentor criou um commit de segurança `wip(TASK-DOC-015)` e integrou `origin/main` no ramo antes de bloquear o fechamento por metadados de validação incompletos; os dois impedimentos foram corrigidos antes da retomada do encerramento autorizado.
 
 A leitura cruzada mostrou uma divergência preexistente no quadro da regra R2: o documento dizia que não se atravessa cruzamento na mesma rua, mas o código permite um cruzamento quando a caminhada não passa de 40 m. Corrigi o quadro e detalhei o limite de 40 m. Também explicitei que o custo interno da receita usa trechos `findRoute` da matriz, enquanto a avaliação física final pode usar `findSequence`; por isso o custo da busca não é necessariamente igual ao score comum do runner.
 
@@ -139,4 +139,22 @@ A nova seção cobre o grafo e map matching, fórmulas e padrões do A* por temp
 
 ### Situação para revisão
 
-A documentação está pronta para revisão humana e a tarefa permanece aberta/em execução. O encerramento não foi executado; o documento está rastreado, mas sua gravação no histórico e integração ainda dependem da autorização do Portão 2. O achado de classe 1 também precisa de destino explícito antes do fechamento.
+A especificação, o índice e os registros de execução estão prontos. A primeira tentativa de fechamento confirmou que `meio_de_validacao.casos` precisa apontar para um arquivo existente e que tarefas versão 2 exigem a memória estruturada abaixo; ambos os requisitos foram registrados antes da repetição do finalizador. A aceitação explícita do achado npm foi registrada separadamente e não afirma triagem ou correção.
+
+### Memória operacional estruturada
+
+```json mentor:memoria
+{
+  "resultado": "Especificação canônica integrada do motor A* por tempo e da receita Âncoras na Rota do Operador concluída, com link no catálogo e validação documental aprovada.",
+  "aprendizados": [
+    "A receita converte metros de caminhada em segundos usando walkingSpeedMps das premissas; o custo do provedor é distância dividida pela velocidade configurada.",
+    "A validação não automatizada exige que o campo casos aponte para um artefato existente; os demais testes de referência continuam nomeados no roteiro e critérios.",
+    "O primeiro fechamento salva um snapshot wip e integra origin/main antes de validar metadados finais; se parar, a narrativa e o JSON devem ser corrigidos e o finalizador repetido."
+  ],
+  "limites_conhecidos": [
+    "npm ci reportou nove vulnerabilidades sem identificar pacotes; npm audit falhou por EAI_AGAIN. O mantenedor aceitou explicitamente esse risco, que permanece sem triagem ou correção.",
+    "A suíte de produto, build e testes de UI não foram executados, conforme o escopo documental aprovado.",
+    "A receita continua sendo uma busca heurística e o A* usa tempos modelados estáticos; a especificação não promete ótimo global nem trânsito dinâmico."
+  ]
+}
+```

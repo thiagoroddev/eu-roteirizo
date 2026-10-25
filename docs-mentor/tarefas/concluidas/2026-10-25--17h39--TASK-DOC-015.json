@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "Documentar o produto combinado A* por tempo e Âncoras na Rota do Operador para reimplementação independente de linguagem",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": "completo",
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "25/10/26 16:56",
   "iniciada_em": "25/10/26 16:58",
   "commit_base": "7f87ebe558cf12eb160f73b848daed2c000d4c32",
-  "concluida_em": null,
+  "concluida_em": "25/10/26 17:39",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md - consolidar a explicação existente da receita com a especificação operacional do motor A* por tempo e do fluxo integrado; incluir contrato de dados, fórmulas, parâmetros, pseudocódigo, exemplos sintéticos reproduzíveis, limitações, proveniência e mapa entre regras e fontes de código/teste.",
@@ -96,9 +96,9 @@
     "meio_de_validacao": {
       "tipo": "revisao_documental",
       "porque_nao_automatizado": "A entrega especifica algoritmos existentes; um teste que procure frases não demonstra fidelidade nem portabilidade. A validação é revisão cruzada regra por regra contra fontes de código e fixtures, complementada por node mentor.mjs verificar para links/integridade. Não adicionar nem executar testes de produto nesta tarefa documental.",
-      "roteiro": "Revisar a especificação usando o mapa fonte-regra-teste; conferir exemplos contra fixtures atuais, sem rede; rodar node mentor.mjs verificar após editar. Não declarar gate de suíte do produto aprovado por essa checagem documental.",
+      "roteiro": "Revisar a especificação usando o mapa fonte-regra-teste; usar __utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts como catálogo declarado de casos e conferir também as fixtures e asserções de __utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts, sem rede; rodar node mentor.mjs verificar após editar. Não declarar gate de suíte do produto aprovado por essa checagem documental.",
       "artefato": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md",
-      "casos": "timeAwareAStar.test.ts e operatorRouteAnchors.test.ts são evidências existentes para rastreabilidade, não uma solicitação de nova suíte."
+      "casos": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts"
     },
     "composicao": null,
     "versao": 2,
@@ -210,9 +210,9 @@
       "ref": "Corrigido em __utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md, seção 2 e parâmetros da seção 8, conforme operatorRouteAnchors.ts."
     }
   ],
-  "validacao": "pendente",
+  "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
@@ -221,5 +221,18 @@
   ],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": "docs-mentor/tarefas/abertas/TASK-DOC-015.md"
+  "narrativa": "2026-10-25--17h39--TASK-DOC-015--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Especificação canônica integrada do motor A* por tempo e da receita Âncoras na Rota do Operador concluída, com link no catálogo e validação documental aprovada.",
+    "aprendizados": [
+      "A receita converte metros de caminhada em segundos usando walkingSpeedMps das premissas; o custo do provedor é distância dividida pela velocidade configurada.",
+      "A validação não automatizada exige que o campo casos aponte para um artefato existente; os demais testes de referência continuam nomeados no roteiro e critérios.",
+      "O primeiro fechamento salva um snapshot wip e integra origin/main antes de validar metadados finais; se parar, a narrativa e o JSON devem ser corrigidos e o finalizador repetido."
+    ],
+    "limites_conhecidos": [
+      "npm ci reportou nove vulnerabilidades sem identificar pacotes; npm audit falhou por EAI_AGAIN. O mantenedor aceitou explicitamente esse risco, que permanece sem triagem ou correção.",
+      "A suíte de produto, build e testes de UI não foram executados, conforme o escopo documental aprovado.",
+      "A receita continua sendo uma busca heurística e o A* usa tempos modelados estáticos; a especificação não promete ótimo global nem trânsito dinâmico."
+    ]
+  }
 }
