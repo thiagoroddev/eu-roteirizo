@@ -57,6 +57,22 @@ export interface RailGraphIndex {
 export interface RailStepOptions {
   leashRadiusMeters?: number;
   maxHopsPerFrame?: number;
+  startAnchor?: LatLng;
+  committedHistory?: RailSegment[];
+  checkpoints?: RailCheckpoint[];
+}
+
+export interface InitRailCursorOptions {
+  startAnchor?: LatLng;
+  committedHistory?: RailSegment[];
+  checkpoints?: RailCheckpoint[];
+}
+
+export interface RailCheckpoint {
+  stopId: string;
+  order: number;
+  anchorPoint: LatLng;
+  segmentIndex: number;
 }
 
 /**
@@ -81,9 +97,10 @@ export function createRailGraphIndex(graph: RoadGraph): RailGraphIndex {
 }
 
 /**
- * Initializes a rail cursor snapping to the closest graph edge to startCoord.
+ * Initializes a rail cursor snapping to the closest graph edge to startCoord (or startAnchor if provided).
  */
-export function initRailCursor(startCoord: LatLng, graph: RoadGraph): RailCursorState {
+export function initRailCursor(startCoord: LatLng, graph: RoadGraph, options?: InitRailCursorOptions): RailCursorState {
+  const targetCoord = options?.startAnchor ?? startCoord;
   let bestEdge: { from: NodeId; edge: Edge; t: number; point: LatLng; dist: number } | null = null;
 
   for (const [fromNode, edges] of graph.adj.entries()) {
@@ -94,7 +111,7 @@ export function initRailCursor(startCoord: LatLng, graph: RoadGraph): RailCursor
       const toCoord = graph.coords.get(edge.to);
       if (!toCoord) continue;
 
-      const proj = projectPointOnSegment(startCoord, fromCoord, toCoord);
+      const proj = projectPointOnSegment(targetCoord, fromCoord, toCoord);
       if (!bestEdge || proj.distance < bestEdge.dist) {
         bestEdge = {
           from: fromNode,
@@ -107,9 +124,11 @@ export function initRailCursor(startCoord: LatLng, graph: RoadGraph): RailCursor
     }
   }
 
+  const committedPath: RailSegment[] = options?.committedHistory ? [...options.committedHistory] : [];
+
   if (!bestEdge) {
     return {
-      committedPath: [],
+      committedPath,
       activeEdge: null,
       status: "IDLE",
       blockedAttemptVector: null,
@@ -117,7 +136,7 @@ export function initRailCursor(startCoord: LatLng, graph: RoadGraph): RailCursor
   }
 
   return {
-    committedPath: [],
+    committedPath,
     activeEdge: {
       from: bestEdge.from,
       to: bestEdge.edge.to,
@@ -187,8 +206,8 @@ export function evaluateIntersectionCandidates(vNode: NodeId, pointerLatLng: Lat
       kind = "BLOCKED_NO_MOTOR_VEHICLE";
     }
 
-    // Alignment is primary; distance to street line and progress along segment adjust score.
-    const score = dot * 2.0 - proj.distance / 50.0 + (proj.t > 0.05 ? 0.3 : 0);
+    // Alignment is primary; allowed routes receive preference over blocks
+    const score = dot * 2.5 - proj.distance / 50.0 + (proj.t > 0.05 ? 0.4 : 0) + (kind === "OUTGOING_ALLOWED" ? 0.5 : 0);
 
     candidates.push({
       kind,
@@ -246,6 +265,30 @@ export function evaluateIntersectionCandidates(vNode: NodeId, pointerLatLng: Lat
   // Sort descending by score
   candidates.sort((a, b) => b.score - a.score);
   return candidates;
+}
+
+/**
+ * Selects best candidate with intelligent preference for allowed streets aligned with the user's pull quadrant.
+ */
+export function selectBestCandidate(candidates: IntersectionCandidate[]): IntersectionCandidate | null {
+  if (candidates.length === 0) return null;
+
+  const allowed = candidates.filter((c) => c.kind === "OUTGOING_ALLOWED");
+  const bestAllowed = allowed[0];
+  const bestOverall = candidates[0];
+
+  if (bestAllowed && bestAllowed.dot > 0.15) {
+    if (bestOverall && bestOverall.kind !== "OUTGOING_ALLOWED") {
+      // Prohibited candidate is only chosen if it has much stronger direct alignment (pulling purely against flow)
+      if (bestOverall.dot - bestAllowed.dot < 0.4) {
+        return bestAllowed;
+      }
+    } else {
+      return bestAllowed;
+    }
+  }
+
+  return bestOverall ?? null;
 }
 
 /**
@@ -313,105 +356,185 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
         };
       }
 
-      // Check for cornering transition into upcoming intersection
-      const isNearIntersection = distToNode <= 55 && proj.t >= 0.35;
+      // 2a. Pointer is outside the lateral leash: check cornering into upcoming intersection or block at curb
+      if (proj.distance > leashRadius) {
+        if (distToNode <= 55 && proj.t >= 0.35) {
+          const candidates = evaluateIntersectionCandidates(vNode, pointerLatLng, graph, railIndex, currentEdge.from);
+          const best = selectBestCandidate(candidates);
 
-      if (proj.distance > leashRadius || isNearIntersection) {
-        const candidates = evaluateIntersectionCandidates(vNode, pointerLatLng, graph, railIndex, currentEdge.from);
-        const best = candidates[0];
+          if (best && distToNode <= 65) {
+            const isAligned = best.dot > 0.05 || best.projDistance <= leashRadius * 1.5 || (proj.distance > leashRadius && best.projDistance < proj.distance * 1.5);
 
-        if (best && distToNode <= 60) {
-          const isAligned = best.dot > 0.05 || best.projDistance <= leashRadius * 1.5 || (proj.distance > leashRadius && best.projDistance < proj.distance * 1.5);
+            if (isAligned) {
+              if (best.kind === "OUTGOING_ALLOWED") {
+                committed.push({
+                  from: currentEdge.from,
+                  to: currentEdge.to,
+                  wayId: currentEdge.wayId,
+                  wayName: currentEdge.wayName,
+                  distanceMeters: Math.round(haversine(fromCoord, toCoord)),
+                });
 
-          if (isAligned) {
-            if (best.kind === "OUTGOING_ALLOWED") {
-              committed.push({
-                from: currentEdge.from,
-                to: currentEdge.to,
-                wayId: currentEdge.wayId,
-                wayName: currentEdge.wayName,
-                distanceMeters: Math.round(haversine(fromCoord, toCoord)),
-              });
+                currentEdge = {
+                  from: vNode,
+                  to: best.to,
+                  t: Math.max(0, best.projT),
+                  point: best.projPoint,
+                  wayId: best.edge.wayId,
+                  wayName: best.edge.wayName,
+                };
 
-              currentEdge = {
-                from: vNode,
-                to: best.to,
-                t: Math.max(0, best.projT),
-                point: best.projPoint,
-                wayId: best.edge.wayId,
-                wayName: best.edge.wayName,
-              };
+                if (best.projT < 0.99) {
+                  return {
+                    committedPath: committed,
+                    activeEdge: currentEdge,
+                    status: "ADVANCING",
+                    blockedAttemptVector: null,
+                  };
+                }
+                continue; // Next hop if pointer already overshot into next segment
+              }
 
-              if (best.projT < 0.99) {
+              if (best.kind === "WRONG_WAY" && (best.dot > 0.25 || distToNode <= 35)) {
+                currentEdge.t = 1;
+                currentEdge.point = toCoord;
                 return {
                   committedPath: committed,
                   activeEdge: currentEdge,
-                  status: "ADVANCING",
-                  blockedAttemptVector: null,
+                  status: "BLOCKED_WRONG_WAY",
+                  blockedAttemptVector: {
+                    dLat: pointerLatLng.lat - toCoord.lat,
+                    dLng: pointerLatLng.lng - toCoord.lng,
+                    reasonLabel: "Contramão",
+                  },
                 };
               }
-              continue; // Next hop if pointer already overshot into next segment
-            }
 
-            if (best.kind === "WRONG_WAY" && (best.dot > 0.25 || distToNode <= 35)) {
-              currentEdge.t = 1;
-              currentEdge.point = toCoord;
-              return {
-                committedPath: committed,
-                activeEdge: currentEdge,
-                status: "BLOCKED_WRONG_WAY",
-                blockedAttemptVector: {
-                  dLat: pointerLatLng.lat - toCoord.lat,
-                  dLng: pointerLatLng.lng - toCoord.lng,
-                  reasonLabel: "Contramão",
-                },
-              };
-            }
+              if (best.kind === "BLOCKED_TURN" && (best.dot > 0.25 || distToNode <= 35)) {
+                currentEdge.t = 1;
+                currentEdge.point = toCoord;
+                return {
+                  committedPath: committed,
+                  activeEdge: currentEdge,
+                  status: "BLOCKED_TURN",
+                  blockedAttemptVector: {
+                    dLat: pointerLatLng.lat - toCoord.lat,
+                    dLng: pointerLatLng.lng - toCoord.lng,
+                    reasonLabel: "Conversão proibida",
+                  },
+                };
+              }
 
-            if (best.kind === "BLOCKED_TURN" && (best.dot > 0.25 || distToNode <= 35)) {
-              currentEdge.t = 1;
-              currentEdge.point = toCoord;
-              return {
-                committedPath: committed,
-                activeEdge: currentEdge,
-                status: "BLOCKED_TURN",
-                blockedAttemptVector: {
-                  dLat: pointerLatLng.lat - toCoord.lat,
-                  dLng: pointerLatLng.lng - toCoord.lng,
-                  reasonLabel: "Conversão proibida",
-                },
-              };
-            }
-
-            if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE" && (best.dot > 0.25 || distToNode <= 35)) {
-              currentEdge.t = 1;
-              currentEdge.point = toCoord;
-              return {
-                committedPath: committed,
-                activeEdge: currentEdge,
-                status: "BLOCKED_NO_MOTOR_VEHICLE",
-                blockedAttemptVector: {
-                  dLat: pointerLatLng.lat - toCoord.lat,
-                  dLng: pointerLatLng.lng - toCoord.lng,
-                  reasonLabel: "Acesso fechado a veículos",
-                },
-              };
+              if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE" && (best.dot > 0.25 || distToNode <= 35)) {
+                currentEdge.t = 1;
+                currentEdge.point = toCoord;
+                return {
+                  committedPath: committed,
+                  activeEdge: currentEdge,
+                  status: "BLOCKED_NO_MOTOR_VEHICLE",
+                  blockedAttemptVector: {
+                    dLat: pointerLatLng.lat - toCoord.lat,
+                    dLng: pointerLatLng.lng - toCoord.lng,
+                    reasonLabel: "Acesso fechado a veículos",
+                  },
+                };
+              }
             }
           }
         }
 
-        // If no intersection candidate was matched and pointer is outside leash:
-        if (proj.distance > leashRadius) {
-          return {
-            committedPath: committed,
-            activeEdge: currentEdge,
-            status: "BLOCKED_CURB",
-            blockedAttemptVector: {
-              dLat: pointerLatLng.lat - currentEdge.point.lat,
-              dLng: pointerLatLng.lng - currentEdge.point.lng,
-              reasonLabel: "Fora da via",
-            },
-          };
+        // Pointer is outside leash and not in a valid turn: block at curb!
+        return {
+          committedPath: committed,
+          activeEdge: currentEdge,
+          status: "BLOCKED_CURB",
+          blockedAttemptVector: {
+            dLat: pointerLatLng.lat - currentEdge.point.lat,
+            dLng: pointerLatLng.lng - currentEdge.point.lng,
+            reasonLabel: "Fora da via",
+          },
+        };
+      }
+
+      // 2b. Pointer is within leash: check if reaching intersection near the end of quadra
+      if (proj.t >= 0.85 && distToNode <= 45) {
+        const candidates = evaluateIntersectionCandidates(vNode, pointerLatLng, graph, railIndex, currentEdge.from);
+        const best = selectBestCandidate(candidates);
+
+        if (best && (best.dot > 0.05 || best.projDistance <= leashRadius * 1.5)) {
+          if (best.kind === "OUTGOING_ALLOWED") {
+            committed.push({
+              from: currentEdge.from,
+              to: currentEdge.to,
+              wayId: currentEdge.wayId,
+              wayName: currentEdge.wayName,
+              distanceMeters: Math.round(haversine(fromCoord, toCoord)),
+            });
+
+            currentEdge = {
+              from: vNode,
+              to: best.to,
+              t: Math.max(0, best.projT),
+              point: best.projPoint,
+              wayId: best.edge.wayId,
+              wayName: best.edge.wayName,
+            };
+
+            if (best.projT < 0.99) {
+              return {
+                committedPath: committed,
+                activeEdge: currentEdge,
+                status: "ADVANCING",
+                blockedAttemptVector: null,
+              };
+            }
+            continue;
+          }
+
+          if (best.kind === "WRONG_WAY" && (best.dot > 0.25 || distToNode <= 35)) {
+            currentEdge.t = 1;
+            currentEdge.point = toCoord;
+            return {
+              committedPath: committed,
+              activeEdge: currentEdge,
+              status: "BLOCKED_WRONG_WAY",
+              blockedAttemptVector: {
+                dLat: pointerLatLng.lat - toCoord.lat,
+                dLng: pointerLatLng.lng - toCoord.lng,
+                reasonLabel: "Contramão",
+              },
+            };
+          }
+
+          if (best.kind === "BLOCKED_TURN" && (best.dot > 0.25 || distToNode <= 35)) {
+            currentEdge.t = 1;
+            currentEdge.point = toCoord;
+            return {
+              committedPath: committed,
+              activeEdge: currentEdge,
+              status: "BLOCKED_TURN",
+              blockedAttemptVector: {
+                dLat: pointerLatLng.lat - toCoord.lat,
+                dLng: pointerLatLng.lng - toCoord.lng,
+                reasonLabel: "Conversão proibida",
+              },
+            };
+          }
+
+          if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE" && (best.dot > 0.25 || distToNode <= 35)) {
+            currentEdge.t = 1;
+            currentEdge.point = toCoord;
+            return {
+              committedPath: committed,
+              activeEdge: currentEdge,
+              status: "BLOCKED_NO_MOTOR_VEHICLE",
+              blockedAttemptVector: {
+                dLat: pointerLatLng.lat - toCoord.lat,
+                dLng: pointerLatLng.lng - toCoord.lng,
+                reasonLabel: "Acesso fechado a veículos",
+              },
+            };
+          }
         }
       }
 
@@ -426,7 +549,10 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
     }
 
     // 3. Pointer reached or passed the end of current edge (t >= 0.999)
-    if (distToNode <= 3) {
+    const candidates = evaluateIntersectionCandidates(vNode, pointerLatLng, graph, railIndex, currentEdge.from);
+    const best = selectBestCandidate(candidates);
+
+    if (distToNode <= 3 && (!best || best.kind !== "OUTGOING_ALLOWED" || best.dot <= 0.05)) {
       currentEdge.t = 1;
       currentEdge.point = toCoord;
       return {
@@ -437,10 +563,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
       };
     }
 
-    const candidates = evaluateIntersectionCandidates(vNode, pointerLatLng, graph, railIndex, currentEdge.from);
-    const best = candidates[0];
-
-    if (best && (best.dot > 0.05 || best.projDistance <= leashRadius * 1.5)) {
+    if (best && (best.dot > 0.05 || best.projDistance <= leashRadius * 1.8)) {
       if (best.kind === "OUTGOING_ALLOWED") {
         committed.push({
           from: currentEdge.from,

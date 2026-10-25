@@ -190,3 +190,39 @@ A função `evaluateIntersectionCandidates` passa a calcular a concordância de 
 Rascunho de planejamento pronto para registro oficial (`mentor plano registrar`) e cadastramento do novo Requisito Funcional (`RF-79`) e Épico Coordenador quando autorizado pelo operador humano.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas
+- Aprimorado o módulo puro `src/utils/routing/gestureRail.ts` com inferência inteligente de curvas em esquinas e continuidade por checkpoints:
+  - **Seleção Inteligente de Candidatos (`selectBestCandidate`):** Prioriza ativamente vias de saída permitidas (`OUTGOING_ALLOWED`) alinhadas ao quadrante de intenção de puxada do usuário (`dot > 0.15`), eliminando o atrito onde vias em contramão com alinhamento angular marginal bloqueavam o avanço óbvio na via permitida.
+  - **Transição Fluida em Esquinas sem Falso `BLOCKED_CURB`:** Em zonas de aproximação de cruzamentos ($\le 55\text{m}$ do nó e $\text{proj.t} \ge 0.35$), desvios laterais do ponteiro fora da guia magnética são absorvidos e canalizados diretamente para o eixo da via transversal de destino pretendida.
+  - **Isolamento de Deslizamento Intra-Quadra:** Enquanto o cursor desliza confortavelmente dentro da guia magnética (`proj.distance <= leashRadius`), a linha avança reta e estável sem sofrer saltos prematuros para segmentos adjacentes.
+  - **Suporte Formal a Checkpoints e Retomada (`InitRailCursorOptions`):** Implementada a interface de inicialização com `startAnchor` e `committedHistory`, viabilizando ancorar e retomar o traçado a partir de qualquer checkpoint de parada salvo sem reiniciar o percurso do zero.
+- **Suíte de Testes Automatizados:**
+  - 13 testes unitários cobrindo indexação, transição em cruzamento em T, bifurcações com contramão, cruzamentos de 4 vias, detecção de intenção e retomada a partir de checkpoints em `src/__tests__/utils/routing/gestureRail.test.ts`.
+  - 100% dos testes aprovados com código de saída 0.
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Disputa de Ranking entre Sentido Permitido e Contramão:** Em interseções reais do OSM com saídas oblíquas, o vetor euclidiano puro a partir do nó pode atribuir escore mais alto a uma via em contramão do que a uma saída permitida em diagonal. O critério discriminatório do `selectBestCandidate` assegura que a intenção do usuário em direção a uma rua permitida prevaleça sobre bloqueios espúrios.
+- **Delimitação entre Condução na Quadra e Conversão:** Separar rigidamente a checagem lateral (fora do leash) da checagem longitudinal (fim da quadra) impediu que aproximações normais no meio da via disparassem saltos de quarteirão antes do momento natural da curva.
+
+### 3. Desfecho dos Gates e Critérios
+- `tipos`: Aprovado (`tsc -b`).
+- `lint`: Aprovado (`eslint .`).
+- `build`: Aprovado (`tsc -b && vite build`).
+- `criterios`: Todos os 3 critérios de aceite automatizados do plano foram evidenciados com código 0 via `mentor task criterio`.
+
+```json mentor:memoria
+{
+  "resultado": "Fatia 1 concluída com sucesso: inferência angular inteligente em cruzamentos viários, eliminação de falso BLOCKED_CURB e suporte completo a checkpoints de traçado no gestureRail.",
+  "aprendizados": [
+    "A preferência ativa por saídas permitidas dentro do quadrante de arrasto em selectBestCandidate removeu a principal causa de travamento mecânico do cursor em esquinas.",
+    "A passagem limpa de committedHistory e startAnchor no initRailCursor resolve o problema de perda de ponto de partida sem mutação de estado fora do grafo."
+  ],
+  "limites_conhecidos": [
+    "A exibição visual dos checkpoints e a amarração da ordem com grupos do laço serão integradas nas fatias subsequentes (Fatia 2 no redutor e Fatia 3 na UI do mapa)."
+  ]
+}
+```
+

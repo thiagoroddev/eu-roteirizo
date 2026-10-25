@@ -254,5 +254,123 @@ describe("gestureRail · stepRailCursor State Machine", () => {
       expect(state.activeEdge?.to).toBe("B");
       expect(state.committedPath).toHaveLength(0);
     });
+
+    it("evaluates intersection candidates with cornering tolerance and quadrant lookahead", () => {
+      // Cruzamento em 4 vias:
+      // A -> B -> C (Leste, wayId 1)
+      // B -> N (Norte, wayId 2)
+      // B -> S (Sul, wayId 3)
+      const crossGraph: RoadGraph = {
+        coords: new Map([
+          ["A", { lat: 0, lng: 0 }],
+          ["B", { lat: 0, lng: 0.001 }],
+          ["C", { lat: 0, lng: 0.002 }],
+          ["N", { lat: 0.001, lng: 0.001 }],
+          ["S", { lat: -0.001, lng: 0.001 }],
+        ]),
+        adj: new Map([
+          ["A", [{ to: "B", weight: 111, wayName: "Rua Central", wayId: 1 }]],
+          [
+            "B",
+            [
+              { to: "C", weight: 111, wayName: "Rua Central", wayId: 1 },
+              { to: "N", weight: 111, wayName: "Av Norte", wayId: 2 },
+              { to: "S", weight: 111, wayName: "Av Sul", wayId: 3 },
+            ],
+          ],
+          ["C", []],
+          ["N", []],
+          ["S", []],
+        ]),
+      };
+      const crossIndex = createRailGraphIndex(crossGraph);
+
+      let state = initRailCursor({ lat: 0, lng: 0 }, crossGraph);
+
+      // Puxa diagonalmente para o Norte quando ainda está a ~40m de B (lat 0.0003, lng 0.0007)
+      // O desvio lateral em relação a A->B é ~33m (maior que o leash normal de 25m),
+      // mas como está a < 50m do nó e aponta para o quadrante Norte, deve fazer a transição para B -> N
+      const pointerDiagonalNorth = { lat: 0.0003, lng: 0.0007 };
+      state = stepRailCursor(state, pointerDiagonalNorth, crossGraph, crossIndex, { leashRadiusMeters: 25 });
+
+      expect(state.status).toBe("ADVANCING");
+      expect(state.committedPath).toHaveLength(1);
+      expect(state.committedPath[0]?.from).toBe("A");
+      expect(state.committedPath[0]?.to).toBe("B");
+      expect(state.activeEdge?.from).toBe("B");
+      expect(state.activeEdge?.to).toBe("N");
+      expect(state.activeEdge?.wayName).toBe("Av Norte");
+    });
+
+    it("resumes rail cursor from existing checkpoint and committed history", () => {
+      // Retomada a partir de uma parada salva no meio de B -> C
+      const existingHistory = [
+        {
+          from: "A" as const,
+          to: "B" as const,
+          wayId: 10,
+          wayName: "Av Central",
+          distanceMeters: 111,
+        },
+      ];
+
+      const checkpointAnchor = { lat: 0, lng: 0.0015 }; // Ponto no meio de B -> C
+
+      const state = initRailCursor(checkpointAnchor, syntheticGraph, {
+        startAnchor: checkpointAnchor,
+        committedHistory: existingHistory,
+      });
+
+      expect(state.committedPath).toHaveLength(1);
+      expect(state.committedPath[0]?.from).toBe("A");
+      expect(state.committedPath[0]?.to).toBe("B");
+      expect(state.activeEdge?.from).toBe("B");
+      expect(state.activeEdge?.to).toBe("C");
+      expect(state.activeEdge?.point.lng).toBeCloseTo(0.0015, 4);
+
+      // Ao avançar a partir daqui, estende a rota preservando a história
+      const pointerAhead = { lat: 0, lng: 0.0018 };
+      const nextState = stepRailCursor(state, pointerAhead, syntheticGraph, railIndex);
+      expect(nextState.status).toBe("ADVANCING");
+      expect(nextState.committedPath).toHaveLength(1);
+      expect(nextState.activeEdge?.from).toBe("B");
+      expect(nextState.activeEdge?.to).toBe("C");
+      expect(nextState.activeEdge?.t).toBeGreaterThan(0.5);
+    });
+
+    it("does not block wrong way when valid outgoing alternative matches pull quadrant", () => {
+      // Cenário com rua permitida e contramão no mesmo quadrante Norte:
+      // A -> B
+      // No nó B:
+      // - Norte exato: W -> B (contramão vindo do Norte para B)
+      // - Nordeste (~45°): B -> NE (permitida)
+      const forkGraph: RoadGraph = {
+        coords: new Map([
+          ["A", { lat: 0, lng: 0 }],
+          ["B", { lat: 0, lng: 0.001 }],
+          ["W", { lat: 0.001, lng: 0.001 }], // Mão única W -> B (Norte exato)
+          ["NE", { lat: 0.0008, lng: 0.0018 }], // Saída permitida B -> NE (Nordeste)
+        ]),
+        adj: new Map([
+          ["A", [{ to: "B", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
+          ["B", [{ to: "NE", weight: 111, wayName: "Av Diagonal", wayId: 2 }]],
+          ["W", [{ to: "B", weight: 111, wayName: "Rua Contramão", wayId: 3 }]],
+          ["NE", []],
+        ]),
+      };
+      const forkIndex = createRailGraphIndex(forkGraph);
+
+      let state = initRailCursor({ lat: 0, lng: 0 }, forkGraph);
+
+      // Puxa em direção ao quadrante Norte/Nordeste
+      const pointerNE = { lat: 0.0004, lng: 0.0013 };
+      state = stepRailCursor(state, pointerNE, forkGraph, forkIndex);
+
+      // Não deve cair falsamente em BLOCKED_WRONG_WAY porque há via permitida (B -> NE) compatível
+      expect(state.status).toBe("ADVANCING");
+      expect(state.activeEdge?.from).toBe("B");
+      expect(state.activeEdge?.to).toBe("NE");
+      expect(state.activeEdge?.wayName).toBe("Av Diagonal");
+    });
   });
 });

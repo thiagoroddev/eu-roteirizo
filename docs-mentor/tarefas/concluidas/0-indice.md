@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 25/10/26 16:45 | [`TASK-RF-118`](./2026-10-25--16h45--TASK-RF-118--estudo-humano.md) | RF | Inferência em curvas e checkpoints de continuidade no trilho rígido | 1/3 de TASK-RF-117 | concluida | nao_requer |
 | 25/10/26 15:37 | [`TASK-RF-113`](./2026-10-25--15h37--TASK-RF-113--estudo-humano.md) | RF | Protótipo PWA de roteirização manual por gestos (Laço Livre + Trilho Rígido na Via) | - | concluida | nao_requer |
 | 25/10/26 15:32 | [`TASK-RF-116`](./2026-10-25--15h32--TASK-RF-116--estudo-humano.md) | RF | Overlay canvas 60fps no mapa e integração em Meu roteiro | 3/3 de TASK-RF-113 | concluida | dispensado |
 | 25/10/26 12:44 | [`TASK-RF-115`](./2026-10-25--12h44--TASK-RF-115--estudo-humano.md) | RF | Captura magnética de grupos e consolidação em paradas | 2/3 de TASK-RF-113 | concluida | dispensado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 07/10/26 07:44 | [`TASK-RF-088`](./2026-10-07--07h44--TASK-RF-088--estudo-humano.md) | RF | labMapPopups: módulo isolado de popups e marcadores unificados com dados completos e sem IDs crus | 2/4 de TASK-RF-086 | concluida | nao_requer |
 | 07/10/26 07:42 | [`TASK-BG-060`](./2026-10-07--07h42--TASK-BG-060--estudo-humano.md) | BG | Histórico do laboratório: ordenar experimentos do mais recente ao mais antigo e identificar o motor usado | - | concluida | aprovado |
 | 07/10/26 07:21 | [`TASK-RF-087`](./2026-10-07--07h21--TASK-RF-087--estudo-humano.md) | RF | LegInspector: substituir botões por Button shadcn, corrigir vazamento de layout e preparar foco de endereço | 1/4 de TASK-RF-086 | concluida | aprovado |
-| 07/10/26 04:27 | [`TASK-BG-047`](./2026-10-07--04h27--TASK-BG-047--estudo-humano.md) | BG | Laboratorio: receita Vizinho Mais Proximo sobre Paradas ignora o ponto de partida do veiculo e comeca na primeira parada do agrupamento (stops[0], ordem da planilha); o 2-opt herda o roteiro. Rodada de teste no Valhalla: 1a parada a 386 m com outra a 117 m do veiculo; 1,26 km contra 820 m da Insercao | - | concluida | aprovado |

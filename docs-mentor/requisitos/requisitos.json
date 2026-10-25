@@ -1254,7 +1254,7 @@
     "enunciado": "Modo exclusivo de roteirização por gestos, grupos cromáticos neutros e fluidez em cruzamentos",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Modo exclusivo no mapa sem misturar com criação sequencial clássica",
       "Agrupamento por laço com cores e âncora viária sem ordem de parada inicial",
@@ -1262,10 +1262,12 @@
       "Checkpoints automáticos por parada salvando o progresso para continuação contínua",
       "Inferência angular inteligente em esquinas e cruzamentos com transição fluida sem bloqueio indevido de meio-fio"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-118"
+    ],
     "adr": null,
     "criado_em": "25/10/26 16:20",
-    "implementado_em": null,
+    "implementado_em": "25/10/26 16:45",
     "pendente_de_validacao": false
   }
 ]

@@ -1,0 +1,4 @@
+{
+  "escopo_examinado": "Aprimoramento do módulo src/utils/routing/gestureRail.ts com inferência angular inteligente em esquinas (selectBestCandidate), eliminação do falso BLOCKED_CURB em curvas de até 55m, seleção de saídas permitidas no quadrante pretendido sobre contramãos e suporte formal a checkpoints e retomada de histórico em initRailCursor. Testes unitários abrangentes em src/__tests__/utils/routing/gestureRail.test.ts.",
+  "achados": []
+}
