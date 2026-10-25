@@ -1,0 +1,183 @@
+# Épico: Experiência Completa, Configuração Persistida e Navegação na Roteirização por Gestos
+
+Rascunho aberto em 25/10/26 18:15.
+
+Status: **rascunho de planejamento prévio (Nível 1)**. Consolida o feedback de validação real da tela (`TASK-RF-120`) e as diretrizes definitivas de produto trazidas pelo operador: eliminação do seletor volátil no mapa, persistência de modo nas configurações globais com diálogo de primeira viagem (onboarding), ferramenta de câmera (pan/zoom) na barra lateral de desenho, badge rico de grupo com ícones de endereço e pacote, captura magnética de endereços avulsos (não agrupados) pelo trilho viário e eliminação de inconsistências de múltiplos grupos neutros e paradas "P0".
+
+---
+
+## 1. Problema de Fundo e Diagnóstico da Validação Real
+
+### 1.1. O Problema Real
+Após a entrega da primeira versão funcional da interface de gestos (`TASK-RF-120`), o teste prático em tela evidenciou 5 atritos operacionais críticos:
+
+1. **Mistura Indevida e Falta de Persistência do Modo:**
+   O seletor de modo foi colocado como um botão rápido no topo do mapa e implementado com estado local em memória (`useState`). Consequências:
+   - Ao aplicar paradas ou fechar telas, o estado resetava automaticamente para o modo "Clássico", forçando o usuário a reativar o modo de gestos repetidamente.
+   - Como os dois modos possuem modelos mentais incompatíveis (clássico: numeração imediata a cada clique; gestos: agrupamento cromático neutro e sequenciamento por percurso veicular), alternar facilmente no meio de uma rota corrompe a expectativa do entregador.
+   - A escolha do modo deve ser uma configuração perene do aplicativo: definida na primeira execução através de uma pergunta clara e alterada apenas nas Configurações formais do sistema.
+2. **Engessamento da Visão e Câmera no Modo de Gestos:**
+   No modo de desenho, o Canvas 2D capturava os eventos de ponteiro para traçar o laço ou mover o trilho, impedindo o operador de arrastar o mapa ou alterar o nível de zoom. Em áreas extensas ou cruzamentos distantes, o usuário fica sem conseguir navegar pela malha para desenhar os próximos quarteirões.
+3. **Badge de Centroide Pobre em Informação:**
+   O centroide do laço exibia apenas um número solto no centro do círculo. O entregador precisa saber de imediato se aquele número refere-se a paradas ou pacotes; havendo espaço generoso no círculo, devem ser exibidos ícones explícitos de endereço (`📍`) e pacotes (`📦`) com suas respectivas contagens.
+4. **Endereços Avulsos Não Agrupados Ignorados pelo Trilho:**
+   O algoritmo de captura do trilho monitorava apenas os grupos de laço (`LassoGroup[]`). Entregas isoladas que não foram circuladas por nenhum laço não eram capturadas ao passar com o caminhão pela rua daquele endereço, exigindo agrupamentos artificiais de 1 endereço.
+5. **Múltiplos Grupos Neutros e Paradas "P0":**
+   Ao agrupar entregas sem passar o trilho na mesma rodada e aplicar, o redutor e os painéis tratavam o `order: 0` como "P0". Além disso, se houvesse mais de um grupo neutro, apenas o último era mantido, descartando os anteriores.
+
+### 1.2. A Solução Proposta
+
+1. **Modo nas Configurações (`deliverySettings`) e Onboarding:**
+   - Adicionar a propriedade `routingMethod: "classic" | "gestures"` às preferências persistidas em `deliverySettings`.
+   - Na primeira vez em que o usuário acessa *Meu Roteiro* sem escolha prévia, exibe modal de onboarding: *"Como você deseja roteirizar? Modo Clássico (sequenciamento manual por cliques) ou Modo Gestos (desenho livre por laço e trilho)?"*.
+   - Remover o botão de troca no topo do mapa. A alteração passa a ser feita exclusivamente no diálogo de Configurações (`DeliverySettingsDialog`).
+   - O modo de gestos permanece ativo de forma persistente entre rodadas e após aplicar paradas, sem voltar ao clássico.
+2. **Ferramenta de Navegação de Câmera (Pan / Zoom):**
+   - Adicionar a ferramenta de **Mãozinha (`Hand`)** à barra lateral de ferramentas do modo gestos.
+   - Quando ativa (`subMode === "pan"`), desabilita a captura de traçado no Canvas e habilita a movimentação livre do Leaflet (`drag`, `touchZoom`, `scrollWheelZoom`), permitindo inspecionar e navegar no mapa com a mesma liberdade do modo clássico.
+   - Ao selecionar Laço ou Trilho, congela a câmera para permitir desenho preciso sem arraste acidental do mapa.
+3. **Badge de Grupo Enriquecido com Ícones:**
+   - No Canvas 2D, renderizar no centroide do grupo um badge claro contendo:
+     - Ícone de marcador (`📍`) + contagem de endereços.
+     - Ícone de caixa/pacote (`📦`) + contagem acumulada de pacotes daquele grupo.
+4. **Captura Magnética de Endereços Avulsos pelo Trilho:**
+   - Estender `gestureCapture.ts` para monitorar pontos livres (`freePoints`). Ao passar o trilho a menos do raio de captura de um endereço órfão, cria automaticamente uma parada unitária para ele (`P1, P2...`) com âncora viária no leito da rua.
+5. **Preservação de Múltiplos Grupos Neutros e Fim do "P0":**
+   - Atualizar `SET_NEUTRAL_GESTURE_GROUPS` e `APPLY_GESTURE_STOPS` no redutor para preservar todos os grupos neutros não capturados sem descartar nenhum grupo.
+   - Garantir que grupos pendentes não sequenciados sejam exibidos como bolsões neutros coloridos e nunca com a denominação "P0".
+
+---
+
+## 2. Alternativas Profissionais Consideradas
+
+| Alternativa | Descrição | Vantagens | Custos / Por que foi descartada ou escolhida |
+| :--- | :--- | :--- | :--- |
+| **1. Manter toggle no mapa com localStorage** | Apenas salvar o valor do toggle atual no localStorage sem mover para as configurações. | Menos telas tocadas. | **Descartada.** Não resolve a inconsistência cognitiva do entregador esbarrar no botão ou alternar rotas no meio do processo; a separação em nível de configuração é a abordagem canônica para fluxos incompatíveis. |
+| **2. Criar laço automático para todos os pontos restantes** | Se o usuário não circulou um ponto, gerar automaticamente laços unitários para todos antes do trilho. | Reutiliza a captura existente de laços. | **Descartada.** Polui visualmente o mapa com dezenas de círculos coloridos unitários quando o usuário só queria desenhar o caminhão passando pelas entregas avulsas. |
+| **3. Configuração Persistida + Ferramenta Pan + Badges com Ícones + Captura de Órfãos + Integridade de Grupos** *(Escolhida)* | Configuração formal no `deliverySettings`, ferramenta de navegação de câmera, badges completos, captura direta de órfãos e suporte total a múltiplos grupos neutros no redutor. | Resolve 100% dos pontos levantados na validação real de tela, consolida o fluxo profissional do app e mantém a arquitetura limpa e testável. | Exige 3 fatias bem delimitadas e testes direcionados de redutor e componentes. |
+
+---
+
+## 3. Arquitetura e Contratos entre Fatias
+
+### 3.1. Contrato de Configuração (`src/services/deliverySettings.ts`)
+```ts
+export type RoutingMethodPreference = "classic" | "gestures";
+
+export interface DeliverySettings {
+  deliveryBaseSeconds: number;
+  deliveryPerPackageSeconds: number;
+  routingMethod?: RoutingMethodPreference;
+}
+```
+
+### 3.2. Contrato de Captura com Órfãos (`src/utils/routing/gestureCapture.ts`)
+```ts
+export function captureAlongRail(
+  groups: LassoGroup[],
+  orphanPoints: DeliveryPoint[],
+  railState: RailCursorState,
+  graph: RoadGraph,
+  pointsById: Map<string, DeliveryPoint>,
+  previousCaptures: CapturedGroup[],
+  options?: CaptureRailOptions
+): CapturedGroup[];
+```
+
+---
+
+## 4. Requisitos do Processo Mentor (ADRs, Reuso, Habilidades e Avaliação)
+
+### 4.1. Decisões Arquiteturais Aplicáveis (`plano.decisoes_aplicaveis`)
+- **ADR-001 (Idioma e Labels):** todos os rótulos de onboarding, ferramenta de navegação ("Mover mapa"), badges e configurações centralizados em `src/constants/uiLabels.ts`.
+- **ADR-004 (Design System shadcn/ui e Tailwind):** diálogo de onboarding e seleção em `DeliverySettingsDialog` consistentes com o padrão visual do app.
+- **ADR-006 (Identidade Neon Flux):** badges ricos de centroide desenhados no Canvas 2D respeitando alto contraste e tons neon.
+- **ADR-013 (Testes sem rede real):** testes unitários de redutor, serviços e componentes com mocks determinísticos.
+
+### 4.2. Inventário de Reuso (`plano.reuso`)
+- **Existentes Reutilizados:**
+  - `src/services/deliverySettings.ts` e `DeliverySettingsDialog.tsx`
+  - `src/components/map/GestureRouteOverlay.tsx`
+  - `src/utils/routing/gestureCapture.ts`
+  - `src/utils/routing/builder.ts` (`routeBuilderReducer`)
+  - `src/pages/MapPage.tsx`
+- **Artefatos Novos Propostos (Proporcionalidade):**
+  - `src/components/shell/RoutingMethodOnboardingDialog.tsx` (diálogo inicial de escolha de modo para novos usuários).
+
+### 4.3. Cobertura de Habilidades (`plano.habilidades`)
+- **Planejamento:** `planejamento`, `ui-design`, `roteirizacao-geoespacial`.
+- **Execução:**
+  - Fatia 1: `referencia-para-react`, `ui-design`, `test-design`.
+  - Fatia 2: `ui-design`, `referencia-para-react`, `test-design`.
+  - Fatia 3: `data-modeling`, `roteirizacao-geoespacial`, `test-design`.
+
+### 4.4. Proporcionalidade e Avaliação Multidimensional (`plano.avaliacao`)
+- **Proporcionalidade:** O usuário identificou 5 atritos diretos de usabilidade e integridade no protótipo em tela real. Propõem-se 3 fatias modulares e estritamente disjuntas, sem dependências externas novas.
+- **Avaliação do Planejamento:** Tamanho `M` · Complexidade `Moderada` · Dimensão dominante `acoplamento` · Perfil `geral` · Effort `medio`.
+- **Avaliação da Execução Global:** Tamanho `G` (3 fatias `M` em sequência) · Complexidade `Moderada` · Dimensão dominante `acoplamento` (Fatia 1) e `profundidade_raciocinio`/`ui-design` (Fatias 2 e 3) · Perfil `geral` · Effort `medio`.
+
+---
+
+## 5. Plano de Execução em 3 Fatias (Ondas)
+
+### Fatia 1 · Persistência de Modo em Configurações, Onboarding e Remoção do Toggle Volátil
+- **Foco:** Configuração perene do método de roteirização e remoção de alternância indevida no mapa.
+- **O que implementar:**
+  1. Adicionar `routingMethod?: "classic" | "gestures"` em `DeliverySettings` (`deliverySettings.ts`).
+  2. Implementar diálogo de onboarding `RoutingMethodOnboardingDialog.tsx` para apresentar na primeira vez que o entregador acessar *Meu Roteiro* sem preferência gravada.
+  3. Adicionar seletor formal de modo de roteirização no diálogo de Configurações (`DeliverySettingsDialog.tsx`).
+  4. Remover o botão volátil de troca de modo do cabeçalho de `MapPage.tsx`. O app consome a preferência das configurações e nunca reseta para o clássico após aplicar ou fechar paradas.
+- **Critérios de Aceite (TDD no Vitest):**
+  - `loadDeliverySettings` e `saveDeliverySettings` persistem e recuperam `routingMethod`.
+  - Onboarding abre quando `routingMethod` não está definido e grava a opção escolhida.
+  - `MapPage` opera diretamente no modo configurado sem botão de alternância no mapa e não reseta para clássico ao aplicar paradas.
+- **Arquivos:**
+  - `src/types/routing.ts`
+  - `src/services/deliverySettings.ts`
+  - `src/components/shell/DeliverySettingsDialog.tsx`
+  - `src/components/shell/RoutingMethodOnboardingDialog.tsx`
+  - `src/pages/MapPage.tsx`
+  - `src/constants/uiLabels.ts`
+  - `src/__tests__/services/deliverySettings.test.ts`
+  - `src/__tests__/components/shell/DeliverySettingsDialog.test.tsx`
+
+### Fatia 2 · Navegação de Câmera (Pan/Zoom) e Badges de Grupo com Ícones no Canvas
+- **Foco:** Usabilidade de tela cheia no modo de gestos e clareza visual dos grupos.
+- **O que implementar:**
+  1. Adicionar ferramenta de Mãozinha (`Hand`) na barra lateral de desenho de `GestureRouteOverlay.tsx` (`subMode: "lasso" | "rail" | "pan"`).
+  2. No modo `pan`, desativar a captura de desenho no Canvas e ativar o arraste/zoom do Leaflet (`map.dragging.enable()`, `map.touchZoom.enable()`, etc.).
+  3. Nos modos `lasso` e `rail`, congelar a câmera do Leaflet para desenho tátil sem movimentação involuntária da tela.
+  4. Redesenhar o badge de centroide no Canvas 2D: renderizar ícone/símbolo de endereço (`📍`) com contagem de entregas e ícone de pacote (`📦`) com soma de pacotes dos pontos do grupo.
+- **Critérios de Aceite (TDD no Vitest):**
+  - Alternância entre `lasso`, `rail` e `pan` ativa e desativa corretamente os manipuladores de câmera do mapa.
+  - Badge no Canvas desenha contagens distintas de endereços e pacotes com seus respectivos ícones.
+  - Testes de renderização e interação de componentes verdes no Vitest.
+- **Arquivos:**
+  - `src/components/map/GestureRouteOverlay.tsx`
+  - `src/constants/uiLabels.ts`
+  - `src/__tests__/components/map/GestureRouteOverlay.test.tsx`
+
+### Fatia 3 · Captura Magnética de Endereços Avulsos pelo Trilho e Integridade de Múltiplos Grupos Neutros
+- **Foco:** `gestureCapture.ts` e `builder.ts` (`routeBuilderReducer`).
+- **O que implementar:**
+  1. Estender `captureGroupsAlongRail` para aceitar pontos órfãos/livres (`freePoints`) e capturá-los como paradas unitárias sequenciadas quando o trilho passar perto deles.
+  2. Corrigir `SET_NEUTRAL_GESTURE_GROUPS` e `APPLY_GESTURE_STOPS` para preservar múltiplos grupos neutros não capturados sem descartar grupos anteriores ao aplicar.
+  3. Eliminar formatação "P0" em `RoteiroOverviewSection.tsx` e `StopItem.tsx`: paradas pendentes (`pendingSequence === true`) são identificadas como bolsões neutros coloridos e não paradas com número zero.
+- **Critérios de Aceite (TDD no Vitest):**
+  - Trilho viário captura tanto grupos de laço quanto endereços avulsos livres dentro do raio de captura.
+  - Aplicação de rota com múltiplos grupos neutros preserva todos no estado do redutor.
+  - Nenhuma parada é exibida como "P0" na interface.
+- **Arquivos:**
+  - `src/utils/routing/gestureCapture.ts`
+  - `src/utils/routing/builder.ts`
+  - `src/components/map/panel/RoteiroOverviewSection.tsx`
+  - `src/components/map/panel/StopItem.tsx`
+  - `src/__tests__/utils/routing/gestureCapture.test.ts`
+  - `src/__tests__/utils/routing/builder.test.ts`
+  - `src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx`
+
+---
+
+## 6. Destino
+
+Rascunho de planejamento pronto para cadastro do novo Requisito Funcional (`RF-80`) e Épico Coordenador quando autorizado pelo operador humano.

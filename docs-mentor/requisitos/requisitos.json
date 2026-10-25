@@ -1272,5 +1272,25 @@
     "criado_em": "25/10/26 16:20",
     "implementado_em": "25/10/26 18:12",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-80",
+    "tipo": "RF",
+    "enunciado": "Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Modo de roteirização configurável em DeliverySettings com diálogo inicial de onboarding e persistência perene",
+      "Ferramenta de navegação de câmera (pan/zoom) no modo de gestos liberando arrasto do Leaflet",
+      "Badges do centroide com ícones explícitos e contagens distintas de endereços e pacotes",
+      "Captura magnética pelo trilho de endereços avulsos livres sem necessidade de laço prévio",
+      "Preservação de múltiplos grupos neutros não sequenciados no redutor sem geração de paradas P0"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "25/10/26 18:15",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]

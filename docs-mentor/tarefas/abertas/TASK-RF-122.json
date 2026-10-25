@@ -1,0 +1,58 @@
+{
+  "id": "TASK-RF-122",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Persistência de modo em configurações, onboarding e remoção do toggle volátil",
+  "fatia_de": "TASK-RF-121",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "A persistência de modo e remoção do toggle estabelecem a arquitetura estável da tela; a navegação de câmera e badges ricos consolidam a usabilidade visual; a captura de endereços avulsos e integridade de grupos no redutor fecham a lógica de roteirização sem regressões.",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-80",
+  "requisitos": [
+    "RF-80"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 18:16",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md",
+    "sha256": "a707f5356d9a17fd5a339fb70feb1f22e4b25d363684f027f02738580a2076ea",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md": "a707f5356d9a17fd5a339fb70feb1f22e4b25d363684f027f02738580a2076ea"
+    }
+  },
+  "plano_do_epico": null
+}
