@@ -56,7 +56,7 @@ export interface DeliveryPoint {
 export interface RouteStop {
   /** Stable id of the stop (independent of order, which can change on reorder). */
   id: string;
-  /** 1-based display order along the route (P1, P2…). */
+  /** 1-based display order along the route (P1, P2…). 0 when pendingSequence is true. */
   order: number;
   /**
    * Where the vehicle parks ("parada do veículo" / anchor): a free point on the
@@ -91,6 +91,10 @@ export interface RouteStop {
    * anchor is the one the app chose back then.
    */
   vehicleStopIsDefault?: boolean;
+  /** Color palette index (0..5) assigned in gesture mode for neutral cluster visualization. */
+  colorIndex?: number;
+  /** True when the stop is a neutral group waiting to be sequenced by the vehicle rail. */
+  pendingSequence?: boolean;
 }
 
 /** User-configurable speeds/times used for the estimates (fluxo §6/§8). */

@@ -25,6 +25,8 @@ export interface CapturedGroup {
   pointIds: string[];
   vehicleStop: LatLng;
   radiusMeters: number;
+  colorIndex?: number;
+  pendingSequence?: boolean;
   /** Identifies the rail edge / segment where this group was captured */
   capturedAtEdge: {
     from: NodeId;
@@ -216,6 +218,8 @@ export function captureGroupsAlongRail(
           pointIds: walkingPointIds,
           vehicleStop,
           radiusMeters: Math.round(maxDist),
+          colorIndex: group.colorIndex,
+          pendingSequence: false,
           capturedAtEdge: {
             from: seg.from,
             to: seg.to,

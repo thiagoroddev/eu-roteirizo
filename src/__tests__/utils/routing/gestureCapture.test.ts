@@ -48,6 +48,7 @@ describe("gestureCapture · captureGroupsAlongRail", () => {
       { lat: 0.00005, lng: 0.0006 },
     ],
     center: { lat: 0.00015, lng: 0.0005 },
+    colorIndex: 3,
   };
 
   const group2: LassoGroup = {
@@ -102,6 +103,8 @@ describe("gestureCapture · captureGroupsAlongRail", () => {
     expect(captures).toHaveLength(1);
     expect(captures[0]!.groupId).toBe("g1");
     expect(captures[0]!.order).toBe(1);
+    expect(captures[0]!.colorIndex).toBe(3);
+    expect(captures[0]!.pendingSequence).toBe(false);
     expect(captures[0]!.capturedAtEdge.from).toBe("A");
     expect(captures[0]!.capturedAtEdge.to).toBe("B");
   });

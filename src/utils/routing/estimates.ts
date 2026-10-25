@@ -196,6 +196,7 @@ export const plannedRouteTotals = (route: PlannedRoute, points: DeliveryPoint[],
     deliveryMinutes += estimate.deliveryMinutes;
   }
 
+  const sequencedStops = route.stops.filter((s) => !s.pendingSequence && s.order > 0);
   let vehicleMeters: number;
   if (graphs?.vehicleMetersOverride !== undefined) {
     vehicleMeters = graphs.vehicleMetersOverride;
@@ -203,12 +204,12 @@ export const plannedRouteTotals = (route: PlannedRoute, points: DeliveryPoint[],
     vehicleMeters = vehicleRoutePath(
       graphs.graph,
       route.startPoint,
-      route.stops.map((stop) => stop.vehicleStop)
+      sequencedStops.map((stop) => stop.vehicleStop)
     ).distanceMeters;
   } else {
     vehicleMeters = 0;
     let cursor: LatLng | null = route.startPoint;
-    for (const stop of route.stops) {
+    for (const stop of sequencedStops) {
       if (cursor) vehicleMeters += haversine(cursor, stop.vehicleStop);
       cursor = stop.vehicleStop;
     }
@@ -216,7 +217,7 @@ export const plannedRouteTotals = (route: PlannedRoute, points: DeliveryPoint[],
   const timeVehicleMin = (vehicleMeters / 1000 / route.config.vehicleSpeedKmh) * 60;
 
   return {
-    vehicleStops: route.stops.length,
+    vehicleStops: sequencedStops.length,
     walkPoints,
     distanceVehicleKm: vehicleMeters / 1000,
     distanceWalkKm: walkMeters / 1000,

@@ -88,7 +88,33 @@ export type RouteBuilderAction =
         pointIds: string[];
         vehicleStop: LatLng;
         radiusMeters?: number;
+        colorIndex?: number;
+        pendingSequence?: boolean;
       }>;
+    }
+  | {
+      type: "SET_NEUTRAL_GESTURE_GROUPS";
+      groups: Array<{
+        groupId?: string;
+        seedPointId?: string;
+        pointIds: string[];
+        vehicleStop: LatLng;
+        radiusMeters?: number;
+        colorIndex?: number;
+      }>;
+    }
+  | {
+      type: "CAPTURE_GESTURE_STOP";
+      stopId: string;
+      targetOrder?: number;
+    }
+  | {
+      type: "UNCAPTURE_GESTURE_STOP";
+      stopId: string;
+    }
+  | {
+      type: "SYNC_GESTURE_CAPTURES";
+      capturedGroupIds: string[];
     }
   | { type: "CLEAR_STOPS" }
   | { type: "RESET" };
@@ -109,8 +135,17 @@ export const createInitialBuilderState = (points: DeliveryPoint[], config: Routi
   ignoredPointIds: [],
 });
 
-/** Keeps `order` contiguous 1..n after any insertion/removal. */
-const normalizeOrders = (stops: RouteStop[]): RouteStop[] => stops.map((stop, index) => (stop.order === index + 1 ? stop : { ...stop, order: index + 1 }));
+/** Keeps `order` contiguous 1..n for sequenced stops; stops with pendingSequence: true stay at order: 0. */
+const normalizeOrders = (stops: RouteStop[]): RouteStop[] => {
+  let nextOrder = 1;
+  return stops.map((stop) => {
+    if (stop.pendingSequence) {
+      return stop.order === 0 ? stop : { ...stop, order: 0 };
+    }
+    const targetOrder = nextOrder++;
+    return stop.order === targetOrder ? stop : { ...stop, order: targetOrder };
+  });
+};
 
 /** Ids assigned to any stop other than `excludeStopId` (a point lives in ONE stop). */
 const idsAssignedElsewhere = (stops: RouteStop[], excludeStopId: string | null): Set<string> => {
@@ -483,15 +518,18 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
 
         const seedId = group.seedPointId && byId.has(group.seedPointId) ? group.seedPointId : validPointIds[0]!;
         const stopId = group.groupId ? (group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`) : `stop_${seedId}`;
+        const isPending = group.pendingSequence === true;
 
         newStops.push({
           id: stopId,
-          order: newStops.length + 1,
+          order: isPending ? 0 : newStops.filter((s) => !s.pendingSequence).length + 1,
           vehicleStop: group.vehicleStop,
           pointIds: validPointIds,
           radiusMeters: Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
           reversed: false,
           vehicleStopIsDefault: true,
+          colorIndex: group.colorIndex,
+          pendingSequence: isPending || undefined,
         });
       }
 
@@ -500,6 +538,150 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         stops: normalizeOrders(newStops),
         draft: null,
         nextSuggestionOverride: null,
+      };
+    }
+
+    case "SET_NEUTRAL_GESTURE_GROUPS": {
+      const byId = indexPointsById(state.points);
+      const ignored = new Set(state.ignoredPointIds);
+
+      // Preserve already sequenced stops that are not pending
+      const sequencedStops = state.stops.filter((s) => !s.pendingSequence && s.order > 0);
+      const assignedIds = new Set<string>();
+      for (const s of sequencedStops) {
+        for (const id of s.pointIds) assignedIds.add(id);
+      }
+
+      const neutralStops: RouteStop[] = [];
+
+      for (let i = 0; i < action.groups.length; i++) {
+        const group = action.groups[i]!;
+        const validPointIds: string[] = [];
+        for (const id of group.pointIds) {
+          if (byId.has(id) && !ignored.has(id) && !assignedIds.has(id)) {
+            validPointIds.push(id);
+            assignedIds.add(id);
+          }
+        }
+
+        if (validPointIds.length === 0) continue;
+
+        const seedId = group.seedPointId && byId.has(group.seedPointId) ? group.seedPointId : validPointIds[0]!;
+        const stopId = group.groupId ? (group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`) : `stop_${seedId}`;
+
+        // Walk order around the vehicleStop anchor
+        const pointIds = sweepWithSense(group.vehicleStop, draftPoints(state, validPointIds), false, seedId);
+
+        neutralStops.push({
+          id: stopId,
+          order: 0,
+          pendingSequence: true,
+          colorIndex: group.colorIndex ?? i % 6,
+          vehicleStop: group.vehicleStop,
+          pointIds,
+          radiusMeters: Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
+          reversed: false,
+          vehicleStopIsDefault: true,
+        });
+      }
+
+      return {
+        ...state,
+        stops: [...sequencedStops, ...neutralStops],
+        draft: null,
+        nextSuggestionOverride: null,
+      };
+    }
+
+    case "CAPTURE_GESTURE_STOP": {
+      const stopIndex = state.stops.findIndex((s) => s.id === action.stopId || s.id === `stop_${action.stopId}`);
+      if (stopIndex === -1) return state;
+
+      const stop = state.stops[stopIndex]!;
+      if (!stop.pendingSequence && stop.order > 0) {
+        return state;
+      }
+
+      const capturedStop: RouteStop = {
+        ...stop,
+        pendingSequence: false,
+      };
+
+      const withoutStop = state.stops.filter((_, i) => i !== stopIndex);
+      const sequencedCount = withoutStop.filter((s) => !s.pendingSequence && s.order > 0).length;
+
+      let newStops: RouteStop[];
+      if (typeof action.targetOrder === "number" && action.targetOrder >= 1 && action.targetOrder <= sequencedCount + 1) {
+        const targetIdx = action.targetOrder - 1;
+        newStops = [...withoutStop.slice(0, targetIdx), capturedStop, ...withoutStop.slice(targetIdx)];
+      } else {
+        newStops = [...withoutStop.slice(0, sequencedCount), capturedStop, ...withoutStop.slice(sequencedCount)];
+      }
+
+      return {
+        ...state,
+        stops: normalizeOrders(newStops),
+      };
+    }
+
+    case "UNCAPTURE_GESTURE_STOP": {
+      const stopIndex = state.stops.findIndex((s) => s.id === action.stopId || s.id === `stop_${action.stopId}`);
+      if (stopIndex === -1) return state;
+
+      const stop = state.stops[stopIndex]!;
+      if (stop.pendingSequence) {
+        return state;
+      }
+
+      const uncapturedStop: RouteStop = {
+        ...stop,
+        order: 0,
+        pendingSequence: true,
+      };
+
+      const withoutStop = state.stops.filter((_, i) => i !== stopIndex);
+      const newStops = [...withoutStop, uncapturedStop];
+
+      return {
+        ...state,
+        stops: normalizeOrders(newStops),
+      };
+    }
+
+    case "SYNC_GESTURE_CAPTURES": {
+      const stopMap = new Map<string, RouteStop>();
+      for (const stop of state.stops) {
+        stopMap.set(stop.id, stop);
+        if (stop.id.startsWith("stop_")) {
+          stopMap.set(stop.id.slice(5), stop);
+        }
+      }
+
+      const sequencedStops: RouteStop[] = [];
+      for (const rawId of action.capturedGroupIds) {
+        const stop = stopMap.get(rawId);
+        if (stop && !sequencedStops.some((s) => s.id === stop.id)) {
+          sequencedStops.push({
+            ...stop,
+            pendingSequence: false,
+          });
+        }
+      }
+
+      const pendingStops: RouteStop[] = [];
+      for (const stop of state.stops) {
+        if (!sequencedStops.some((s) => s.id === stop.id)) {
+          pendingStops.push({
+            ...stop,
+            order: 0,
+            pendingSequence: true,
+          });
+        }
+      }
+
+      return {
+        ...state,
+        stops: normalizeOrders([...sequencedStops, ...pendingStops]),
       };
     }
 
@@ -555,7 +737,11 @@ export const farChosenPointIds = (state: RouteBuilderState): string[] => {
  * the drawn suggestion line depart from (fluxo §6: draft's anchor, else the
  * last stop's anchor, else the start point). Null before a start is chosen.
  */
-export const suggestionOrigin = (state: RouteBuilderState): LatLng | null => state.draft?.vehicleStop ?? (state.stops.length > 0 ? state.stops[state.stops.length - 1].vehicleStop : state.startPoint);
+export const suggestionOrigin = (state: RouteBuilderState): LatLng | null => {
+  if (state.draft?.vehicleStop) return state.draft.vehicleStop;
+  const sequenced = state.stops.filter((s) => !s.pendingSequence && s.order > 0);
+  return sequenced.length > 0 ? sequenced[sequenced.length - 1]!.vehicleStop : state.startPoint;
+};
 
 /**
  * Where the vehicle COMES FROM for a given stop (TASK-RF-006.6): the anchor of
@@ -568,9 +754,10 @@ export const suggestionOrigin = (state: RouteBuilderState): LatLng | null => sta
  *                 which is where the vehicle would arrive from.
  */
 export const previousAnchorOrigin = (state: RouteBuilderState, stopId: string | null): LatLng | null => {
-  const index = stopId !== null ? state.stops.findIndex((s) => s.id === stopId) : -1;
-  if (index === -1) return state.stops.length > 0 ? state.stops[state.stops.length - 1].vehicleStop : state.startPoint;
-  return index === 0 ? state.startPoint : state.stops[index - 1].vehicleStop;
+  const sequenced = state.stops.filter((s) => !s.pendingSequence && s.order > 0);
+  const index = stopId !== null ? sequenced.findIndex((s) => s.id === stopId) : -1;
+  if (index === -1) return sequenced.length > 0 ? sequenced[sequenced.length - 1]!.vehicleStop : state.startPoint;
+  return index === 0 ? state.startPoint : sequenced[index - 1]!.vehicleStop;
 };
 
 /**
@@ -629,7 +816,8 @@ export const remainingCounts = (state: RouteBuilderState): { addresses: number; 
 export const isComplete = (state: RouteBuilderState): boolean => {
   const ignored = new Set(state.ignoredPointIds);
   const free = unassignedPoints(state.points, state.stops).filter((p) => !ignored.has(p.id));
-  return state.draft === null && state.stops.length > 0 && free.length === 0;
+  const hasPending = state.stops.some((s) => s.pendingSequence);
+  return state.draft === null && state.stops.length > 0 && free.length === 0 && !hasPending;
 };
 
 /** The persistable shape (RF-008/RF-33 bridge; HYDRATE is the way back). */
