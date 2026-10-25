@@ -1228,5 +1228,19 @@
     "criado_em": "21/10/26 18:25",
     "implementado_em": "21/10/26 21:32",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-78",
+    "tipo": "RF",
+    "enunciado": "Roteirização manual por gestos no Meu roteiro: laço livre para agrupar e cursor em trilho rígido na via",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "25/10/26 10:52",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]

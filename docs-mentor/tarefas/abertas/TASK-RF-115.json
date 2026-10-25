@@ -1,0 +1,60 @@
+{
+  "id": "TASK-RF-115",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Captura magnética de grupos e consolidação em paradas",
+  "fatia_de": "TASK-RF-113",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-114"
+  ],
+  "ordem_motivo": "Contratos matemáticos do trilho e laço primeiro; captura e construtor depois; interface e integração por fim",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-78",
+  "requisitos": [
+    "RF-78"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 10:53",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md",
+    "sha256": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7"
+    }
+  }
+}
