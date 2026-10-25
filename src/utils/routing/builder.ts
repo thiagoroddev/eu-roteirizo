@@ -80,6 +80,16 @@ export type RouteBuilderAction =
   | { type: "IGNORE_POINT"; pointId: string }
   | { type: "UNIGNORE_POINT"; pointId: string }
   | { type: "HYDRATE"; route: PlannedRoute }
+  | {
+      type: "APPLY_GESTURE_STOPS";
+      capturedGroups: Array<{
+        groupId?: string;
+        seedPointId?: string;
+        pointIds: string[];
+        vehicleStop: LatLng;
+        radiusMeters?: number;
+      }>;
+    }
   | { type: "CLEAR_STOPS" }
   | { type: "RESET" };
 
@@ -451,6 +461,47 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
       /** Clears all stops, active draft and suggestion override, but keeps startPoint,
        *  routeId, points and config intact. */
       return { ...state, stops: [], draft: null, nextSuggestionOverride: null };
+
+    case "APPLY_GESTURE_STOPS": {
+      const byId = indexPointsById(state.points);
+      const ignored = new Set(state.ignoredPointIds);
+      const assignedIds = new Set<string>();
+
+      const newStops: RouteStop[] = [];
+
+      for (let i = 0; i < action.capturedGroups.length; i++) {
+        const group = action.capturedGroups[i]!;
+        const validPointIds: string[] = [];
+        for (const id of group.pointIds) {
+          if (byId.has(id) && !ignored.has(id) && !assignedIds.has(id)) {
+            validPointIds.push(id);
+            assignedIds.add(id);
+          }
+        }
+
+        if (validPointIds.length === 0) continue;
+
+        const seedId = group.seedPointId && byId.has(group.seedPointId) ? group.seedPointId : validPointIds[0]!;
+        const stopId = group.groupId ? (group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`) : `stop_${seedId}`;
+
+        newStops.push({
+          id: stopId,
+          order: newStops.length + 1,
+          vehicleStop: group.vehicleStop,
+          pointIds: validPointIds,
+          radiusMeters: Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
+          reversed: false,
+          vehicleStopIsDefault: true,
+        });
+      }
+
+      return {
+        ...state,
+        stops: normalizeOrders(newStops),
+        draft: null,
+        nextSuggestionOverride: null,
+      };
+    }
 
     case "RESET":
       /** Start construction over; route identity and config survive (RN-21: the roteiro of this rota). */

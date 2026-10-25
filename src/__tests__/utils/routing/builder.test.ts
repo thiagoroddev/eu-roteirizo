@@ -704,3 +704,50 @@ describe("canonical addresses at the same coordinate (TASK-BG-054)", () => {
     expect(remainingCounts(restored).addresses).toBe(1);
   });
 });
+
+describe("routeBuilderReducer · APPLY_GESTURE_STOPS", () => {
+  it("consolida grupos capturados em paradas do roteiro", () => {
+    // Estado inicial com pontos [a, b, c, d, e]
+    const state = initial();
+
+    const capturedGroups = [
+      {
+        groupId: "g1",
+        seedPointId: "a",
+        pointIds: ["a", "b"],
+        vehicleStop: { lat: -22.98005, lng: -43.2 },
+        radiusMeters: 40,
+      },
+      {
+        groupId: "g2",
+        seedPointId: "c",
+        pointIds: ["c"],
+        vehicleStop: { lat: -22.97955, lng: -43.2 },
+        radiusMeters: 30,
+      },
+    ];
+
+    const updated = run(state, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups,
+    });
+
+    // 2 paradas criadas com ordem 1 e 2
+    expect(updated.stops).toHaveLength(2);
+    expect(updated.stops[0]!.order).toBe(1);
+    expect(updated.stops[0]!.pointIds).toEqual(["a", "b"]);
+    expect(updated.stops[0]!.vehicleStop).toEqual({ lat: -22.98005, lng: -43.2 });
+    expect(updated.stops[0]!.radiusMeters).toBe(40);
+
+    expect(updated.stops[1]!.order).toBe(2);
+    expect(updated.stops[1]!.pointIds).toEqual(["c"]);
+    expect(updated.stops[1]!.vehicleStop).toEqual({ lat: -22.97955, lng: -43.2 });
+
+    // Draft limpo
+    expect(updated.draft).toBeNull();
+
+    // Endereços não capturados (d e e) permanecem livres
+    const free = unassignedPoints(updated.points, updated.stops);
+    expect(free.map((p) => p.id).sort()).toEqual(["d", "e"]);
+  });
+});

@@ -1,0 +1,271 @@
+{
+  "id": "TASK-RF-115",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Captura magnética de grupos e consolidação em paradas",
+  "fatia_de": "TASK-RF-113",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-114"
+  ],
+  "ordem_motivo": "Contratos matemáticos do trilho e laço primeiro; captura e construtor depois; interface e integração por fim",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-78",
+  "requisitos": [
+    "RF-78"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 10:53",
+  "iniciada_em": "25/10/26 12:12",
+  "commit_base": "03b00d10ef84c5bc143304b0f7995acbd96dea08",
+  "concluida_em": "25/10/26 12:44",
+  "plano": {
+    "muda": [
+      "src/utils/routing/gestureCapture.ts",
+      "src/utils/routing/builder.ts",
+      "src/__tests__/utils/routing/gestureCapture.test.ts",
+      "src/__tests__/utils/routing/builder.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "captureGroupsAlongRail captura grupos cujos pontos estejam dentro do raio de captura da aresta percorrida pelo trilho",
+        "teste": "src/__tests__/utils/routing/gestureCapture.test.ts > gestureCapture · captureGroupsAlongRail > captura grupos ao longo da aresta percorrida",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureCapture.test.ts -t 'captura grupos ao longo da aresta percorrida'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-115\n\n ✓ src/__tests__/utils/routing/gestureCapture.test.ts (3 tests | 2 skipped) 5ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 2 skipped (3)\n   Start at  12:27:31\n   Duration  677ms (transform 66ms, setup 122ms, import 39ms, tests 5ms, environment 393ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-115-criterio-0-1792942052070.log",
+          "executado_em": "25/10/26 12:27"
+        }
+      },
+      {
+        "texto": "captureGroupsAlongRail projeta vehicleStop na aresta do trilho e deriva ordem de caminhada via nearestFirstOrder",
+        "teste": "src/__tests__/utils/routing/gestureCapture.test.ts > gestureCapture · captureGroupsAlongRail > projeta vehicleStop na aresta percorrida e ordena caminhada",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureCapture.test.ts -t 'projeta vehicleStop na aresta percorrida e ordena caminhada'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-115\n\n ✓ src/__tests__/utils/routing/gestureCapture.test.ts (3 tests | 2 skipped) 6ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 2 skipped (3)\n   Start at  12:27:37\n   Duration  664ms (transform 69ms, setup 118ms, import 42ms, tests 6ms, environment 381ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-115-criterio-1-1792942058256.log",
+          "executado_em": "25/10/26 12:27"
+        }
+      },
+      {
+        "texto": "captureGroupsAlongRail descaptura grupos ao retrair o trilho (RETRACTING) e renumera a sequência restante",
+        "teste": "src/__tests__/utils/routing/gestureCapture.test.ts > gestureCapture · captureGroupsAlongRail > descaptura grupos ao retrair o trilho e renumera restantes",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureCapture.test.ts -t 'descaptura grupos ao retrair o trilho e renumera restantes'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-115\n\n ✓ src/__tests__/utils/routing/gestureCapture.test.ts (3 tests | 2 skipped) 6ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 2 skipped (3)\n   Start at  12:27:43\n   Duration  657ms (transform 66ms, setup 124ms, import 38ms, tests 6ms, environment 364ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-115-criterio-2-1792942064524.log",
+          "executado_em": "25/10/26 12:27"
+        }
+      },
+      {
+        "texto": "routeBuilderReducer processa ação APPLY_GESTURE_STOPS gerando RouteStop[] ordenados (P1, P2...) preservando pontos não capturados",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > routeBuilderReducer · APPLY_GESTURE_STOPS > consolida grupos capturados em paradas do roteiro",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/builder.test.ts -t 'consolida grupos capturados em paradas do roteiro'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-115\n\n ✓ src/__tests__/utils/routing/builder.test.ts (54 tests | 53 skipped) 7ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 53 skipped (54)\n   Start at  12:27:49\n   Duration  696ms (transform 99ms, setup 117ms, import 76ms, tests 7ms, environment 368ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-115-criterio-3-1792942070618.log",
+          "executado_em": "25/10/26 12:27"
+        }
+      }
+    ],
+    "impacto": "Adiciona lógica de captura magnética e projeção de paradas a partir dos gestos, e estende o routeBuilderReducer com uma ação em lote pura.",
+    "riscos": [
+      "Distorção na projeção da âncora do veículo caso a aresta percorrida seja muito distante do centroide do grupo",
+      "Garantir sincronismo estrito na descaptura quando a retração ocorrer em múltiplas arestas desempilhadas"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediu-se a captura magnética de grupos e integração ao construtor de rotas; propõe-se 1 módulo puro de utilidade (gestureCapture.ts) e extensão com 1 ação pura no reducer existente (builder.ts), com 2 arquivos de teste unitário e sem novas dependências externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Captura magnética de grupos formados por laço ao longo do traçado do trilho e consolidação em paradas reais (RouteStop[]) no routeBuilderReducer",
+      "porque": "Conecta os gestos geométricos ao modelo de dados do produto sem acoplar com a interface gráfica"
+    },
+    "decisoes_aplicaveis": [
+      "ADR-001",
+      "ADR-002",
+      "ADR-009",
+      "ADR-013"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/utils/routing/graph.ts",
+        "src/utils/routing/match.ts",
+        "src/utils/routing/geo.ts",
+        "src/utils/routing/walkOrder.ts",
+        "src/utils/routing/builder.ts",
+        "src/utils/routing/gestureLasso.ts",
+        "src/utils/routing/gestureRail.ts"
+      ],
+      "novos": [
+        {
+          "caminho": "src/utils/routing/gestureCapture.ts",
+          "motivo": "Módulo puro de captura magnética, projeção de âncora de veículo e descaptura ao retrair o trilho"
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação em ondas e formalização do plano técnico.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Projeção de âncora na via e cálculo de caminhada.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Cálculo de distâncias entre arestas de grafo e grupos de pontos.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Engenharia de testes determinísticos para captura e integração no reducer.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "M",
+      "complexidade": "Alta",
+      "dimensao_dominante": "acoplamento",
+      "perfil": "avancado",
+      "effort": "alto"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "25/10/26 12:26",
+      "commit_execucao": "03b00d10ef84c5bc143304b0f7995acbd96dea08",
+      "arvore_hash": "7d72a3a60479481ee3c95bc4713c38b57f70e51b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-115-tipos-1792941960153.log",
+      "chave_cache": "8b6345b14e47619e7c98a92445b588ef0ae1ff11b12ec3c5a8d12de16dda67f6",
+      "digest_insumos": "7d72a3a60479481ee3c95bc4713c38b57f70e51b",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "25/10/26 12:26",
+      "commit_execucao": "03b00d10ef84c5bc143304b0f7995acbd96dea08",
+      "arvore_hash": "7d72a3a60479481ee3c95bc4713c38b57f70e51b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-115-lint-1792942016640.log",
+      "chave_cache": "a7965e4c9430cc406b55fd338a9184f23f855e83afa16c1902e9c25fb966b536",
+      "digest_insumos": "7d72a3a60479481ee3c95bc4713c38b57f70e51b",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "25/10/26 12:27",
+      "commit_execucao": "03b00d10ef84c5bc143304b0f7995acbd96dea08",
+      "arvore_hash": "7d72a3a60479481ee3c95bc4713c38b57f70e51b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-115-build-1792942042104.log",
+      "chave_cache": "c45529d1b2e368d27b4b44118fc8c92fb3fb049fe1fde127881ec2ca1c056467",
+      "digest_insumos": "7d72a3a60479481ee3c95bc4713c38b57f70e51b",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "25/10/26 12:27",
+      "commit_execucao": "03b00d10ef84c5bc143304b0f7995acbd96dea08",
+      "arvore_hash": "7d72a3a60479481ee3c95bc4713c38b57f70e51b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Perfil enxuto: módulo puro de cálculo e reducer sem UI",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "25/10/26 12:27",
+  "validacao_motivo": "Perfil enxuto: módulo puro de cálculo e reducer sem UI",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-25--12h44--TASK-RF-115--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md",
+    "sha256": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7"
+    }
+  },
+  "revisao_de_task": {
+    "em": "25/10/26 12:28",
+    "commit_base": "03b00d10ef84c5bc143304b0f7995acbd96dea08",
+    "digest_do_codigo": "e2292c738fabb473d18f18dd81cb2af119ed2a1cde5396d2a9670b9d31f45ad5",
+    "duracao_ms": 1762,
+    "linhas_adicionadas": 538,
+    "arquivos": [
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/__tests__/utils/routing/gestureCapture.test.ts",
+      "src/utils/routing/builder.ts",
+      "src/utils/routing/gestureCapture.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Implementação do módulo de captura magnética em src/utils/routing/gestureCapture.ts e extensão pura do routeBuilderReducer em src/utils/routing/builder.ts, com testes unitários cobrindo captura, projeção de âncora, retração e consolidação em RouteStop[].",
+    "achados": []
+  }
+}

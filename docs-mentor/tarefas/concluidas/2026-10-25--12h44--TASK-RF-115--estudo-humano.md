@@ -264,3 +264,61 @@ O componente `src/components/map/GestureRouteOverlay.tsx` renderiza sobre o Leaf
 Planejamento de épico pronto para ser fatiado em tarefas formais (`TASK-RF-...` ou `TASK-SPIKE-...`) via `node mentor.mjs task nova` quando o mantenedor autorizar o início da implementação.
 
 <!-- mentor:plano:fim -->
+
+---
+
+# Plano de Implementação Técnica · Fatia 2 (TASK-RF-115)
+
+## 1. Visão Geral e Responsabilidades
+Esta tarefa implementa a **Fatia 2 do Épico TASK-RF-113** (`RF-78`), realizando a conexão lógica entre os agrupamentos desenhados por laço e o traçado percorrido no grafo viário, consolidando paradas no `routeBuilderReducer`.
+
+- **Módulo `src/utils/routing/gestureCapture.ts`:**
+  - `CapturedGroup`: modelo que vincula um grupo (`LassoGroup`) a uma ordem de parada, posição `vehicleStop` na via e segmento do trilho.
+  - `captureGroupsAlongRail`: função pura que monitora o avanço e retração do cursor em trilho (`RailCursorState`) em relação aos grupos.
+  - Projeção de `vehicleStop`: ponto ótimo sobre a aresta percorrida mais próximo do grupo.
+  - Sequenciamento a pé: derivação da ordem interna dos pontos a partir de `vehicleStop` via `nearestFirstOrder`.
+  - Descaptura e renumeração automática quando `railState.status === "RETRACTING"` recua antes da aresta de captura.
+- **Módulo `src/utils/routing/builder.ts`:**
+  - Ação `APPLY_GESTURE_STOPS`: converte os grupos capturados em paradas reais (`RouteStop[]`) com numeração P1, P2... e preserva pontos não capturados como pendentes.
+
+## 2. Mudanças Arquiteturais e Arquivos
+- `src/utils/routing/gestureCapture.ts` (novo)
+- `src/utils/routing/builder.ts` (estendido com ação `APPLY_GESTURE_STOPS`)
+- `src/__tests__/utils/routing/gestureCapture.test.ts` (novo)
+- `src/__tests__/utils/routing/builder.test.ts` (novos testes)
+
+## 3. Critérios de Aceite
+1. `captureGroupsAlongRail` captura grupos cujos pontos estejam dentro do raio de captura da aresta percorrida pelo trilho.
+2. `captureGroupsAlongRail` projeta `vehicleStop` na aresta do trilho e deriva ordem de caminhada via `nearestFirstOrder`.
+3. `captureGroupsAlongRail` descaptura grupos ao retrair o trilho (`RETRACTING`) e renumera a sequência restante.
+4. `routeBuilderReducer` processa ação `APPLY_GESTURE_STOPS` gerando `RouteStop[]` ordenados (P1, P2...) preservando pontos não capturados.
+
+---
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas
+- Implementado o módulo `src/utils/routing/gestureCapture.ts` para captura magnética de grupos:
+  - `captureGroupsAlongRail`: rastreia a progressão do cursor em trilho ao longo de `committedPath` e `activeEdge`, capturando grupos cujos pontos fiquem dentro do raio configurado (padrão 60m).
+  - Projeção de âncora do veículo (`vehicleStop`): localiza o ponto ótimo sobre a aresta da via percorrida minimizando a distância até os pontos de entrega do grupo.
+  - Ordem de caminhada: sequenciação otimizada a pé partindo da âncora via `nearestFirstOrder(vehicleStop, groupPoints, false, seed.id)`.
+  - Descaptura na retração: quando o cursor retrai (`RETRACTING`), os grupos associados a segmentos desempilhados ou subsegmentos recuados são removidos e a sequência restante é renumerada (P1, P2...).
+- Estendido `src/utils/routing/builder.ts`:
+  - Nova ação pura `APPLY_GESTURE_STOPS` em `RouteBuilderAction`.
+  - Processamento no `routeBuilderReducer` materializando `RouteStop[]` ordenados de 1 a n, redefinindo `draft` e preservando endereços não capturados como livres.
+- Suíte de testes unitários criada e aprovada:
+  - `src/__tests__/utils/routing/gestureCapture.test.ts` (3 testes cobrindo captura, projeção de âncora e descaptura/renumeração).
+  - `src/__tests__/utils/routing/builder.test.ts` (caso testando `APPLY_GESTURE_STOPS` e isolamento de endereços livres).
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Assinatura de `nearestFirstOrder`:** A função pura exige o parâmetro booleano de sentido reverso (`reversed: false` como padrão horário); passar o quarto argumento opcional `seed.id` garante que a semente permaneça como primeiro ponto visitado.
+- **Sincronismo na Descaptura por Retração:** Ao recuar pelo rastro (`RETRACTING`), avaliar tanto os índices de segmentos desempilhados (`segmentIndex > committedPath.length`) quanto o recuo da aresta ativa (`proj.distance > captureRadius`) evita manter grupos órfãos de um trilho que foi cancelado.
+- **Portabilidade:** O módulo foi construído sem dependências de DOM, React ou Leaflet, viabilizando uso direto no futuro app React Native.
+
+### 3. Desfecho dos Gates e Critérios
+- `tipos`: Aprovado (`tsc -b`).
+- `lint`: Aprovado (`eslint .` com Prettier).
+- `build`: Aprovado (`tsc -b && vite build` em 9.95s).
+- `criterios`: Todos os 4 critérios de aceite foram evidenciados e aprovados via Vitest com código de saída 0.
+
+

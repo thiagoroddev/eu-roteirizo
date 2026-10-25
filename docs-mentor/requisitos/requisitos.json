@@ -1238,11 +1238,12 @@
     "status": "implementado",
     "criterios_aceite": [],
     "tarefas": [
-      "TASK-RF-114"
+      "TASK-RF-114",
+      "TASK-RF-115"
     ],
     "adr": null,
     "criado_em": "25/10/26 10:52",
-    "implementado_em": "25/10/26 12:11",
+    "implementado_em": "25/10/26 12:44",
     "pendente_de_validacao": false
   }
 ]
