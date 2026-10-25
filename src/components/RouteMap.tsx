@@ -190,6 +190,9 @@ interface Props {
     /** Fade the suggestion (RF-006.7): true in a draft, false when firmed. */
     suggestionFaded?: boolean;
   };
+  /** Callback emitted when the Leaflet map instance is created or ready */
+  onMapReady?: (map: L.Map) => void;
+  children?: React.ReactNode;
 }
 
 export const RouteMap: React.FC<Props> = ({
@@ -208,6 +211,8 @@ export const RouteMap: React.FC<Props> = ({
   onAnchorDragEnd,
   onAnchorTap,
   roteiroOverlay,
+  onMapReady,
+  children,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -646,11 +651,18 @@ export const RouteMap: React.FC<Props> = ({
     };
   }, [startLat, startLng, suggestionPath, radiusCircle, anchorLat, anchorLng, anchorDraggable, vehicleRoute, vehicleRouteHighlight, footCircuit, suggestionFaded]);
 
+  useEffect(() => {
+    if (mapInstanceRef.current && onMapReady) {
+      onMapReady(mapInstanceRef.current);
+    }
+  }, [onMapReady]);
+
   // Fills the parent (focus screen layout); leaving the screen is the shell's
   // header back arrow / the page's Escape handler (TASK-RF-023.5).
   return (
     <div className="relative h-full w-full bg-background" role="region" aria-label={UI_LABELS.ROUTE_MAP.FULLSCREEN_ARIA}>
       <div ref={mapContainerRef} data-testid="map-container" className="absolute inset-0 w-full h-full" />
+      {children}
     </div>
   );
 };

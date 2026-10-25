@@ -1239,11 +1239,12 @@
     "criterios_aceite": [],
     "tarefas": [
       "TASK-RF-114",
-      "TASK-RF-115"
+      "TASK-RF-115",
+      "TASK-RF-116"
     ],
     "adr": null,
     "criado_em": "25/10/26 10:52",
-    "implementado_em": "25/10/26 12:44",
+    "implementado_em": "25/10/26 15:32",
     "pendente_de_validacao": false
   }
 ]

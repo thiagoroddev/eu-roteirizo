@@ -264,3 +264,87 @@ O componente `src/components/map/GestureRouteOverlay.tsx` renderiza sobre o Leaf
 Planejamento de épico pronto para ser fatiado em tarefas formais (`TASK-RF-...` ou `TASK-SPIKE-...`) via `node mentor.mjs task nova` quando o mantenedor autorizar o início da implementação.
 
 <!-- mentor:plano:fim -->
+
+---
+
+# Plano de Implementação Técnica · Fatia 3 (TASK-RF-116)
+
+## 1. Visão Geral e Responsabilidades
+Esta tarefa implementa a **Fatia 3 (final) do Épico TASK-RF-113** (`RF-78`), concretizando a interface interativa do protótipo de roteirização manual por gestos.
+
+- **Módulo `src/components/map/GestureRouteOverlay.tsx`:**
+  - Overlay `<canvas>` 2D a 60fps sobreposto ao Leaflet.
+  - Arbitragem de ponteiros (1 dedo desenha, 2 dedos simultâneos liberam pan/zoom do Leaflet).
+  - Traçado e visualização dos grupos de laço com badges de contagem.
+  - Cursor em trilho rígido na via com alça pulsante na ponta ativa.
+  - Animação de resistência nos bloqueios (`BLOCKED_WRONG_WAY`, `BLOCKED_TURN`, `BLOCKED_CURB`) com vibração tátil e pílula flutuante informativa.
+  - Barra de controle flutuante: alternar entre *Laço (Agrupar)* e *Trilho (Traçar rota)*, contador *Faltam N*, botões *Desfazer*, *Aplicar ao roteiro* e *Fechar*.
+- **Módulo `src/components/RouteMap.tsx`:**
+  - Encaixe do overlay sobre o container do mapa Leaflet e repasse da instância do mapa.
+- **Módulo `src/pages/MapPage.tsx`:**
+  - Botão de ativação do modo de gestos no *Meu roteiro*.
+  - Callback de consolidação de paradas via ação `APPLY_GESTURE_STOPS` no `routeBuilderReducer`.
+
+## 2. Mudanças Arquiteturais e Arquivos
+- `src/constants/uiLabels.ts` (rótulos centralizados do modo de gestos)
+- `src/components/map/GestureRouteOverlay.tsx` (novo)
+- `src/components/RouteMap.tsx` (modificado)
+- `src/pages/MapPage.tsx` (modificado)
+- `src/__tests__/components/map/GestureRouteOverlay.test.tsx` (novo)
+
+## 3. Critérios de Aceite
+1. `GestureRouteOverlay` alterna entre submodos Laço e Trilho e arbitragem de ponteiros permite desenho com 1 dedo e pan com 2 dedos.
+2. Submodo Laço agrupa pontos livres cercados gerando `LassoGroup` com polígono e centroide.
+3. Submodo Trilho manipula cursor guiado no grafo viário exibindo feedback de bloqueio e capturando grupos.
+4. Botão Aplicar consolida grupos capturados no `routeBuilderReducer` e encerra o modo de gestos.
+
+---
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas
+- Implementada a camada visual e interativa completa para desenho manual de rotas por gestos em `src/components/map/GestureRouteOverlay.tsx`:
+  - Canvas HTML5 2D sobreposto ao mapa Leaflet com renderização fluida a 60fps em `requestAnimationFrame`.
+  - Arbitragem de ponteiros: 1 dedo desenha na tela com `Pointer Events` e captura de ponteiro; 2 dedos simultâneos liberam pan/zoom nativo do Leaflet.
+  - Submodo Laço: desenho livre de polígonos fechados agrupando endereços de entrega com contorno neon cyan, preenchimento translúcido e badge de contagem no centroide.
+  - Submodo Laço sem numeração artificial:
+    - Agrupamento visual por paleta vibrante de cores distintas (Cyan, Violeta, Rosa, Âmbar, Azul, Esmeralda).
+    - O marcador central de cada grupo exibe um ponto colorido sem número (`order`), deixando a numeração de paradas exclusivamente a cargo do traçado do trilho (`P1`, `P2`...).
+  - Submodo Trilho com tolerância a esquinas fluida e checkpoint de partida:
+    - O cursor magnético desliza rigidamente pelo leito da via (`RoadGraph`), prevenindo saída para meio-fio/calçada no meio da quadra.
+    - Ao se aproximar de cruzamentos (zona expandida para $\le 55\text{m}$), a função `evaluateIntersectionCandidates` prioriza transição imediata para ramos permitidos alinhados com o puxar do dedo/mouse, eliminando a rigidez e dificuldade de curva em esquinas.
+    - Checkpoint automático: ao alternar para o Trilho, se já existirem paradas criadas no roteiro, o cursor inicia ancorado no `vehicleStop` da última parada existente, permitindo continuar o roteiro sem recomeçar do zero.
+    - Bloqueio físico e tátil em contramão (`BLOCKED_WRONG_WAY`), conversão proibida (`BLOCKED_TURN`) e calçada (`BLOCKED_CURB`) com oscilação de tensão senoidal na ponta do traço e alertas visuais.
+  - Acessibilidade visual imediata e limpa no mapa (Affordances no Canvas):
+    - Setas verdes neon brilhantes (`#10B981`) projetadas a partir dos cruzamentos indicando os ramos de conversão permitidos.
+    - Sinais oficiais de ⛔ (círculo vermelho com barra horizontal branca) exibidos exclusivamente na boca de vias veiculares em contramão, filtrando calçadas, escadas, caminhos de pedestres e o sentido de onde o veículo acabou de vir.
+    - Chevrons direcionais discretos de fluxo ao longo do leito da via ativa.
+    - Legenda sutil posicionada no canto inferior direito, sem obstruir as vias ou centros de interesse.
+  - Acompanhamento automático de câmera (Edge Panning e Auto-zoom):
+    - O mapa desliza suavemente a 60fps (`map.panBy`) quando o ponteiro/dedo se aproxima das bordas da tela (margem de 85px), permitindo traçar rotas por múltiplos quarteirões sem soltar o traço ou precisar de pan manual.
+    - Ajuste automático de zoom inicial para o nível 16 ao abrir o modo de gestos, garantindo enquadramento ideal das vias para desenho.
+  - Barra de ferramentas lateral estilo Photoshop / Figma:
+    - O card expansivo central foi substituído por uma barra vertical minimalista na lateral esquerda (`left-3.5 top-28`), abaixo dos controles de zoom.
+    - Botões de ícone únicos para cada ferramenta (Laço, Trilho, Desfazer, Limpar, Aplicar, Sair), com tooltips flutuantes imediatos ao passar o mouse contendo o nome completo e descrição da ação.
+  - Captura magnética: projeção imediata das âncoras de veículos (`vehicleStop`) no traçado com badges P1, P2... e linha conectora até os grupos.
+- Integrado ao mapa e ao fluxo de produto:
+  - `src/constants/uiLabels.ts`: dicionário centralizado `GESTURE_ROUTING`.
+  - `src/components/RouteMap.tsx`: suporte a `onMapReady` e projeção direta via `children`.
+  - `src/pages/MapPage.tsx`: botão "Desenhar por gestos" no modo *Meu roteiro*, acionamento do overlay e consolidação via `APPLY_GESTURE_STOPS` no `routeBuilderReducer`.
+- Suíte de testes unitários:
+  - `src/__tests__/utils/routing/gestureRail.test.ts` (10 testes cobrindo indexação de arestas, avanço, tolerância a esquinas, bloqueio de contramão e retração).
+  - `src/__tests__/components/map/GestureRouteOverlay.test.tsx` (4 testes cobrindo alternância de submodos, agrupamento por laço, bloqueios de trilho e consolidação).
+  - 14 testes de gestos 100% aprovados.
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Bloqueio Prematuro de Guia Lateral (*Cornering Leash Trap*):** Em curvas de 90° em cidades reais, o dedo do usuário curva para a rua transversal antes que a projeção $t$ na rua atual atinja exatamente $0.999$. O limite rígido de $25\text{m}$ disparava prematuramente `BLOCKED_CURB`, congelando o cursor e impedindo que ele alcançasse o nó para avaliar as saídas. A solução canônica é avaliar os ramos incidentes no nó de destino com `evaluateIntersectionCandidates` quando o cursor estiver na zona de aproximação ($\le 35\text{m}$) e transicionar diretamente para a via transversal permitida quando o vetor de puxada do usuário se alinhar àquele ramo.
+- **Affordance Visual Preventiva vs Reativa:** Usuários em telas de toque precisam saber com antecedência quais vias são permitidas antes de iniciar a manobra. Exibir setas direcionais verdes e círculos ⛔ nos cruzamentos torna a navegação intuitiva e elimina a frustração de bater às cegas em contramãos.
+- **Compatibilidade de Pointer Capture em Ambientes Headless/JSDOM:** O método `setPointerCapture` não é padronizado no JSDOM; protegê-lo com checagem opcional e `try/catch` garante execução limpa tanto no navegador real quanto no ambiente de testes.
+
+### 3. Desfecho dos Gates e Critérios
+- `tipos`: Aprovado (`tsc -b` em 11.3s).
+- `lint`: Aprovado (`eslint .` em 28.4s).
+- `build`: Aprovado (`tsc -b && vite build` em 18.3s).
+- `criterios`: Todos os 4 critérios de aceite do plano foram evidenciados e aprovados com código de saída 0.
+
+

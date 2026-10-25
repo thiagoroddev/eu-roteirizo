@@ -134,12 +134,118 @@ export function initRailCursor(startCoord: LatLng, graph: RoadGraph): RailCursor
 /**
  * Helper to compute equirectangular 2D direction vector between two coordinates.
  */
-function getVector(from: LatLng, to: LatLng): { dx: number; dy: number; len: number } {
+export function getVector(from: LatLng, to: LatLng): { dx: number; dy: number; len: number } {
   const cosLat = Math.cos(from.lat * DEG_TO_RAD);
   const dx = (to.lng - from.lng) * cosLat;
   const dy = to.lat - from.lat;
   const len = Math.sqrt(dx * dx + dy * dy);
   return { dx, dy, len };
+}
+
+export interface IntersectionCandidate {
+  kind: "OUTGOING_ALLOWED" | "WRONG_WAY" | "BLOCKED_TURN" | "BLOCKED_NO_MOTOR_VEHICLE";
+  to: NodeId;
+  edge: Edge;
+  dot: number;
+  projDistance: number;
+  projT: number;
+  projPoint: LatLng;
+  score: number;
+}
+
+/**
+ * Evaluates candidate directions available at an intersection node (outgoing edges and wrong-way incoming edges).
+ * Ranks candidates by alignment with user's pull direction and proximity to segment.
+ */
+export function evaluateIntersectionCandidates(vNode: NodeId, pointerLatLng: LatLng, graph: RoadGraph, railIndex: RailGraphIndex, fromNode?: NodeId): IntersectionCandidate[] {
+  const vCoord = graph.coords.get(vNode);
+  if (!vCoord) return [];
+
+  const pullVec = getVector(vCoord, pointerLatLng);
+  const outgoingEdges = graph.adj.get(vNode) ?? [];
+  const incomingEdges = railIndex.incomingByNode.get(vNode) ?? [];
+
+  const candidates: IntersectionCandidate[] = [];
+
+  // 1. Evaluate outgoing edges from vNode
+  for (const outEdge of outgoingEdges) {
+    const outCoord = graph.coords.get(outEdge.to);
+    if (!outCoord) continue;
+
+    const edgeVec = getVector(vCoord, outCoord);
+    const proj = projectPointOnSegment(pointerLatLng, vCoord, outCoord);
+
+    let dot = 0;
+    if (pullVec.len > 0 && edgeVec.len > 0) {
+      dot = (pullVec.dx * edgeVec.dx + pullVec.dy * edgeVec.dy) / (pullVec.len * edgeVec.len);
+    }
+
+    let kind: IntersectionCandidate["kind"] = "OUTGOING_ALLOWED";
+    if (fromNode !== undefined && !isTurnAllowed(graph, fromNode, vNode, outEdge.to)) {
+      kind = "BLOCKED_TURN";
+    } else if (outEdge.noMotorVehicle) {
+      kind = "BLOCKED_NO_MOTOR_VEHICLE";
+    }
+
+    // Alignment is primary; distance to street line and progress along segment adjust score.
+    const score = dot * 2.0 - proj.distance / 50.0 + (proj.t > 0.05 ? 0.3 : 0);
+
+    candidates.push({
+      kind,
+      to: outEdge.to,
+      edge: outEdge,
+      dot,
+      projDistance: proj.distance,
+      projT: proj.t,
+      projPoint: proj.point,
+      score,
+    });
+  }
+
+  // 2. Evaluate incoming one-way edges (contramão)
+  for (const inc of incomingEdges) {
+    // Exclude the street segment we just came from
+    if (fromNode !== undefined && inc.from === fromNode) continue;
+
+    // Exclude pedestrian paths, sidewalks, footways, steps, cycleways (calçadas)
+    if (inc.edge.noMotorVehicle) continue;
+    if (inc.edge.highway === "footway" || inc.edge.highway === "pedestrian" || inc.edge.highway === "steps" || inc.edge.highway === "path" || inc.edge.highway === "cycleway") {
+      continue;
+    }
+
+    // If reverse edge exists, street is bidirectional: not a one-way violation
+    const hasReverse = outgoingEdges.some((e) => e.to === inc.from);
+    if (hasReverse) continue;
+
+    const incFromCoord = graph.coords.get(inc.from);
+    if (!incFromCoord) continue;
+
+    // Vector pointing back into the one-way street (v -> inc.from)
+    const wrongWayVec = getVector(vCoord, incFromCoord);
+    const proj = projectPointOnSegment(pointerLatLng, vCoord, incFromCoord);
+
+    let dot = 0;
+    if (pullVec.len > 0 && wrongWayVec.len > 0) {
+      dot = (pullVec.dx * wrongWayVec.dx + pullVec.dy * wrongWayVec.dy) / (pullVec.len * wrongWayVec.len);
+    }
+
+    const score = dot * 2.0 - proj.distance / 50.0 + (proj.t > 0.05 ? 0.3 : 0);
+
+    candidates.push({
+      kind: "WRONG_WAY",
+      to: inc.from,
+      edge: inc.edge,
+      dot,
+      projDistance: proj.distance,
+      projT: proj.t,
+      projPoint: proj.point,
+      score,
+    });
+  }
+
+  // Sort descending by score
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates;
 }
 
 /**
@@ -148,7 +254,7 @@ function getVector(from: LatLng, to: LatLng): { dx: number; dy: number; len: num
 export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, graph: RoadGraph, railIndex: RailGraphIndex, options?: RailStepOptions): RailCursorState {
   if (!state.activeEdge) return state;
 
-  const leashRadius = options?.leashRadiusMeters ?? 25;
+  const leashRadius = options?.leashRadiusMeters ?? 35;
   const maxHops = options?.maxHopsPerFrame ?? 6;
 
   let currentEdge = { ...state.activeEdge };
@@ -162,7 +268,9 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
     const toCoord = graph.coords.get(currentEdge.to);
     if (!fromCoord || !toCoord) break;
 
+    const vNode = currentEdge.to;
     const proj = projectPointOnSegment(pointerLatLng, fromCoord, toCoord);
+    const distToNode = haversine(toCoord, pointerLatLng);
 
     // 1. Check for RETRACTION into committed path if pointer is pulling backwards
     if (committed.length > 0) {
@@ -191,7 +299,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
       }
     }
 
-    // 2. Sliding along the current segment (0 <= t < 1)
+    // 2. Sliding along the current segment (0 <= t < 0.999)
     if (proj.t < 0.999) {
       // If moving backwards on current segment
       if (proj.t < currentEdge.t - 0.01) {
@@ -205,18 +313,106 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
         };
       }
 
-      // Check lateral leash (curb blocking)
-      if (proj.distance > leashRadius) {
-        return {
-          committedPath: committed,
-          activeEdge: currentEdge,
-          status: "BLOCKED_CURB",
-          blockedAttemptVector: {
-            dLat: pointerLatLng.lat - currentEdge.point.lat,
-            dLng: pointerLatLng.lng - currentEdge.point.lng,
-            reasonLabel: "Fora da via",
-          },
-        };
+      // Check for cornering transition into upcoming intersection
+      const isNearIntersection = distToNode <= 55 && proj.t >= 0.35;
+
+      if (proj.distance > leashRadius || isNearIntersection) {
+        const candidates = evaluateIntersectionCandidates(vNode, pointerLatLng, graph, railIndex, currentEdge.from);
+        const best = candidates[0];
+
+        if (best && distToNode <= 60) {
+          const isAligned = best.dot > 0.05 || best.projDistance <= leashRadius * 1.5 || (proj.distance > leashRadius && best.projDistance < proj.distance * 1.5);
+
+          if (isAligned) {
+            if (best.kind === "OUTGOING_ALLOWED") {
+              committed.push({
+                from: currentEdge.from,
+                to: currentEdge.to,
+                wayId: currentEdge.wayId,
+                wayName: currentEdge.wayName,
+                distanceMeters: Math.round(haversine(fromCoord, toCoord)),
+              });
+
+              currentEdge = {
+                from: vNode,
+                to: best.to,
+                t: Math.max(0, best.projT),
+                point: best.projPoint,
+                wayId: best.edge.wayId,
+                wayName: best.edge.wayName,
+              };
+
+              if (best.projT < 0.99) {
+                return {
+                  committedPath: committed,
+                  activeEdge: currentEdge,
+                  status: "ADVANCING",
+                  blockedAttemptVector: null,
+                };
+              }
+              continue; // Next hop if pointer already overshot into next segment
+            }
+
+            if (best.kind === "WRONG_WAY" && (best.dot > 0.25 || distToNode <= 35)) {
+              currentEdge.t = 1;
+              currentEdge.point = toCoord;
+              return {
+                committedPath: committed,
+                activeEdge: currentEdge,
+                status: "BLOCKED_WRONG_WAY",
+                blockedAttemptVector: {
+                  dLat: pointerLatLng.lat - toCoord.lat,
+                  dLng: pointerLatLng.lng - toCoord.lng,
+                  reasonLabel: "Contramão",
+                },
+              };
+            }
+
+            if (best.kind === "BLOCKED_TURN" && (best.dot > 0.25 || distToNode <= 35)) {
+              currentEdge.t = 1;
+              currentEdge.point = toCoord;
+              return {
+                committedPath: committed,
+                activeEdge: currentEdge,
+                status: "BLOCKED_TURN",
+                blockedAttemptVector: {
+                  dLat: pointerLatLng.lat - toCoord.lat,
+                  dLng: pointerLatLng.lng - toCoord.lng,
+                  reasonLabel: "Conversão proibida",
+                },
+              };
+            }
+
+            if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE" && (best.dot > 0.25 || distToNode <= 35)) {
+              currentEdge.t = 1;
+              currentEdge.point = toCoord;
+              return {
+                committedPath: committed,
+                activeEdge: currentEdge,
+                status: "BLOCKED_NO_MOTOR_VEHICLE",
+                blockedAttemptVector: {
+                  dLat: pointerLatLng.lat - toCoord.lat,
+                  dLng: pointerLatLng.lng - toCoord.lng,
+                  reasonLabel: "Acesso fechado a veículos",
+                },
+              };
+            }
+          }
+        }
+
+        // If no intersection candidate was matched and pointer is outside leash:
+        if (proj.distance > leashRadius) {
+          return {
+            committedPath: committed,
+            activeEdge: currentEdge,
+            status: "BLOCKED_CURB",
+            blockedAttemptVector: {
+              dLat: pointerLatLng.lat - currentEdge.point.lat,
+              dLng: pointerLatLng.lng - currentEdge.point.lng,
+              reasonLabel: "Fora da via",
+            },
+          };
+        }
       }
 
       currentEdge.t = proj.t;
@@ -229,17 +425,10 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
       };
     }
 
-    // 3. Pointer reached or passed the end of current edge (t === 1 at toCoord)
-    const vNode = currentEdge.to;
-    const vCoord = toCoord;
-
-    const pullVec = getVector(vCoord, pointerLatLng);
-    const distFromV = haversine(vCoord, pointerLatLng);
-
-    // If pointer is basically resting at node V
-    if (distFromV <= 3) {
+    // 3. Pointer reached or passed the end of current edge (t >= 0.999)
+    if (distToNode <= 3) {
       currentEdge.t = 1;
-      currentEdge.point = vCoord;
+      currentEdge.point = toCoord;
       return {
         committedPath: committed,
         activeEdge: currentEdge,
@@ -248,149 +437,95 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
       };
     }
 
-    // Evaluate outgoing edges vs forbidden incoming edges (one-ways)
-    const outgoingEdges = graph.adj.get(vNode) ?? [];
-    const incomingEdges = railIndex.incomingByNode.get(vNode) ?? [];
+    const candidates = evaluateIntersectionCandidates(vNode, pointerLatLng, graph, railIndex, currentEdge.from);
+    const best = candidates[0];
 
-    let bestOutgoing: {
-      edge: Edge;
-      to: NodeId;
-      dot: number;
-    } | null = null;
+    if (best && (best.dot > 0.05 || best.projDistance <= leashRadius * 1.5)) {
+      if (best.kind === "OUTGOING_ALLOWED") {
+        committed.push({
+          from: currentEdge.from,
+          to: currentEdge.to,
+          wayId: currentEdge.wayId,
+          wayName: currentEdge.wayName,
+          distanceMeters: Math.round(haversine(fromCoord, toCoord)),
+        });
 
-    for (const outEdge of outgoingEdges) {
-      const outCoord = graph.coords.get(outEdge.to);
-      if (!outCoord) continue;
-      const edgeVec = getVector(vCoord, outCoord);
-      if (edgeVec.len === 0 || pullVec.len === 0) continue;
+        currentEdge = {
+          from: vNode,
+          to: best.to,
+          t: Math.max(0, best.projT),
+          point: best.projPoint,
+          wayId: best.edge.wayId,
+          wayName: best.edge.wayName,
+        };
 
-      const dot = (pullVec.dx * edgeVec.dx + pullVec.dy * edgeVec.dy) / (pullVec.len * edgeVec.len);
-      if (!bestOutgoing || dot > bestOutgoing.dot) {
-        bestOutgoing = { edge: outEdge, to: outEdge.to, dot };
+        if (best.projT < 0.99) {
+          return {
+            committedPath: committed,
+            activeEdge: currentEdge,
+            status: "ADVANCING",
+            blockedAttemptVector: null,
+          };
+        }
+        continue;
       }
-    }
 
-    let bestWrongWay: {
-      from: NodeId;
-      edge: Edge;
-      dot: number;
-    } | null = null;
-
-    for (const inc of incomingEdges) {
-      // A forbidden wrong-way exists if there is an edge into v from 'from',
-      // but NO outgoing edge from v to 'from'.
-      const hasReverse = outgoingEdges.some((e) => e.to === inc.from);
-      if (hasReverse) continue;
-
-      const incFromCoord = graph.coords.get(inc.from);
-      if (!incFromCoord) continue;
-
-      // Vector pointing back into the one-way street (v -> inc.from)
-      const wrongWayVec = getVector(vCoord, incFromCoord);
-      if (wrongWayVec.len === 0 || pullVec.len === 0) continue;
-
-      const dot = (pullVec.dx * wrongWayVec.dx + pullVec.dy * wrongWayVec.dy) / (pullVec.len * wrongWayVec.len);
-      if (!bestWrongWay || dot > bestWrongWay.dot) {
-        bestWrongWay = { from: inc.from, edge: inc.edge, dot };
-      }
-    }
-
-    // Check if wrong-way is the dominant aligned direction
-    const WRONG_WAY_CONE_COS = Math.cos(55 * DEG_TO_RAD); // ~0.57
-    if (bestWrongWay && bestWrongWay.dot >= WRONG_WAY_CONE_COS && (!bestOutgoing || bestWrongWay.dot > bestOutgoing.dot)) {
-      currentEdge.t = 1;
-      currentEdge.point = vCoord;
-      return {
-        committedPath: committed,
-        activeEdge: currentEdge,
-        status: "BLOCKED_WRONG_WAY",
-        blockedAttemptVector: {
-          dLat: pointerLatLng.lat - vCoord.lat,
-          dLng: pointerLatLng.lng - vCoord.lng,
-          reasonLabel: "Contramão",
-        },
-      };
-    }
-
-    // Check if best outgoing edge is sufficiently aligned
-    const OUTGOING_CONE_COS = 0.45;
-    if (bestOutgoing && bestOutgoing.dot >= OUTGOING_CONE_COS) {
-      // Check turn restriction
-      const allowedTurn = isTurnAllowed(graph, currentEdge.from, vNode, bestOutgoing.to);
-      if (!allowedTurn) {
+      if (best.kind === "WRONG_WAY") {
         currentEdge.t = 1;
-        currentEdge.point = vCoord;
+        currentEdge.point = toCoord;
+        return {
+          committedPath: committed,
+          activeEdge: currentEdge,
+          status: "BLOCKED_WRONG_WAY",
+          blockedAttemptVector: {
+            dLat: pointerLatLng.lat - toCoord.lat,
+            dLng: pointerLatLng.lng - toCoord.lng,
+            reasonLabel: "Contramão",
+          },
+        };
+      }
+
+      if (best.kind === "BLOCKED_TURN") {
+        currentEdge.t = 1;
+        currentEdge.point = toCoord;
         return {
           committedPath: committed,
           activeEdge: currentEdge,
           status: "BLOCKED_TURN",
           blockedAttemptVector: {
-            dLat: pointerLatLng.lat - vCoord.lat,
-            dLng: pointerLatLng.lng - vCoord.lng,
+            dLat: pointerLatLng.lat - toCoord.lat,
+            dLng: pointerLatLng.lng - toCoord.lng,
             reasonLabel: "Conversão proibida",
           },
         };
       }
 
-      // Check vehicle access restriction
-      if (bestOutgoing.edge.noMotorVehicle) {
+      if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE") {
         currentEdge.t = 1;
-        currentEdge.point = vCoord;
+        currentEdge.point = toCoord;
         return {
           committedPath: committed,
           activeEdge: currentEdge,
           status: "BLOCKED_NO_MOTOR_VEHICLE",
           blockedAttemptVector: {
-            dLat: pointerLatLng.lat - vCoord.lat,
-            dLng: pointerLatLng.lng - vCoord.lng,
+            dLat: pointerLatLng.lat - toCoord.lat,
+            dLng: pointerLatLng.lng - toCoord.lng,
             reasonLabel: "Acesso fechado a veículos",
           },
         };
       }
-
-      // Advance into next edge: commit previous segment
-      committed.push({
-        from: currentEdge.from,
-        to: currentEdge.to,
-        wayId: currentEdge.wayId,
-        wayName: currentEdge.wayName,
-        distanceMeters: Math.round(haversine(fromCoord, toCoord)),
-      });
-
-      const nextToCoord = graph.coords.get(bestOutgoing.to)!;
-      const nextProj = projectPointOnSegment(pointerLatLng, vCoord, nextToCoord);
-
-      currentEdge = {
-        from: vNode,
-        to: bestOutgoing.to,
-        t: nextProj.t,
-        point: nextProj.point,
-        wayId: bestOutgoing.edge.wayId,
-        wayName: bestOutgoing.edge.wayName,
-      };
-
-      // If pointer is still further along within this frame, loop to next hop
-      if (nextProj.t < 0.99) {
-        return {
-          committedPath: committed,
-          activeEdge: currentEdge,
-          status: "ADVANCING",
-          blockedAttemptVector: null,
-        };
-      }
-      continue;
     }
 
     // If neither outgoing nor wrong-way was aligned, user pulled off-road at intersection
     currentEdge.t = 1;
-    currentEdge.point = vCoord;
+    currentEdge.point = toCoord;
     return {
       committedPath: committed,
       activeEdge: currentEdge,
       status: "BLOCKED_CURB",
       blockedAttemptVector: {
-        dLat: pointerLatLng.lat - vCoord.lat,
-        dLng: pointerLatLng.lng - vCoord.lng,
+        dLat: pointerLatLng.lat - toCoord.lat,
+        dLng: pointerLatLng.lng - toCoord.lng,
         reasonLabel: "Fora da via",
       },
     };

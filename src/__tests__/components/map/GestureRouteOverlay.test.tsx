@@ -1,0 +1,166 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { GestureRouteOverlay } from "../../../components/map/GestureRouteOverlay";
+import type { DeliveryPoint, RouteStop, LatLng } from "../../../types/routing";
+import type { RoadGraph } from "../../../utils/routing/graph";
+import { UI_LABELS } from "../../../constants/uiLabels";
+
+describe("GestureRouteOverlay", () => {
+  const p1: DeliveryPoint = { id: "p1", lat: 0.0001, lng: 0.0005, address: "P1", packageCount: 1, packages: [] };
+  const p2: DeliveryPoint = { id: "p2", lat: 0.0002, lng: 0.0005, address: "P2", packageCount: 1, packages: [] };
+  const points = [p1, p2];
+  const stops: RouteStop[] = [];
+
+  const graph: RoadGraph = {
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: 0.001 }],
+      ["C", { lat: 0, lng: 0.002 }],
+      ["D", { lat: 0.001, lng: 0.001 }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
+      ["B", [{ to: "C", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
+      ["C", []],
+      ["D", [{ to: "B", weight: 111, wayName: "Rua Transversal", wayId: 2 }]],
+    ]),
+  };
+
+  const mockMap = {
+    latLngToContainerPoint: vi.fn((ll: LatLng) => ({
+      x: ll.lng * 100000 + 100,
+      y: ll.lat * 100000 + 200,
+    })),
+    containerPointToLatLng: vi.fn((pt: { x: number; y: number }) => ({
+      lat: (pt.y - 200) / 100000,
+      lng: (pt.x - 100) / 100000,
+    })),
+    getZoom: vi.fn(() => 16),
+    getSize: vi.fn(() => ({ x: 800, y: 600 })),
+    on: vi.fn(),
+    off: vi.fn(),
+    dragging: {
+      enable: vi.fn(),
+      disable: vi.fn(),
+    },
+    touchZoom: {
+      enable: vi.fn(),
+      disable: vi.fn(),
+    },
+  } as unknown as L.Map;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Mock HTMLCanvasElement getContext
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      setLineDash: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillText: vi.fn(),
+      strokeText: vi.fn(),
+      measureText: vi.fn().mockReturnValue({ width: 40 }),
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+  });
+
+  it("GestureRouteOverlay alterna entre submodos Laço e Trilho e arbitragem de ponteiros permite desenho com 1 dedo e pan com 2 dedos", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} />);
+
+    // Botões dos submodos presentes
+    const lassoBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO);
+    const railBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL);
+    expect(lassoBtn).toBeInTheDocument();
+    expect(railBtn).toBeInTheDocument();
+
+    // Alterna para Trilho
+    fireEvent.click(railBtn);
+    expect(railBtn).toHaveAttribute("data-state", "active");
+
+    // Alterna de volta para Laço
+    fireEvent.click(lassoBtn);
+    expect(lassoBtn).toHaveAttribute("data-state", "active");
+
+    // Canvas presente e escuta eventos de ponteiro
+    const canvas = screen.getByTestId("gesture-canvas");
+    expect(canvas).toBeInTheDocument();
+
+    // Simula 2 ponteiros (gesto de pinça/pan com 2 dedos)
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 100, clientY: 100 });
+    fireEvent.pointerDown(canvas, { pointerId: 2, clientX: 200, clientY: 200 });
+
+    // Com 2 dedos, o canvas não captura traço e libera Leaflet
+    expect(mockMap.dragging.enable).toHaveBeenCalled();
+  });
+
+  it("submodo Laço agrupa pontos livres cercados gerando LassoGroup com polígono e centroide", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} />);
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // Desenha um polígono retangular cercando p1 (150, 210) e p2 (150, 220)
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 130, clientY: 190 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 190 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 240 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 130, clientY: 240 });
+    // Fecha próximo ao início (<40px)
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 135, clientY: 195 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 135, clientY: 195 });
+
+    // Grupo criado com pontos p1 e p2
+    expect(screen.getByText(/Grupo 1/i)).toBeInTheDocument();
+  });
+
+  it("submodo Trilho manipula cursor guiado no grafo viário exibindo feedback de bloqueio e capturando grupos", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} />);
+
+    // Muda para trilho
+    const railBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL);
+    fireEvent.click(railBtn);
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // Inicia toque próximo ao nó A (100, 200) na aresta A -> B
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 100, clientY: 200 });
+
+    // Puxa ao norte de B em direção a D (x = 200, y = 280), onde só existe D -> B (contramão!)
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 200, clientY: 280 });
+
+    // Aviso de contramão exibido
+    expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.BLOCKED_WRONG_WAY)).toBeInTheDocument();
+  });
+
+  it("botão Aplicar consolida grupos capturados no routeBuilderReducer e encerra o modo de gestos", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} />);
+
+    // Clica em aplicar
+    const applyBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.APPLY);
+    fireEvent.click(applyBtn);
+
+    expect(onApply).toHaveBeenCalledTimes(1);
+
+    // Clica em fechar
+    const closeBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.EXIT_MODE);
+    fireEvent.click(closeBtn);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

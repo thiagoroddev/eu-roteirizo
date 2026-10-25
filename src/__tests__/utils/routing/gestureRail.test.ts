@@ -195,4 +195,64 @@ describe("gestureRail · stepRailCursor State Machine", () => {
     expect(state.activeEdge?.to).toBe("B");
     expect(state.activeEdge?.t).toBeCloseTo(0.5, 1);
   });
+
+  describe("Detecção de intenção de conversão e tolerância de esquinas (cornering)", () => {
+    // Grafo com cruzamento T:
+    // A -> B (rua principal, oeste -> leste)
+    // No nó B:
+    // - Para o Norte: B -> C (rua permitida)
+    // - Para o Sul: D -> B (contramão: mão única subindo para B, proibido descer de B para D)
+    const tJunctionGraph: RoadGraph = {
+      coords: new Map([
+        ["A", { lat: 0, lng: 0 }],
+        ["B", { lat: 0, lng: 0.001 }], // ~111m a leste
+        ["C", { lat: 0.001, lng: 0.001 }], // ~111m ao norte de B (via permitida)
+        ["D", { lat: -0.001, lng: 0.001 }], // ~111m ao sul de B (contramão vindo para B)
+      ]),
+      adj: new Map([
+        ["A", [{ to: "B", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
+        ["B", [{ to: "C", weight: 111, wayName: "Rua Norte (Permitida)", wayId: 2 }]],
+        ["C", []],
+        ["D", [{ to: "B", weight: 111, wayName: "Rua Sul (Contramão)", wayId: 3 }]],
+      ]),
+    };
+
+    const tJunctionIndex = createRailGraphIndex(tJunctionGraph);
+
+    it("faz a transição suave para a rua permitida na esquina sem travar em BLOCKED_CURB", () => {
+      let state = initRailCursor({ lat: 0, lng: 0 }, tJunctionGraph);
+
+      // Usuário avança na Rua Principal até perto da esquina (proj.t ~ 0.85, a ~15m de B)
+      // e puxa o dedo na diagonal para o Norte/Nordeste em direção à Rua Norte (C)
+      const pointerCornerNorth = { lat: 0.00018, lng: 0.00095 };
+      state = stepRailCursor(state, pointerCornerNorth, tJunctionGraph, tJunctionIndex);
+
+      // Deve reconhecer a intenção do lado da rua permitida:
+      // 1. Commita A -> B
+      // 2. Transiciona para B -> C
+      // 3. Status ADVANCING sem falso BLOCKED_CURB
+      expect(state.status).toBe("ADVANCING");
+      expect(state.committedPath).toHaveLength(1);
+      expect(state.committedPath[0]?.from).toBe("A");
+      expect(state.committedPath[0]?.to).toBe("B");
+      expect(state.activeEdge?.from).toBe("B");
+      expect(state.activeEdge?.to).toBe("C");
+      expect(state.activeEdge?.wayName).toBe("Rua Norte (Permitida)");
+      expect(state.blockedAttemptVector).toBeNull();
+    });
+
+    it("identifica e bloqueia contramão ao puxar para o lado proibido na esquina", () => {
+      let state = initRailCursor({ lat: 0, lng: 0 }, tJunctionGraph);
+
+      // Usuário está perto da esquina e puxa em direção ao Sul (D), que é contramão
+      const pointerCornerSouth = { lat: -0.00018, lng: 0.00095 };
+      state = stepRailCursor(state, pointerCornerSouth, tJunctionGraph, tJunctionIndex);
+
+      expect(state.status).toBe("BLOCKED_WRONG_WAY");
+      expect(state.blockedAttemptVector?.reasonLabel).toBe("Contramão");
+      expect(state.activeEdge?.from).toBe("A");
+      expect(state.activeEdge?.to).toBe("B");
+      expect(state.committedPath).toHaveLength(0);
+    });
+  });
 });

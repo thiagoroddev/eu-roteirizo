@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { MapPin } from "lucide-react";
+import { MapPin, Lasso } from "lucide-react";
+import type L from "leaflet";
 
 import { RouteMap } from "../components/RouteMap";
+import { GestureRouteOverlay } from "../components/map/GestureRouteOverlay";
 import { MapToast } from "../components/map/MapToast";
 import { Button } from "../components/ui/button";
 import { MapModeToggle, MODE_QUERY_PARAM, MODE_QUERY_ROTEIRO, type MapMode } from "../components/map/MapModeToggle";
@@ -392,6 +394,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const [gpsBusy, setGpsBusy] = useState(false);
   const [startNotice, setStartNotice] = useState<string | null>(null);
   const [redefining, setRedefining] = useState(false);
+  const [gestureModeActive, setGestureModeActive] = useState(false);
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
 
   const resetStartUi = useCallback(() => {
     setArmedMapTap(false);
@@ -1500,12 +1504,38 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         onAnchorDragEnd={mode === "roteiro" ? handleAnchorDragEnd : undefined}
         onAnchorTap={mode === "roteiro" ? handleAnchorTap : undefined}
         roteiroOverlay={mode === "roteiro" ? roteiroOverlay : undefined}
-      />
+        onMapReady={setMapInstance}
+      >
+        {gestureModeActive && mapInstance && graph && (
+          <GestureRouteOverlay
+            map={mapInstance}
+            roadGraph={graph}
+            points={builderState.points}
+            stops={builderState.stops}
+            onApplyStops={(capturedGroups) => {
+              dispatch({ type: "APPLY_GESTURE_STOPS", capturedGroups });
+              setGestureModeActive(false);
+            }}
+            onClose={() => setGestureModeActive(false)}
+          />
+        )}
+      </RouteMap>
 
       {/* Toggle floats OVER the map (fluxo §15.4: dominant map, compact overlays —
           no dedicated bar). z-index above Leaflet's panes/controls (~1000). */}
-      <div className="absolute left-1/2 top-3 z-1100 -translate-x-1/2">
+      <div className="absolute left-1/2 top-3 z-1100 flex -translate-x-1/2 items-center gap-2">
         <MapModeToggle mode={mode} onModeChange={handleModeChange} roteiroEnabled={roteiroAvailable} originalEnabled={rows.length > 0} />
+        {mode === "roteiro" && graph && !gestureModeActive && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setGestureModeActive(true)}
+            className="h-8 gap-1.5 rounded-full border border-border bg-card/90 px-3 text-xs font-semibold shadow-md backdrop-blur-md hover:bg-accent"
+          >
+            <Lasso className="h-3.5 w-3.5 text-emerald-500" />
+            {UI_LABELS.GESTURE_ROUTING.ENTER_MODE}
+          </Button>
+        )}
       </div>
 
       {/* Reorder aviso (RF-006.17): floats under the toggle, auto-dismisses. */}

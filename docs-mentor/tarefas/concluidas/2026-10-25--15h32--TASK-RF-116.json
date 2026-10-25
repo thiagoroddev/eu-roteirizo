@@ -1,0 +1,293 @@
+{
+  "id": "TASK-RF-116",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Overlay canvas 60fps no mapa e integração em Meu roteiro",
+  "fatia_de": "TASK-RF-113",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-115"
+  ],
+  "ordem_motivo": "Contratos matemáticos do trilho e laço primeiro; captura e construtor depois; interface e integração por fim",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-78",
+  "requisitos": [
+    "RF-78"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 10:53",
+  "iniciada_em": "25/10/26 12:47",
+  "commit_base": "306aae0bfcce901b1913093c6a060288fee36bc0",
+  "concluida_em": "25/10/26 15:32",
+  "plano": {
+    "muda": [
+      "src/constants/uiLabels.ts",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/components/RouteMap.tsx",
+      "src/pages/MapPage.tsx",
+      "src/utils/routing/gestureRail.ts",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/__tests__/utils/routing/gestureRail.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "GestureRouteOverlay alterna entre submodos Laço e Trilho e arbitragem de ponteiros permite desenho com 1 dedo e pan com 2 dedos",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay > alterna submodos e arbitra eventos de ponteiro",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'alterna entre submodos'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-116\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (4 tests | 3 skipped) 129ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  13:08:07\n   Duration  3.98s (transform 490ms, setup 644ms, import 613ms, tests 129ms, environment 2.17s)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-116-criterio-0-1792944491268.log",
+          "executado_em": "25/10/26 13:08"
+        }
+      },
+      {
+        "texto": "submodo Laço agrupa pontos livres cercados gerando LassoGroup com polígono e centroide",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay > submodo Laço agrupa pontos cercados",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'submodo Laço agrupa pontos livres'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-116\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (4 tests | 3 skipped) 112ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  13:08:24\n   Duration  2.15s (transform 502ms, setup 310ms, import 636ms, tests 112ms, environment 760ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-116-criterio-1-1792944506305.log",
+          "executado_em": "25/10/26 13:08"
+        }
+      },
+      {
+        "texto": "submodo Trilho manipula cursor guiado no grafo viário exibindo feedback de bloqueio e capturando grupos",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay > submodo Trilho manipula cursor e captura grupos",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'submodo Trilho manipula cursor'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-116\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (4 tests | 3 skipped) 122ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  13:08:35\n   Duration  2.11s (transform 510ms, setup 275ms, import 638ms, tests 122ms, environment 782ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-116-criterio-2-1792944518043.log",
+          "executado_em": "25/10/26 13:08"
+        }
+      },
+      {
+        "texto": "botão Aplicar consolida grupos capturados no routeBuilderReducer e encerra o modo de gestos",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay > botão Aplicar consolida no routeBuilderReducer",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'botão Aplicar consolida'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-116\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (4 tests | 3 skipped) 105ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  13:08:46\n   Duration  2.02s (transform 491ms, setup 321ms, import 573ms, tests 105ms, environment 787ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-116-criterio-3-1792944528856.log",
+          "executado_em": "25/10/26 13:08"
+        }
+      }
+    ],
+    "impacto": "Adiciona camada interativa canvas 60fps sobre o mapa Leaflet para roteirização manual por gestos no Meu roteiro, sem alterar a renderização existente do modo padrão.",
+    "riscos": [
+      "Concorrência de eventos de toque entre Leaflet e o canvas",
+      "Garantir limpeza correta de animações em requestAnimationFrame ao desmontar componente"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediu-se o protótipo interativo de roteirização por gestos no PWA; propõe-se 1 componente de overlay canvas desacoplado, encaixe no RouteMap e MapPage, sem adicionar dependências externas novas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Overlay canvas 60fps interativo sobre o Leaflet, controle de toque/gestos, animações de feedback e integração completa em Meu roteiro",
+      "porque": "Conclui o protótipo PWA do Épico TASK-RF-113 permitindo ao usuário testar a experiência física de gestos diretamente no mapa"
+    },
+    "decisoes_aplicaveis": [
+      "ADR-001",
+      "ADR-002",
+      "ADR-004",
+      "ADR-006",
+      "ADR-009"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/utils/routing/gestureLasso.ts",
+        "src/utils/routing/gestureRail.ts",
+        "src/utils/routing/gestureCapture.ts",
+        "src/utils/routing/builder.ts",
+        "src/components/RouteMap.tsx",
+        "src/components/ui/button.tsx",
+        "src/components/ui/badge.tsx"
+      ],
+      "novos": [
+        {
+          "caminho": "src/components/map/GestureRouteOverlay.tsx",
+          "motivo": "Overlay canvas 2D 60fps com toolbar de gestos e animações de resistência"
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação em ondas e formalização do plano técnico.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Design de overlay, arbitragem de eventos e barra de ferramentas flutuante.",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "referencia-para-react",
+          "motivo": "Padrões de componentes React, Leaflet e canvas interativo.",
+          "origem": ".agents/skills/referencia-para-react/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Renderização em canvas a 60fps, estilos neon e feedback visual de bloqueios.",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "referencia-para-react",
+          "motivo": "Implementação com React, Tailwind, Canvas HTML5 e Pointer Events.",
+          "origem": ".agents/skills/referencia-para-react/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Testes unitários e de integração de componentes com Vitest e Testing Library.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "M",
+      "complexidade": "Alta",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "perfil": "avancado",
+      "effort": "alto"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "25/10/26 13:05",
+      "commit_execucao": "306aae0bfcce901b1913093c6a060288fee36bc0",
+      "arvore_hash": "77d1dcb87a0aa4990e476d6af4e0d5dcaa96a5b4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-116-tipos-1792944326319.log",
+      "chave_cache": "e1b244e8b67494359aebc83a4eb59a8b3706ff90fdcc6e6bdf0c2eb9b4573259",
+      "digest_insumos": "77d1dcb87a0aa4990e476d6af4e0d5dcaa96a5b4",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "25/10/26 13:07",
+      "commit_execucao": "306aae0bfcce901b1913093c6a060288fee36bc0",
+      "arvore_hash": "77d1dcb87a0aa4990e476d6af4e0d5dcaa96a5b4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-116-lint-1792944423494.log",
+      "chave_cache": "b377866b700fa9ff5868116db46191dd54f808c68952c0a254a5c817e9d523fd",
+      "digest_insumos": "77d1dcb87a0aa4990e476d6af4e0d5dcaa96a5b4",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "25/10/26 13:07",
+      "commit_execucao": "306aae0bfcce901b1913093c6a060288fee36bc0",
+      "arvore_hash": "77d1dcb87a0aa4990e476d6af4e0d5dcaa96a5b4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-116-build-1792944468141.log",
+      "chave_cache": "49446b5accde81e27479d2edd43df48dadae7b8a0471ba58f20464422aeb5756",
+      "digest_insumos": "77d1dcb87a0aa4990e476d6af4e0d5dcaa96a5b4",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "25/10/26 13:08",
+      "commit_execucao": "306aae0bfcce901b1913093c6a060288fee36bc0",
+      "arvore_hash": "77d1dcb87a0aa4990e476d6af4e0d5dcaa96a5b4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "25/10/26 13:08",
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-25--15h32--TASK-RF-116--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md",
+    "sha256": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7"
+    }
+  },
+  "revisao_de_task": {
+    "em": "25/10/26 15:19",
+    "commit_base": "306aae0bfcce901b1913093c6a060288fee36bc0",
+    "digest_do_codigo": "cbe453363b0108115914b54ea38304ba5d27b3df264b54374c9ac047e447d6cf",
+    "duracao_ms": 3166,
+    "linhas_adicionadas": 1360,
+    "arquivos": [
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/__tests__/utils/routing/gestureRail.test.ts",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/components/RouteMap.tsx",
+      "src/constants/uiLabels.ts",
+      "src/pages/MapPage.tsx",
+      "src/utils/routing/gestureRail.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:referencia-para-react",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Overlay canvas 60fps, integração em Meu roteiro, tolerância de curvas (cornering), affordances visuais de sentidos e testes",
+    "achados": []
+  }
+}

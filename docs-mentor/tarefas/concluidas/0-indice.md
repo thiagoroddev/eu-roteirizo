@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 25/10/26 15:32 | [`TASK-RF-116`](./2026-10-25--15h32--TASK-RF-116--estudo-humano.md) | RF | Overlay canvas 60fps no mapa e integração em Meu roteiro | 3/3 de TASK-RF-113 | concluida | dispensado |
 | 25/10/26 12:44 | [`TASK-RF-115`](./2026-10-25--12h44--TASK-RF-115--estudo-humano.md) | RF | Captura magnética de grupos e consolidação em paradas | 2/3 de TASK-RF-113 | concluida | dispensado |
 | 25/10/26 12:11 | [`TASK-RF-114`](./2026-10-25--12h11--TASK-RF-114--estudo-humano.md) | RF | Núcleo puro de gestos: laço livre e cursor em trilho no grafo | 1/3 de TASK-RF-113 | concluida | nao_requer |
 | 22/10/26 19:15 | [`TASK-BG-097`](./2026-10-22--19h15--TASK-BG-097--estudo-humano.md) | BG | Permitir travessia a pe entre pistas paralelas com canteiro central no laboratorio | - | concluida | nao_requer |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 07/10/26 07:21 | [`TASK-RF-087`](./2026-10-07--07h21--TASK-RF-087--estudo-humano.md) | RF | LegInspector: substituir botões por Button shadcn, corrigir vazamento de layout e preparar foco de endereço | 1/4 de TASK-RF-086 | concluida | aprovado |
 | 07/10/26 04:27 | [`TASK-BG-047`](./2026-10-07--04h27--TASK-BG-047--estudo-humano.md) | BG | Laboratorio: receita Vizinho Mais Proximo sobre Paradas ignora o ponto de partida do veiculo e comeca na primeira parada do agrupamento (stops[0], ordem da planilha); o 2-opt herda o roteiro. Rodada de teste no Valhalla: 1a parada a 386 m com outra a 117 m do veiculo; 1,26 km contra 820 m da Insercao | - | concluida | aprovado |
 | 07/10/26 03:48 | `TASK-BG-044` | BG | Laboratorio: construtores de rota sobre paradas ignoram a partida independente do veiculo e comecam pela primeira parada da lista (stopConstructors.ts usa stops[0]); no romaneio 06-07-2026 o vizinho mais proximo foi a 1,01 km com outra parada a 133 m da partida, e o 2-opt herdou o inicio | - | absorvida por TASK-BG-047 | nao_requer |
-| 07/10/26 00:32 | [`TASK-CHORE-053`](./2026-10-07--00h32--TASK-CHORE-053--estudo-humano.md) | CHORE | Higiene depois do descarte da TASK-SPIKE-005: zerar .mentor-saidas mantendo a pasta versionada (dado real e nome ou CPF), registrar a decisao no contexto, reservar o numero SPIKE-005 e guardar o rascunho de ideia que so existia no ramo descartado | - | concluida | aprovado |

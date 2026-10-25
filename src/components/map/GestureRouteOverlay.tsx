@@ -1,0 +1,805 @@
+/**
+ * components/map/GestureRouteOverlay.tsx - Interactive 60fps canvas overlay for gesture routing.
+ *
+ * Part of TASK-RF-116 (Gesture Routing Prototype).
+ * Supports:
+ * - Lasso grouping (free hand drawing to cluster delivery points)
+ * - Graph-constrained rail cursor with physical collision resistance on wrong-way, curb, and turns
+ * - Magnetic capture and anchor projection along the street
+ * - One-click consolidation into routeBuilderReducer via APPLY_GESTURE_STOPS
+ */
+
+import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import L from "leaflet";
+import { Button } from "../ui/button";
+import { Badge } from "../ui/badge";
+import type { DeliveryPoint, RouteStop, LatLng } from "../../types/routing";
+import type { RoadGraph } from "../../utils/routing/graph";
+import { type LassoGroup, type ScreenPoint, simplifyLassoPolygon, isLassoClosed, isPointInPolygon } from "../../utils/routing/gestureLasso";
+import { type RailCursorState, createRailGraphIndex, initRailCursor, stepRailCursor, evaluateIntersectionCandidates } from "../../utils/routing/gestureRail";
+import { type CapturedGroup, captureGroupsAlongRail } from "../../utils/routing/gestureCapture";
+import { UI_LABELS } from "../../constants/uiLabels";
+import { assignedPointIds, indexPointsById } from "../../utils/routing/selectors";
+import { Lasso, Route, Undo2, RotateCcw, Check, X, AlertTriangle } from "lucide-react";
+
+const GROUP_COLORS = [
+  { stroke: "#06B6D4", fill: "rgba(6, 182, 212, 0.14)", dot: "#06B6D4" }, // Cyan
+  { stroke: "#8B5CF6", fill: "rgba(139, 92, 246, 0.14)", dot: "#8B5CF6" }, // Violet
+  { stroke: "#EC4899", fill: "rgba(236, 72, 153, 0.14)", dot: "#EC4899" }, // Pink
+  { stroke: "#F59E0B", fill: "rgba(245, 158, 11, 0.14)", dot: "#F59E0B" }, // Amber
+  { stroke: "#3B82F6", fill: "rgba(59, 130, 246, 0.14)", dot: "#3B82F6" }, // Blue
+  { stroke: "#10B981", fill: "rgba(16, 185, 129, 0.14)", dot: "#10B981" }, // Emerald
+];
+
+export interface GestureRouteOverlayProps {
+  map: L.Map;
+  roadGraph: RoadGraph;
+  points: DeliveryPoint[];
+  stops: RouteStop[];
+  onApplyStops: (capturedGroups: CapturedGroup[]) => void;
+  onClose: () => void;
+}
+
+export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, roadGraph, points, stops, onApplyStops, onClose }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const [subMode, setSubMode] = useState<"lasso" | "rail">("lasso");
+  const [lassoGroups, setLassoGroups] = useState<LassoGroup[]>([]);
+  const [railState, setRailState] = useState<RailCursorState | null>(null);
+  const [capturedGroups, setCapturedGroups] = useState<CapturedGroup[]>([]);
+  const [blockingBanner, setBlockingBanner] = useState<string | null>(null);
+
+  const activePointersRef = useRef<Map<number, ScreenPoint>>(new Map());
+  const activeLassoStrokeRef = useRef<ScreenPoint[]>([]);
+  const lastPointerLatLngRef = useRef<LatLng | null>(null);
+  const lastVibrateTimeRef = useRef<number>(0);
+
+  const railGraphIndex = useMemo(() => createRailGraphIndex(roadGraph), [roadGraph]);
+  const pointsById = useMemo(() => indexPointsById(points), [points]);
+
+  // Points that have not been assigned to existing stops or lasso groups
+  const assignedToLasso = useMemo(() => {
+    const ids = new Set<string>();
+    for (const g of lassoGroups) {
+      for (const id of g.pointIds) ids.add(id);
+    }
+    return ids;
+  }, [lassoGroups]);
+
+  const assignedInStops = useMemo(() => assignedPointIds(stops), [stops]);
+
+  const freePoints = useMemo(() => {
+    return points.filter((p) => !assignedInStops.has(p.id) && !assignedToLasso.has(p.id));
+  }, [points, assignedInStops, assignedToLasso]);
+
+  const remainingCount = freePoints.length;
+
+  // Converts LatLng to canvas pixel coordinates
+  const latLngToScreen = useCallback(
+    (coord: LatLng): ScreenPoint => {
+      try {
+        const pt = map.latLngToContainerPoint(coord);
+        return { x: pt.x, y: pt.y };
+      } catch {
+        return { x: 0, y: 0 };
+      }
+    },
+    [map]
+  );
+
+  // Converts canvas pixel coordinates to LatLng
+  const screenToLatLng = useCallback(
+    (pt: ScreenPoint): LatLng => {
+      try {
+        const ll = map.containerPointToLatLng(L.point(pt.x, pt.y));
+        return { lat: ll.lat, lng: ll.lng };
+      } catch {
+        return { lat: 0, lng: 0 };
+      }
+    },
+    [map]
+  );
+
+  // Trigger haptic feedback when blocked
+  const triggerHaptic = useCallback(() => {
+    const now = Date.now();
+    if (now - lastVibrateTimeRef.current > 400) {
+      lastVibrateTimeRef.current = now;
+      if (typeof navigator !== "undefined" && navigator.vibrate) {
+        navigator.vibrate([15, 35, 20]);
+      }
+    }
+  }, []);
+
+  // Update blocking banner text based on rail status
+  useEffect(() => {
+    if (!railState) {
+      setBlockingBanner(null);
+      return;
+    }
+    switch (railState.status) {
+      case "BLOCKED_WRONG_WAY":
+        setBlockingBanner(UI_LABELS.GESTURE_ROUTING.BLOCKED_WRONG_WAY);
+        triggerHaptic();
+        break;
+      case "BLOCKED_TURN":
+        setBlockingBanner(UI_LABELS.GESTURE_ROUTING.BLOCKED_TURN);
+        triggerHaptic();
+        break;
+      case "BLOCKED_NO_MOTOR_VEHICLE":
+        setBlockingBanner(UI_LABELS.GESTURE_ROUTING.BLOCKED_NO_MOTOR_VEHICLE);
+        triggerHaptic();
+        break;
+      case "BLOCKED_CURB":
+        setBlockingBanner(UI_LABELS.GESTURE_ROUTING.BLOCKED_CURB);
+        triggerHaptic();
+        break;
+      default:
+        setBlockingBanner(null);
+    }
+  }, [railState, triggerHaptic]);
+
+  // Auto-adjust initial zoom if zoomed out too far for comfortable street drawing
+  useEffect(() => {
+    try {
+      if (map && typeof map.getZoom === "function" && map.getZoom() < 16) {
+        map.setZoom?.(16, { animate: true });
+      }
+    } catch {
+      // Ignore in headless/mock environment
+    }
+  }, [map]);
+
+  // Auto-initialize rail cursor from last stop checkpoint if available
+  useEffect(() => {
+    if (subMode === "rail" && !railState && stops.length > 0) {
+      const lastStop = stops[stops.length - 1]!;
+      const init = initRailCursor(lastStop.vehicleStop, roadGraph);
+      if (init.activeEdge) {
+        setRailState(init);
+      }
+    }
+  }, [subMode, railState, stops, roadGraph]);
+
+  // Pointer event handlers
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pt: ScreenPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+    activePointersRef.current.set(e.pointerId, pt);
+
+    if (activePointersRef.current.size === 1) {
+      if (typeof e.currentTarget.setPointerCapture === "function") {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore if pointer capture fails in test/headless environments
+        }
+      }
+
+      if (subMode === "lasso") {
+        activeLassoStrokeRef.current = [pt];
+      } else if (subMode === "rail") {
+        const latLng = screenToLatLng(pt);
+        lastPointerLatLngRef.current = latLng;
+        if (!railState) {
+          const init = initRailCursor(latLng, roadGraph);
+          setRailState(init);
+        } else {
+          const next = stepRailCursor(railState, latLng, roadGraph, railGraphIndex);
+          setRailState(next);
+          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups);
+          setCapturedGroups(newCaptures);
+        }
+      }
+    } else {
+      // 2 or more fingers: delegate to Leaflet pan/zoom
+      activeLassoStrokeRef.current = [];
+      lastPointerLatLngRef.current = null;
+      map.dragging?.enable();
+      map.touchZoom?.enable();
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!activePointersRef.current.has(e.pointerId)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pt: ScreenPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+    activePointersRef.current.set(e.pointerId, pt);
+
+    if (activePointersRef.current.size === 1) {
+      if (subMode === "lasso") {
+        activeLassoStrokeRef.current.push(pt);
+      } else if (subMode === "rail" && railState) {
+        const latLng = screenToLatLng(pt);
+        lastPointerLatLngRef.current = latLng;
+        const next = stepRailCursor(railState, latLng, roadGraph, railGraphIndex);
+        setRailState(next);
+
+        const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups);
+        setCapturedGroups(newCaptures);
+      }
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    lastPointerLatLngRef.current = null;
+
+    if (subMode === "lasso" && activeLassoStrokeRef.current.length >= 3) {
+      const stroke = activeLassoStrokeRef.current;
+      const simplified = simplifyLassoPolygon(stroke);
+
+      // Check if lasso is closed or can be closed
+      const closed = isLassoClosed(stroke) || simplified.length >= 4;
+
+      if (closed && simplified.length >= 3) {
+        const polygonLatLng = simplified.map(screenToLatLng);
+
+        // Find unassigned delivery points strictly enclosed in this polygon
+        const enclosedIds: string[] = [];
+        let sumLat = 0;
+        let sumLng = 0;
+
+        for (const p of freePoints) {
+          if (isPointInPolygon(p, polygonLatLng)) {
+            enclosedIds.push(p.id);
+            sumLat += p.lat;
+            sumLng += p.lng;
+          }
+        }
+
+        if (enclosedIds.length > 0) {
+          const newGroup: LassoGroup = {
+            id: `g_${Date.now()}_${lassoGroups.length + 1}`,
+            pointIds: enclosedIds,
+            polygon: polygonLatLng,
+            center: {
+              lat: sumLat / enclosedIds.length,
+              lng: sumLng / enclosedIds.length,
+            },
+          };
+
+          setLassoGroups((prev) => [...prev, newGroup]);
+        }
+      }
+      activeLassoStrokeRef.current = [];
+    }
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    activeLassoStrokeRef.current = [];
+  };
+
+  // Undo action
+  const handleUndo = () => {
+    if (subMode === "lasso" && lassoGroups.length > 0) {
+      setLassoGroups((prev) => prev.slice(0, prev.length - 1));
+    } else if (subMode === "rail") {
+      setRailState(null);
+      setCapturedGroups([]);
+    }
+  };
+
+  // Clear action
+  const handleClear = () => {
+    setLassoGroups([]);
+    setRailState(null);
+    setCapturedGroups([]);
+  };
+
+  // Apply action
+  const handleApply = () => {
+    onApplyStops(capturedGroups);
+  };
+
+  // 60fps canvas render loop
+  useEffect(() => {
+    let animId: number;
+    let frameCount = 0;
+
+    const renderCanvas = () => {
+      frameCount++;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const size = map.getSize?.() ?? { x: window.innerWidth, y: window.innerHeight };
+      if (canvas.width !== size.x || canvas.height !== size.y) {
+        canvas.width = size.x;
+        canvas.height = size.y;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Auto-pan viewport if pointer is actively dragging near screen boundaries
+      if (activePointersRef.current.size === 1) {
+        const pt = Array.from(activePointersRef.current.values())[0]!;
+        const EDGE_MARGIN = 85;
+        const MAX_SPEED = 14;
+
+        let panX = 0;
+        let panY = 0;
+
+        if (pt.x < EDGE_MARGIN) {
+          const ratio = (EDGE_MARGIN - pt.x) / EDGE_MARGIN;
+          panX = -Math.round(Math.max(2, MAX_SPEED * ratio));
+        } else if (pt.x > canvas.width - EDGE_MARGIN) {
+          const ratio = (pt.x - (canvas.width - EDGE_MARGIN)) / EDGE_MARGIN;
+          panX = Math.round(Math.max(2, MAX_SPEED * ratio));
+        }
+
+        if (pt.y < EDGE_MARGIN) {
+          const ratio = (EDGE_MARGIN - pt.y) / EDGE_MARGIN;
+          panY = -Math.round(Math.max(2, MAX_SPEED * ratio));
+        } else if (pt.y > canvas.height - EDGE_MARGIN) {
+          const ratio = (pt.y - (canvas.height - EDGE_MARGIN)) / EDGE_MARGIN;
+          panY = Math.round(Math.max(2, MAX_SPEED * ratio));
+        }
+
+        if (panX !== 0 || panY !== 0) {
+          map.panBy?.([panX, panY], { animate: false });
+
+          // Refresh coordinates and advance cursor while panning
+          if (subMode === "rail" && railState) {
+            const currentLatLng = screenToLatLng(pt);
+            lastPointerLatLngRef.current = currentLatLng;
+            const next = stepRailCursor(railState, currentLatLng, roadGraph, railGraphIndex);
+            setRailState(next);
+            const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups);
+            setCapturedGroups(newCaptures);
+          } else if (subMode === "lasso") {
+            activeLassoStrokeRef.current.push(pt);
+          }
+        }
+      }
+
+      // 1. Draw lasso groups
+      lassoGroups.forEach((group, index) => {
+        if (group.polygon.length >= 3) {
+          ctx.beginPath();
+          const p0 = latLngToScreen(group.polygon[0]!);
+          ctx.moveTo(p0.x, p0.y);
+          for (let i = 1; i < group.polygon.length; i++) {
+            const pi = latLngToScreen(group.polygon[i]!);
+            ctx.lineTo(pi.x, pi.y);
+          }
+          ctx.closePath();
+
+          const color = GROUP_COLORS[index % GROUP_COLORS.length]!;
+          ctx.fillStyle = color.fill;
+          ctx.fill();
+
+          ctx.strokeStyle = color.stroke;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Center anchor marker: clean colored dot, NO NUMBER!
+          const centerPt = latLngToScreen(group.center);
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.arc(centerPt.x, centerPt.y, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = color.stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = color.dot;
+          ctx.beginPath();
+          ctx.arc(centerPt.x, centerPt.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // 2. Draw active lasso stroke in progress
+      if (activeLassoStrokeRef.current.length >= 2) {
+        ctx.beginPath();
+        const s0 = activeLassoStrokeRef.current[0]!;
+        ctx.moveTo(s0.x, s0.y);
+        for (let i = 1; i < activeLassoStrokeRef.current.length; i++) {
+          const si = activeLassoStrokeRef.current[i]!;
+          ctx.lineTo(si.x, si.y);
+        }
+        ctx.strokeStyle = "#10B981"; // Emerald
+        ctx.lineWidth = 3;
+        ctx.setLineDash([2, 2]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 3. Draw rail track if active
+      if (railState) {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Committed segments
+        for (const seg of railState.committedPath) {
+          const cFrom = roadGraph.coords.get(seg.from);
+          const cTo = roadGraph.coords.get(seg.to);
+          if (cFrom && cTo) {
+            const ptA = latLngToScreen(cFrom);
+            const ptB = latLngToScreen(cTo);
+
+            ctx.beginPath();
+            ctx.moveTo(ptA.x, ptA.y);
+            ctx.lineTo(ptB.x, ptB.y);
+            ctx.strokeStyle = "#10B981"; // Neon emerald
+            ctx.lineWidth = 10;
+            ctx.stroke();
+          }
+        }
+
+        // Active edge
+        if (railState.activeEdge) {
+          const cFrom = roadGraph.coords.get(railState.activeEdge.from);
+          const cTo = roadGraph.coords.get(railState.activeEdge.to);
+          if (cFrom) {
+            const ptA = latLngToScreen(cFrom);
+            const ptHead = latLngToScreen(railState.activeEdge.point);
+
+            ctx.beginPath();
+            ctx.moveTo(ptA.x, ptA.y);
+            ctx.lineTo(ptHead.x, ptHead.y);
+            ctx.strokeStyle = "#10B981";
+            ctx.lineWidth = 10;
+            ctx.stroke();
+
+            // Pulsing handle at active head
+            const pulse = 10 + Math.sin(frameCount * 0.15) * 3;
+            ctx.beginPath();
+            ctx.arc(ptHead.x, ptHead.y, pulse, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(16, 185, 129, 0.4)";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(ptHead.x, ptHead.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.strokeStyle = "#10B981";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Resistance shake animation if blocked
+            if (railState.status.startsWith("BLOCKED") && railState.blockedAttemptVector) {
+              const shake = Math.sin(frameCount * 0.6) * 4;
+              const vec = railState.blockedAttemptVector;
+
+              ctx.beginPath();
+              ctx.moveTo(ptHead.x, ptHead.y);
+              ctx.lineTo(ptHead.x + vec.dLng * 20000 + shake, ptHead.y + vec.dLat * 20000 + shake);
+              ctx.strokeStyle = "#EF4444"; // Red tension
+              ctx.lineWidth = 4;
+              ctx.stroke();
+            }
+
+            // Directional hints along remaining active edge and upcoming intersection
+            if (cTo) {
+              const ptB = latLngToScreen(cTo);
+
+              // 1. Forward chevrons along active segment towards next intersection
+              const remDx = ptB.x - ptHead.x;
+              const remDy = ptB.y - ptHead.y;
+              const remDist = Math.hypot(remDx, remDy);
+              if (remDist > 24) {
+                const ux = remDx / remDist;
+                const uy = remDy / remDist;
+                ctx.strokeStyle = "rgba(16, 185, 129, 0.6)";
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = "round";
+                const step = 28;
+                for (let d = 16; d < remDist - 12; d += step) {
+                  const cx = ptHead.x + ux * d;
+                  const cy = ptHead.y + uy * d;
+                  const arm = 5;
+                  ctx.beginPath();
+                  ctx.moveTo(cx - ux * arm - uy * arm, cy - uy * arm + ux * arm);
+                  ctx.lineTo(cx, cy);
+                  ctx.lineTo(cx - ux * arm + uy * arm, cy - uy * arm - ux * arm);
+                  ctx.stroke();
+                }
+              }
+
+              // 2. Visual guidance at upcoming intersection (Permitted vs Contramão)
+              const vNode = railState.activeEdge.to;
+              const pointerCoord = lastPointerLatLngRef.current || railState.activeEdge.point;
+              const candidates = evaluateIntersectionCandidates(vNode, pointerCoord, roadGraph, railGraphIndex, railState.activeEdge.from);
+
+              for (const candidate of candidates) {
+                const targetCoord = roadGraph.coords.get(candidate.to);
+                if (!targetCoord) continue;
+                const targetPt = latLngToScreen(targetCoord);
+
+                const cDx = targetPt.x - ptB.x;
+                const cDy = targetPt.y - ptB.y;
+                const cLen = Math.hypot(cDx, cDy);
+                if (cLen < 8) continue;
+                const ux = cDx / cLen;
+                const uy = cDy / cLen;
+                const px = -uy;
+                const py = ux;
+
+                if (candidate.kind === "OUTGOING_ALLOWED") {
+                  // Permitted street: glowing green arrow radiating from junction
+                  const stemLen = Math.min(cLen * 0.6, 42);
+                  const startX = ptB.x + ux * 8;
+                  const startY = ptB.y + uy * 8;
+                  const endX = ptB.x + ux * stemLen;
+                  const endY = ptB.y + uy * stemLen;
+
+                  const isDominant = candidate.dot > 0.2;
+                  const arrowColor = isDominant ? "#10B981" : "rgba(16, 185, 129, 0.75)";
+                  const arrowWidth = isDominant ? 4.5 : 3;
+
+                  ctx.beginPath();
+                  ctx.moveTo(startX, startY);
+                  ctx.lineTo(endX, endY);
+                  ctx.strokeStyle = arrowColor;
+                  ctx.lineWidth = arrowWidth;
+                  ctx.lineCap = "round";
+                  ctx.stroke();
+
+                  // Arrowhead
+                  const headSize = isDominant ? 8 : 6.5;
+                  ctx.beginPath();
+                  ctx.moveTo(endX + ux * headSize, endY + uy * headSize);
+                  ctx.lineTo(endX - ux * (headSize * 0.4) + px * (headSize * 0.7), endY - uy * (headSize * 0.4) + py * (headSize * 0.7));
+                  ctx.lineTo(endX - ux * (headSize * 0.4) - px * (headSize * 0.7), endY - uy * (headSize * 0.4) - py * (headSize * 0.7));
+                  ctx.closePath();
+                  ctx.fillStyle = arrowColor;
+                  ctx.fill();
+
+                  // Pulse halo if user is actively pointing at this permitted branch
+                  if (isDominant) {
+                    ctx.beginPath();
+                    ctx.arc(endX, endY, 12, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+                    ctx.fill();
+                  }
+                } else if (candidate.kind === "WRONG_WAY") {
+                  // Only display on true vehicular one-way streets entering the junction (not on sidewalks or behind us)
+                  if (candidate.to === railState.activeEdge.from || candidate.edge.noMotorVehicle) {
+                    continue;
+                  }
+
+                  // Contramão: red prohibition stem with official ⛔ icon
+                  const signDist = Math.max(22, Math.min(cLen * 0.45, 34));
+                  const signX = ptB.x + ux * signDist;
+                  const signY = ptB.y + uy * signDist;
+
+                  ctx.beginPath();
+                  ctx.moveTo(ptB.x + ux * 6, ptB.y + uy * 6);
+                  ctx.lineTo(signX, signY);
+                  ctx.strokeStyle = "rgba(239, 68, 68, 0.75)";
+                  ctx.lineWidth = 2.5;
+                  ctx.setLineDash([3, 3]);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+
+                  // ⛔ Red circle
+                  const r = 8;
+                  ctx.beginPath();
+                  ctx.arc(signX, signY, r, 0, Math.PI * 2);
+                  ctx.fillStyle = "#EF4444";
+                  ctx.fill();
+                  ctx.strokeStyle = "#FFFFFF";
+                  ctx.lineWidth = 1.5;
+                  ctx.stroke();
+
+                  // ⛔ White horizontal bar
+                  ctx.beginPath();
+                  ctx.moveTo(signX - r * 0.6, signY);
+                  ctx.lineTo(signX + r * 0.6, signY);
+                  ctx.strokeStyle = "#FFFFFF";
+                  ctx.lineWidth = 2.2;
+                  ctx.lineCap = "round";
+                  ctx.stroke();
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 4. Draw captured group vehicle stops
+      capturedGroups.forEach((cap) => {
+        const stopPt = latLngToScreen(cap.vehicleStop);
+
+        // Vehicle Stop square marker
+        ctx.fillStyle = "#F59E0B"; // Amber
+        ctx.fillRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`P${cap.order}`, stopPt.x, stopPt.y);
+      });
+
+      animId = requestAnimationFrame(renderCanvas);
+    };
+
+    animId = requestAnimationFrame(renderCanvas);
+    return () => cancelAnimationFrame(animId);
+  }, [map, lassoGroups, railState, capturedGroups, roadGraph, railGraphIndex, latLngToScreen, screenToLatLng, subMode, pointsById]);
+
+  return (
+    <div className="absolute inset-0 z-1200 overflow-hidden pointer-events-none">
+      {/* 60fps Canvas for gesture drawing and feedback */}
+      <canvas
+        ref={canvasRef}
+        data-testid="gesture-canvas"
+        className="absolute inset-0 w-full h-full pointer-events-auto touch-none cursor-crosshair"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+      />
+
+      {/* Photoshop-style Lateral Floating Toolbar */}
+      <div
+        className="absolute left-3.5 top-28 z-1300 flex flex-col items-center gap-1.5 p-1.5 rounded-2xl bg-card/95 border border-border shadow-2xl backdrop-blur-md pointer-events-auto"
+        role="toolbar"
+        aria-label="Ferramentas de roteirização por gestos"
+      >
+        {/* Mode 1: Laço */}
+        <Button
+          size="icon"
+          variant={subMode === "lasso" ? "default" : "ghost"}
+          data-state={subMode === "lasso" ? "active" : "inactive"}
+          onClick={() => setSubMode("lasso")}
+          className="h-9 w-9 p-0 rounded-xl relative group"
+          aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
+        >
+          <Lasso className="h-4 w-4" />
+          <span
+            data-state={subMode === "lasso" ? "active" : "inactive"}
+            className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400"
+          >
+            {UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
+          </span>
+        </Button>
+
+        {/* Mode 2: Trilho */}
+        <Button
+          size="icon"
+          variant={subMode === "rail" ? "default" : "ghost"}
+          data-state={subMode === "rail" ? "active" : "inactive"}
+          onClick={() => setSubMode("rail")}
+          className="h-9 w-9 p-0 rounded-xl relative group"
+          aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL}
+        >
+          <Route className="h-4 w-4" />
+          <span
+            data-state={subMode === "rail" ? "active" : "inactive"}
+            className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400"
+          >
+            {UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL}
+          </span>
+        </Button>
+
+        <div className="w-6 h-px bg-border my-0.5" />
+
+        {/* Undo */}
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={handleUndo}
+          disabled={subMode === "lasso" ? lassoGroups.length === 0 : !railState}
+          className="h-9 w-9 p-0 rounded-xl relative group text-muted-foreground hover:text-foreground"
+          aria-label={UI_LABELS.GESTURE_ROUTING.UNDO}
+        >
+          <Undo2 className="h-4 w-4" />
+          <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400">
+            {UI_LABELS.GESTURE_ROUTING.UNDO}
+          </span>
+        </Button>
+
+        {/* Clear */}
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={handleClear}
+          disabled={lassoGroups.length === 0 && !railState}
+          className="h-9 w-9 p-0 rounded-xl relative group text-muted-foreground hover:text-foreground"
+          aria-label={UI_LABELS.GESTURE_ROUTING.CLEAR}
+        >
+          <RotateCcw className="h-4 w-4" />
+          <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400">
+            {UI_LABELS.GESTURE_ROUTING.CLEAR}
+          </span>
+        </Button>
+
+        {/* Apply */}
+        <Button
+          size="icon"
+          variant="default"
+          onClick={handleApply}
+          className="h-9 w-9 p-0 rounded-xl relative group bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+          aria-label={UI_LABELS.GESTURE_ROUTING.APPLY}
+        >
+          <Check className="h-4 w-4 stroke-[2.5]" />
+          <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400">
+            {UI_LABELS.GESTURE_ROUTING.APPLY}
+          </span>
+        </Button>
+
+        <div className="w-6 h-px bg-border my-0.5" />
+
+        {/* Close */}
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={onClose}
+          className="h-9 w-9 p-0 rounded-xl relative group text-muted-foreground hover:text-destructive"
+          aria-label={UI_LABELS.GESTURE_ROUTING.EXIT_MODE}
+        >
+          <X className="h-4 w-4" />
+          <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400">
+            {UI_LABELS.GESTURE_ROUTING.EXIT_MODE}
+          </span>
+        </Button>
+
+        {/* Remaining points count badge */}
+        <div className="relative group mt-0.5" title={UI_LABELS.GESTURE_ROUTING.REMAINING_POINTS(remainingCount)}>
+          <Badge variant={remainingCount === 0 ? "secondary" : "outline"} className="h-6 px-1.5 text-[10px] font-bold">
+            {remainingCount}
+          </Badge>
+          <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400">
+            {UI_LABELS.GESTURE_ROUTING.REMAINING_POINTS(remainingCount)}
+          </span>
+        </div>
+      </div>
+
+      {/* Floating blocking alert banner */}
+      {blockingBanner && (
+        <div
+          role="alert"
+          className="absolute top-4 left-1/2 -translate-x-1/2 z-1300 flex items-center gap-2 rounded-xl bg-destructive text-destructive-foreground px-4 py-2 text-sm font-semibold shadow-xl animate-bounce pointer-events-auto"
+        >
+          <AlertTriangle className="h-4 w-4" />
+          {blockingBanner}
+        </div>
+      )}
+
+      {/* Discreet guidance legend in rail mode */}
+      {subMode === "rail" && (
+        <div className="absolute bottom-6 right-4 z-1300 hidden sm:flex items-center gap-2.5 rounded-full bg-card/85 border border-border px-3 py-1 text-xs font-medium shadow-md backdrop-blur pointer-events-none">
+          <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+            Setas verdes: Permitidas
+          </span>
+          <span className="text-muted-foreground/40">•</span>
+          <span className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
+            ⛔: Contramão
+          </span>
+        </div>
+      )}
+
+      {/* Floating groups summary pill */}
+      {lassoGroups.length > 0 && (
+        <div className="absolute bottom-6 left-16 z-1300 flex flex-wrap gap-1.5 pointer-events-auto">
+          {lassoGroups.map((g, i) => {
+            const col = GROUP_COLORS[i % GROUP_COLORS.length]!;
+            return (
+              <Badge key={g.id} variant="secondary" className="px-2.5 py-1 text-xs flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: col.dot }} />
+                <span>
+                  Grupo {i + 1}: {g.pointIds.length} end.
+                </span>
+              </Badge>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
