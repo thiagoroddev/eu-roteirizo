@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 25/10/26 17:10 | [`TASK-RF-119`](./2026-10-25--17h10--TASK-RF-119--estudo-humano.md) | RF | Agrupamento cromático neutro e captura magnética de ordem no redutor | 2/3 de TASK-RF-117 | concluida | nao_requer |
 | 25/10/26 16:45 | [`TASK-RF-118`](./2026-10-25--16h45--TASK-RF-118--estudo-humano.md) | RF | Inferência em curvas e checkpoints de continuidade no trilho rígido | 1/3 de TASK-RF-117 | concluida | nao_requer |
 | 25/10/26 15:37 | [`TASK-RF-113`](./2026-10-25--15h37--TASK-RF-113--estudo-humano.md) | RF | Protótipo PWA de roteirização manual por gestos (Laço Livre + Trilho Rígido na Via) | - | concluida | nao_requer |
 | 25/10/26 15:32 | [`TASK-RF-116`](./2026-10-25--15h32--TASK-RF-116--estudo-humano.md) | RF | Overlay canvas 60fps no mapa e integração em Meu roteiro | 3/3 de TASK-RF-113 | concluida | dispensado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 07/10/26 08:57 | [`TASK-SPIKE-006`](./2026-10-07--08h57--TASK-SPIKE-006--estudo-humano.md) | SPIKE | Laboratorio: prototipo de A* por tempo (velocidade por tipo de via, segundos por conversao a direita, a esquerda e retorno, espera por semaforo do OSM) como motor novo do laboratorio, sem tocar o A* do app, decidindo caminho e ordem pelo menor tempo; validado por cenarios com resposta conhecida (oraculo) onde distancia e tempo escolhem diferente. Se der certo, o tempo entra nos resultados com parcelas a mostra; se nao, descarta e nada muda | - | concluida | nao_requer |
 | 07/10/26 07:44 | [`TASK-RF-088`](./2026-10-07--07h44--TASK-RF-088--estudo-humano.md) | RF | labMapPopups: módulo isolado de popups e marcadores unificados com dados completos e sem IDs crus | 2/4 de TASK-RF-086 | concluida | nao_requer |
 | 07/10/26 07:42 | [`TASK-BG-060`](./2026-10-07--07h42--TASK-BG-060--estudo-humano.md) | BG | Histórico do laboratório: ordenar experimentos do mais recente ao mais antigo e identificar o motor usado | - | concluida | aprovado |
-| 07/10/26 07:21 | [`TASK-RF-087`](./2026-10-07--07h21--TASK-RF-087--estudo-humano.md) | RF | LegInspector: substituir botões por Button shadcn, corrigir vazamento de layout e preparar foco de endereço | 1/4 de TASK-RF-086 | concluida | aprovado |

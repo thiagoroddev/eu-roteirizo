@@ -19,6 +19,8 @@ export interface LassoGroup {
   pointIds: string[];
   polygon: LatLng[];
   center: LatLng;
+  colorIndex?: number;
+  vehicleStop?: LatLng;
 }
 
 type PointLike = LatLng | ScreenPoint;

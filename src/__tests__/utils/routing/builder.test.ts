@@ -751,3 +751,176 @@ describe("routeBuilderReducer · APPLY_GESTURE_STOPS", () => {
     expect(free.map((p) => p.id).sort()).toEqual(["d", "e"]);
   });
 });
+
+describe("routeBuilderReducer · neutral gesture groups", () => {
+  it("creates neutral groups with colorIndex and pendingSequence at order 0", () => {
+    const state = initial();
+
+    const groups = [
+      {
+        groupId: "g1",
+        seedPointId: "a",
+        pointIds: ["a", "b"],
+        vehicleStop: { lat: -22.98005, lng: -43.2 },
+        radiusMeters: 40,
+        colorIndex: 2,
+      },
+      {
+        groupId: "g2",
+        seedPointId: "c",
+        pointIds: ["c"],
+        vehicleStop: { lat: -22.97955, lng: -43.2 },
+        radiusMeters: 30,
+        colorIndex: 4,
+      },
+    ];
+
+    const updated = run(state, {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups,
+    });
+
+    expect(updated.stops).toHaveLength(2);
+
+    expect(updated.stops[0]!.id).toBe("stop_g1");
+    expect(updated.stops[0]!.order).toBe(0);
+    expect(updated.stops[0]!.pendingSequence).toBe(true);
+    expect(updated.stops[0]!.colorIndex).toBe(2);
+    expect(updated.stops[0]!.pointIds).toEqual(["a", "b"]);
+
+    expect(updated.stops[1]!.id).toBe("stop_g2");
+    expect(updated.stops[1]!.order).toBe(0);
+    expect(updated.stops[1]!.pendingSequence).toBe(true);
+    expect(updated.stops[1]!.colorIndex).toBe(4);
+    expect(updated.stops[1]!.pointIds).toEqual(["c"]);
+
+    // Draft limpo
+    expect(updated.draft).toBeNull();
+  });
+});
+
+describe("routeBuilderReducer · capture and uncapture", () => {
+  it("captures neutral stop and uncaptures upon retraction", () => {
+    const state = initial();
+
+    const groups = [
+      {
+        groupId: "g1",
+        seedPointId: "a",
+        pointIds: ["a", "b"],
+        vehicleStop: { lat: -22.98005, lng: -43.2 },
+        radiusMeters: 40,
+        colorIndex: 0,
+      },
+      {
+        groupId: "g2",
+        seedPointId: "c",
+        pointIds: ["c"],
+        vehicleStop: { lat: -22.97955, lng: -43.2 },
+        radiusMeters: 30,
+        colorIndex: 1,
+      },
+    ];
+
+    const withNeutral = run(state, {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups,
+    });
+
+    expect(withNeutral.stops[0]!.order).toBe(0);
+    expect(withNeutral.stops[0]!.pendingSequence).toBe(true);
+    expect(withNeutral.stops[1]!.order).toBe(0);
+    expect(withNeutral.stops[1]!.pendingSequence).toBe(true);
+
+    // Captura g1 pelo trilho
+    const captured1 = run(withNeutral, {
+      type: "CAPTURE_GESTURE_STOP",
+      stopId: "stop_g1",
+    });
+
+    expect(captured1.stops[0]!.id).toBe("stop_g1");
+    expect(captured1.stops[0]!.order).toBe(1);
+    expect(captured1.stops[0]!.pendingSequence).toBe(false);
+
+    // g2 continua pendente com order 0
+    expect(captured1.stops[1]!.id).toBe("stop_g2");
+    expect(captured1.stops[1]!.order).toBe(0);
+    expect(captured1.stops[1]!.pendingSequence).toBe(true);
+
+    // Captura g2
+    const captured2 = run(captured1, {
+      type: "CAPTURE_GESTURE_STOP",
+      stopId: "stop_g2",
+    });
+
+    expect(captured2.stops[0]!.order).toBe(1);
+    expect(captured2.stops[0]!.pendingSequence).toBe(false);
+    expect(captured2.stops[1]!.order).toBe(2);
+    expect(captured2.stops[1]!.pendingSequence).toBe(false);
+
+    // Retrai trilho desfazendo g2
+    const retracted = run(captured2, {
+      type: "UNCAPTURE_GESTURE_STOP",
+      stopId: "stop_g2",
+    });
+
+    // g1 continua P1
+    expect(retracted.stops[0]!.id).toBe("stop_g1");
+    expect(retracted.stops[0]!.order).toBe(1);
+    expect(retracted.stops[0]!.pendingSequence).toBe(false);
+
+    // g2 voltou a ser neutro com order 0
+    expect(retracted.stops[1]!.id).toBe("stop_g2");
+    expect(retracted.stops[1]!.order).toBe(0);
+    expect(retracted.stops[1]!.pendingSequence).toBe(true);
+
+    // Teste de SYNC_GESTURE_CAPTURES: inverte ordem e sincroniza
+    const synced = run(withNeutral, {
+      type: "SYNC_GESTURE_CAPTURES",
+      capturedGroupIds: ["stop_g2", "stop_g1"],
+    });
+
+    expect(synced.stops[0]!.id).toBe("stop_g2");
+    expect(synced.stops[0]!.order).toBe(1);
+    expect(synced.stops[0]!.pendingSequence).toBe(false);
+
+    expect(synced.stops[1]!.id).toBe("stop_g1");
+    expect(synced.stops[1]!.order).toBe(2);
+    expect(synced.stops[1]!.pendingSequence).toBe(false);
+  });
+});
+
+describe("routeBuilderReducer · estimates with neutral stops", () => {
+  it("only counts sequenced stops for vehicle legs and origins", () => {
+    const state = initial();
+
+    const withNeutral = run(state, {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [
+        {
+          groupId: "g1",
+          seedPointId: "a",
+          pointIds: ["a", "b"],
+          vehicleStop: { lat: -22.98005, lng: -43.2 },
+          radiusMeters: 40,
+        },
+      ],
+    });
+
+    // Sem paradas sequenciadas, suggestionOrigin e previousAnchorOrigin recaem em startPoint (null)
+    expect(suggestionOrigin(withNeutral)).toBeNull();
+    expect(previousAnchorOrigin(withNeutral, null)).toBeNull();
+
+    // isComplete deve ser false enquanto houver paradas pendentes
+    expect(isComplete(withNeutral)).toBe(false);
+
+    // Captura g1
+    const captured = run(withNeutral, {
+      type: "CAPTURE_GESTURE_STOP",
+      stopId: "stop_g1",
+    });
+
+    // Agora g1 é a origem do veículo
+    expect(suggestionOrigin(captured)).toEqual({ lat: -22.98005, lng: -43.2 });
+  });
+});

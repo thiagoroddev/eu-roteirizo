@@ -190,3 +190,47 @@ A função `evaluateIntersectionCandidates` passa a calcular a concordância de 
 Rascunho de planejamento pronto para registro oficial (`mentor plano registrar`) e cadastramento do novo Requisito Funcional (`RF-79`) e Épico Coordenador quando autorizado pelo operador humano.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas
+- **Evolução do Modelo de Paradas (`RouteStop`):**
+  - Adicionados os campos `colorIndex?: number` (paleta cromática neon 0..5 para identificação visual) e `pendingSequence?: boolean` (indicador de grupo pendente de sequenciamento pelo veículo).
+  - Normalização preservada: `order: 0` quando `pendingSequence === true`, e numeração contígua `1..k` apenas para paradas confirmadas na rota.
+- **Máquina de Estados e Redutor de Rota (`routeBuilderReducer`):**
+  - **`SET_NEUTRAL_GESTURE_GROUPS`:** Recebe grupos formados pelo laço livre e cria paradas neutras (`order: 0`, `pendingSequence: true`, `colorIndex`), derivando a ordem interna de caminhada (`sweepWithSense`) a partir da âncora viária sem atribuir ordens globais prematuras. Preserva paradas já sequenciadas.
+  - **`CAPTURE_GESTURE_STOP`:** Ao cruzar uma âncora com o trilho viário, remove `pendingSequence` e atribui o próximo número ordinal contíguo (`P1, P2...`).
+  - **`UNCAPTURE_GESTURE_STOP`:** Na retração do trilho (`RETRACTING`), restaura `pendingSequence: true` e `order: 0`, re-numerando as paradas confirmadas restantes.
+  - **`SYNC_GESTURE_CAPTURES`:** Sincronização atômica em lote da ordem de passagem do trilho com suporte a reordenação dinâmica.
+  - **`APPLY_GESTURE_STOPS`:** Atualizado com suporte retrocompatível aos campos `colorIndex` e `pendingSequence`.
+- **Blindagem de Seletores e Estimativas (`estimates.ts` e `builder.ts`):**
+  - `suggestionOrigin` e `previousAnchorOrigin`: Filtram apenas paradas sequenciadas (`!s.pendingSequence && s.order > 0`), impedindo traçados espúrios de pernas em direção a grupos ainda não roteirizados.
+  - `plannedRouteTotals`: Totais e distâncias do veículo calculados estritamente sobre as paradas sequenciadas.
+  - `isComplete`: Retorna `false` enquanto houver qualquer parada pendente de sequenciamento.
+- **Suíte de Testes Automatizados:**
+  - 60 testes unitários em `builder.test.ts` e `gestureCapture.test.ts` (100% aprovados).
+  - Suíte completa de roteirização com 339 testes em 23 arquivos aprovada sem regressões.
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Invariante de Ordem 1-based no Redutor:** O `normalizeOrders` anterior forçava `stop.order = index + 1` para todos os elementos do array, o que impedia grupos neutros coexistirem no estado de paradas. A distinção explícita entre paradas confirmadas (`order: 1..k`) e grupos pendentes (`order: 0, pendingSequence: true`) resolveu o desacoplamento entre agrupamento regional e sequenciamento veicular sem quebrar a tipagem estrita de exportação e persistência.
+- **Isolamento de Pernas de Veículo:** Ao agrupar vários nós distantes, se o cálculo de pernas tentasse ligar o veículo aos grupos neutros, a linha do trajeto no mapa saltava caoticamente. O filtro discriminatório `!s.pendingSequence && s.order > 0` nas pernas do veículo garante que a rota de direção acompanhe somente o trilho percorrido.
+
+### 3. Desfecho dos Gates e Critérios
+- `tipos`: Aprovado (`tsc -b`).
+- `lint`: Aprovado (`eslint .`).
+- `build`: Aprovado (`tsc -b && vite build`).
+- `criterios`: Todos os 3 critérios de aceite automatizados foram evidenciados com código de saída 0 via `node mentor.mjs task criterio`.
+- `revisao`: Registrada com 0 achados bloqueantes.
+
+```json mentor:memoria
+{
+  "resultado": "Fatia 2 concluída com sucesso: modelo de paradas estendido com pendingSequence e colorIndex, redutor adaptado para agrupamento neutro e captura/descaptura magnética, e blindagem de estimativas veiculares.",
+  "aprendizados": [
+    "A separação no normalizeOrders entre paradas com pendingSequence (order: 0) e confirmadas (order: 1..k) resolve o modelo mental do entregador sem impactar as regras de integridade do roteiro.",
+    "Filtrar paradas confirmadas nas pernas do veículo e origens de sugestão evita linhas espúrias no mapa enquanto os grupos ainda estão no estado neutro."
+  ],
+  "limites_conhecidos": [
+    "A renderização dos círculos com cores vibrantes no Canvas 2D e o seletor exclusivo de modos na UI serão ativados na Fatia 3 (TASK-RF-120)."
+  ]
+}
+```
