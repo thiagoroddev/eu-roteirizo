@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "25/10/26 18:15",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "26/10/26 16:03",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -45,7 +45,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-26--16h03--TASK-RF-121--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md",
     "sha256": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5",
