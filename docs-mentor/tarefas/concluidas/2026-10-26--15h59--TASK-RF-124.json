@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Captura magnética de endereços avulsos pelo trilho e integridade de grupos neutros",
   "fatia_de": "TASK-RF-121",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -27,7 +27,7 @@
   "criada_em": "25/10/26 18:16",
   "iniciada_em": "25/10/26 20:45",
   "commit_base": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
-  "concluida_em": null,
+  "concluida_em": "26/10/26 15:59",
   "plano": {
     "muda": [
       "src/utils/routing/gestureCapture.ts",
@@ -37,8 +37,11 @@
       "src/components/map/panel/RoteiroOverviewSection.tsx",
       "src/components/map/GestureRouteOverlay.tsx",
       "src/pages/MapPage.tsx",
+      "src/types/routing.ts",
       "src/__tests__/utils/routing/gestureCapture.test.ts",
       "src/__tests__/utils/routing/builder.test.ts",
+      "src/__tests__/utils/markers/roteiroModels.test.ts",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
       "src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx"
     ],
     "criterios_aceite": [
@@ -77,6 +80,11 @@
       }
     ],
     "impacto": "O modo de roteirização por gestos atinge completude funcional: o entregador pode sequenciar entregas livres diretamente pelo traçado do trilho nas ruas, agrupar múltiplos bolsões neutros sem perda de grupos entre rodadas e nunca mais visualiza a notação corrompida 'P0'.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: a captura magnética por âncora fictícia na via e a sincronização ordinal contínua com base no existingMaxOrder atendem exatamente à necessidade prática do entregador sem acoplamentos indesejados.",
+      "o_que_preocupa": "Manter a consistência entre o traçado desenhado na tela e as regras de mão única do grafo viário; mitigado com as travas visuais no cursor e o alinhamento 1:1 persistido em gestureRailPath.",
+      "o_que_existe_pronto_80_porcento": "O roteamento tradicional por A* e o redutor existente de paradas já fornecem a base de cálculo; as extensões desta tarefa apenas conectam os gestos táteis diretamente ao estado da rota."
+    },
     "riscos": [
       "Garantir que a captura de pontos avulsos não capture pontos já agrupados no laço nem duplique paradas ao retrair o trilho."
     ],
@@ -234,7 +242,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-26--15h59--TASK-RF-124--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md",
     "sha256": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5",
