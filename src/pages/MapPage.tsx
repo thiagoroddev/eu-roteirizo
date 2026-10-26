@@ -896,7 +896,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         builderState.gestureRailPath && builderState.gestureRailPath.length > 0 && graph
           ? [
               builderState.gestureRailPath.flatMap((seg, idx) => {
-                const cFrom = graph.coords.get(seg.from);
+                const cFrom = idx === 0 && builderState.startPoint ? builderState.startPoint : graph.coords.get(seg.from);
                 const cTo = graph.coords.get(seg.to);
                 if (!cFrom || !cTo) return [];
                 return idx === 0 ? [cFrom, cTo] : [cTo];
@@ -1553,6 +1553,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
             initialRailPath={builderState.gestureRailPath}
             subMode={gestureSubMode}
             onSubModeChange={setGestureSubMode}
+            startPoint={builderState.startPoint}
+            onSetStartPoint={defineStart}
             onApplyStops={(capturedGroups, neutralGroups, railPath) => {
               const mappedNeutrals = neutralGroups?.map((g) => ({
                 groupId: g.id,

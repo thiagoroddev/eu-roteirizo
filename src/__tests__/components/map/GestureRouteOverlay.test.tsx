@@ -66,6 +66,8 @@ beforeEach(() => {
     fillText: vi.fn(),
     strokeText: vi.fn(),
     measureText: vi.fn().mockReturnValue({ width: 40 }),
+    fillRect: vi.fn(),
+    strokeRect: vi.fn(),
   }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 });
 
@@ -127,7 +129,7 @@ describe("GestureRouteOverlay", () => {
     const onApply = vi.fn();
     const onClose = vi.fn();
 
-    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} />);
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} startPoint={{ lat: 0, lng: 0 }} onApplyStops={onApply} onClose={onClose} />);
 
     // Muda para trilho
     const railBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL);
@@ -360,6 +362,8 @@ describe("GestureRouteOverlay · badges com ícones", () => {
       measureText: vi.fn().mockReturnValue({ width: 30 }),
       roundRect: vi.fn(),
       rect: vi.fn(),
+      fillRect: vi.fn(),
+      strokeRect: vi.fn(),
     }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
     render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={multiPkgPoints} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="lasso" />);
@@ -407,6 +411,8 @@ describe("GestureRouteOverlay · badges com ícones", () => {
       measureText: vi.fn().mockReturnValue({ width: 30 }),
       roundRect: vi.fn(),
       rect: vi.fn(),
+      fillRect: vi.fn(),
+      strokeRect: vi.fn(),
     }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
     render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="pan" />);
@@ -454,6 +460,8 @@ describe("GestureRouteOverlay · badges com ícones", () => {
       measureText: vi.fn().mockReturnValue({ width: 30 }),
       roundRect: vi.fn(),
       rect: vi.fn(),
+      fillRect: vi.fn(),
+      strokeRect: vi.fn(),
     }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
     render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="rail" />);
@@ -475,5 +483,113 @@ describe("GestureRouteOverlay · badges com ícones", () => {
     expect(instructionEl).toBeInTheDocument();
     expect(instructionEl).toHaveClass("top-16");
     expect(instructionEl).not.toHaveClass("top-4");
+  });
+});
+
+describe("GestureRouteOverlay · ancoragem no ponto de partida", () => {
+  it("orienta e define ponto de partida no primeiro toque quando startPoint for nulo", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    const onSetStartPoint = vi.fn();
+
+    render(
+      <GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={[]} startPoint={null} onSetStartPoint={onSetStartPoint} onApplyStops={onApply} onClose={onClose} subMode="rail" />
+    );
+
+    // Banner orienta o operador a definir o ponto de partida
+    expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_SET_START)).toBeInTheDocument();
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // Primeiro toque no mapa
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 150, clientY: 250 });
+
+    // Dispara callback de definição de ponto de partida com as coordenadas tocadas
+    expect(onSetStartPoint).toHaveBeenCalledTimes(1);
+    const coord = onSetStartPoint.mock.calls[0]![0];
+    expect(coord).toHaveProperty("lat");
+    expect(coord).toHaveProperty("lng");
+
+    // Banner continua instruindo e nenhum trilho ou aviso de via foi ativado
+    expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_SET_START)).toBeInTheDocument();
+    expect(screen.queryByText(UI_LABELS.GESTURE_ROUTING.BLOCKED_WRONG_WAY)).not.toBeInTheDocument();
+  });
+
+  it("inicia o trilho verde exclusivamente a partir de toque sobre o ponto de partida", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    const startPoint: LatLng = { lat: 0, lng: 0 }; // tela: (100, 200)
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={[]} startPoint={startPoint} onApplyStops={onApply} onClose={onClose} subMode="rail" />);
+
+    // Banner orienta a tocar no carro azul
+    expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_START_TAP)).toBeInTheDocument();
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // 1. Toque distante do ponto de partida (ex: 300, 400 - distante > 40px)
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 300, clientY: 400 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 200, clientY: 280 });
+
+    // Trilho NÃO deve iniciar e instrução permanece pedindo para tocar na partida
+    expect(screen.queryByText(UI_LABELS.GESTURE_ROUTING.BLOCKED_WRONG_WAY)).not.toBeInTheDocument();
+    expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_START_TAP)).toBeInTheDocument();
+
+    fireEvent.pointerUp(canvas, { pointerId: 1 });
+
+    // 2. Toque sobre o ponto de partida (110, 205 - distância ~11px <= 40px)
+    fireEvent.pointerDown(canvas, { pointerId: 2, clientX: 110, clientY: 205 });
+
+    // Puxa em direção a D (contramão)
+    fireEvent.pointerMove(canvas, { pointerId: 2, clientX: 200, clientY: 280 });
+
+    // Agora o trilho iniciou a partir da partida e detectou o movimento na via
+    expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.BLOCKED_WRONG_WAY)).toBeInTheDocument();
+  });
+
+  it("inicia o desenho do traçado verde exatamente no ponto de partida (não no cruzamento anterior)", async () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    // Ponto de partida no meio da aresta A -> B (nó A: 100, 200; nó B: 200, 200)
+    const startPoint: LatLng = { lat: 0, lng: 0.0005 }; // tela: (150, 200)
+    const moveToCalls: Array<[number, number]> = [];
+    const lineToCalls: Array<[number, number]> = [];
+
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn((x, y) => moveToCalls.push([Math.round(x), Math.round(y)])),
+      lineTo: vi.fn((x, y) => lineToCalls.push([Math.round(x), Math.round(y)])),
+      closePath: vi.fn(),
+      setLineDash: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillText: vi.fn(),
+      strokeText: vi.fn(),
+      measureText: vi.fn().mockReturnValue({ width: 30 }),
+      roundRect: vi.fn(),
+      rect: vi.fn(),
+      fillRect: vi.fn(),
+      strokeRect: vi.fn(),
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={[]} startPoint={startPoint} onApplyStops={onApply} onClose={onClose} subMode="rail" />);
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // Toque no carro azul (150, 200) e arrasto para frente (180, 200)
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 180, clientY: 200 });
+
+    // O moveTo do traçado ativo deve partir de (150, 200) e NÃO do cruzamento anterior A (100, 200)
+    await vi.waitFor(() => {
+      const hasStartAtCar = moveToCalls.some(([x, y]) => x === 150 && y === 200);
+      expect(hasStartAtCar).toBe(true);
+      const hasStartAtPreviousIntersection = moveToCalls.some(([x, y]) => x === 100 && y === 200);
+      expect(hasStartAtPreviousIntersection).toBe(false);
+    });
   });
 });

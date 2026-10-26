@@ -80,13 +80,8 @@ describe("configuracao de habilidades do projeto (TASK-CHORE-059/060)", () => {
 
 describe("TASK-DOC-006: validacao do catalogo de casos no fechamento", () => {
   it("D006-1: lista no campo casos produz impedimento legivel, sem falha de path.resolve", () => {
-    const problemas = problemasDoCatalogoDeCasos(
-      ["cenário A", "cenário B"],
-      "/projeto",
-    );
-    expect(problemas).toEqual([
-      "meio_de_validacao.casos invalido: esperado caminho textual do catalogo; recebido lista de cenarios",
-    ]);
+    const problemas = problemasDoCatalogoDeCasos(["cenário A", "cenário B"], "/projeto");
+    expect(problemas).toEqual(["meio_de_validacao.casos invalido: esperado caminho textual do catalogo; recebido lista de cenarios"]);
   });
 
   it("D006-2: caminho textual relativo continua validado contra a raiz do projeto", () => {
@@ -102,21 +97,23 @@ describe("TASK-DOC-006: validacao do catalogo de casos no fechamento", () => {
 
 describe("TASK-DOC-006: validacao das chaves da discordancia", () => {
   it("D006-3: aceita as tres chaves canonicas e 'Nada a objetar'", () => {
-    expect(problemasDaDiscordancia("completo", {
-      o_que_faria_diferente: "Nada a objetar",
-      o_que_preocupa: "Nada a objetar",
-      o_que_existe_pronto_80_porcento: "Nada conhecido",
-    })).toEqual([]);
+    expect(
+      problemasDaDiscordancia("completo", {
+        o_que_faria_diferente: "Nada a objetar",
+        o_que_preocupa: "Nada a objetar",
+        o_que_existe_pronto_80_porcento: "Nada conhecido",
+      })
+    ).toEqual([]);
   });
 
   it("D006-4: identifica a chave canonica quando a variante com underscore e enviada", () => {
-    expect(problemasDaDiscordancia("completo", {
-      o_que_faria_diferente: "Diferente",
-      o_que_preocupa: "Preocupa",
-      o_que_existe_pronto_80_por_cento: "Existe algo pronto",
-    })).toEqual([
-      'plano sem secao "discordancia" completa; campos ausentes ou vazios: o_que_existe_pronto_80_porcento',
-    ]);
+    expect(
+      problemasDaDiscordancia("completo", {
+        o_que_faria_diferente: "Diferente",
+        o_que_preocupa: "Preocupa",
+        o_que_existe_pronto_80_por_cento: "Existe algo pronto",
+      })
+    ).toEqual(['plano sem secao "discordancia" completa; campos ausentes ou vazios: o_que_existe_pronto_80_porcento']);
   });
 
   it("D006-5: trata uma secao ausente como incompleta e preserva a dispensa do perfil compacto", () => {

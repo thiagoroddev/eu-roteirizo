@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 26/10/26 18:01 | [`TASK-RF-125`](./2026-10-26--18h01--TASK-RF-125--estudo-humano.md) | RF | Início obrigatório do traçado de gestos pelo ponto de partida | - | concluida | nao_requer |
 | 26/10/26 16:03 | [`TASK-RF-121`](./2026-10-26--16h03--TASK-RF-121--estudo-humano.md) | RF | Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos | - | concluida | nao_requer |
 | 26/10/26 15:59 | [`TASK-RF-124`](./2026-10-26--15h59--TASK-RF-124--estudo-humano.md) | RF | Captura magnética de endereços avulsos pelo trilho e integridade de grupos neutros | 3/3 de TASK-RF-121 | concluida | aprovado |
 | 26/10/26 00:44 | [`TASK-DOC-006`](./2026-10-26--00h44--TASK-DOC-006--estudo-humano.md) | DOC | Aplicar correcoes de custo e backend do plano de infraestrutura | - | concluida | dispensado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 08/10/26 02:18 | [`TASK-BG-064`](./2026-10-08--02h18--TASK-BG-064--estudo-humano.md) | BG | Laboratório: comparar trechos inspecionados no Google Maps | - | concluida | aprovado |
 | 08/10/26 02:14 | [`TASK-BG-061`](./2026-10-08--02h14--TASK-BG-061--estudo-humano.md) | BG | Laboratorio: dossie com distancia total de veiculo + caminhada correta, trechos identificados pela parada e limite violado por receita | - | concluida | nao_requer |
 | 08/10/26 01:12 | [`TASK-CHORE-054`](./2026-10-08--01h12--TASK-CHORE-054--estudo-humano.md) | CHORE | Adaptador de servico local Python OR-Tools e padrao de stack | - | concluida | aprovado |
-| 08/10/26 00:52 | [`TASK-SPIKE-007`](./2026-10-08--00h52--TASK-SPIKE-007--estudo-humano.md) | SPIKE | Spike de contrato, status e ponte local do OR-Tools | - | concluida | aprovado |

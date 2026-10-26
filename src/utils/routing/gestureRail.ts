@@ -47,6 +47,10 @@ export interface RailCursorState {
     dLng: number;
     reasonLabel: string;
   } | null;
+  /** Fixed anchor coordinate where this gesture trace began. */
+  startAnchor?: LatLng;
+  /** Initial progress parameter (t in [0, 1]) on the first active edge. */
+  initialT?: number;
 }
 
 export interface RailGraphIndex {
@@ -147,6 +151,8 @@ export function initRailCursor(startCoord: LatLng, graph: RoadGraph, options?: I
     },
     status: "IDLE",
     blockedAttemptVector: null,
+    startAnchor: bestEdge.point,
+    initialT: bestEdge.t,
   };
 }
 
@@ -299,10 +305,21 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
 
   const leashRadius = options?.leashRadiusMeters ?? 35;
   const maxHops = options?.maxHopsPerFrame ?? 6;
+  const startAnchor = state.startAnchor ?? options?.startAnchor;
+  const initialT = state.initialT;
 
   let currentEdge = { ...state.activeEdge };
   const committed = [...state.committedPath];
   let hops = 0;
+
+  const makeResult = (status: RailFeedbackStatus, blockedAttemptVector: { dLat: number; dLng: number; reasonLabel: string } | null = null): RailCursorState => ({
+    committedPath: committed,
+    activeEdge: currentEdge,
+    status,
+    blockedAttemptVector,
+    startAnchor,
+    initialT,
+  });
 
   while (hops < maxHops) {
     hops++;
@@ -332,28 +349,25 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
             wayId: lastSeg.wayId,
             wayName: lastSeg.wayName,
           };
-          return {
-            committedPath: committed,
-            activeEdge: currentEdge,
-            status: "RETRACTING",
-            blockedAttemptVector: null,
-          };
+          return makeResult("RETRACTING");
         }
       }
     }
 
     // 2. Sliding along the current segment (0 <= t < 0.999)
     if (proj.t < 0.999) {
+      // If on initial edge before any intersections committed, do not allow moving upstream of startAnchor
+      if (committed.length === 0 && initialT !== undefined && proj.t < initialT) {
+        currentEdge.t = initialT;
+        currentEdge.point = startAnchor ?? currentEdge.point;
+        return makeResult("IDLE");
+      }
+
       // If moving backwards on current segment
       if (proj.t < currentEdge.t - 0.01) {
         currentEdge.t = proj.t;
         currentEdge.point = proj.point;
-        return {
-          committedPath: committed,
-          activeEdge: currentEdge,
-          status: "RETRACTING",
-          blockedAttemptVector: null,
-        };
+        return makeResult("RETRACTING");
       }
 
       // 2a. Pointer is outside the lateral leash: check cornering into upcoming intersection or block at curb
@@ -372,7 +386,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
                   to: currentEdge.to,
                   wayId: currentEdge.wayId,
                   wayName: currentEdge.wayName,
-                  distanceMeters: Math.round(haversine(fromCoord, toCoord)),
+                  distanceMeters: Math.round(haversine(committed.length === 0 && startAnchor ? startAnchor : fromCoord, toCoord)),
                 });
 
                 currentEdge = {
@@ -385,12 +399,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
                 };
 
                 if (best.projT < 0.99) {
-                  return {
-                    committedPath: committed,
-                    activeEdge: currentEdge,
-                    status: "ADVANCING",
-                    blockedAttemptVector: null,
-                  };
+                  return makeResult("ADVANCING");
                 }
                 continue; // Next hop if pointer already overshot into next segment
               }
@@ -398,62 +407,42 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
               if (best.kind === "WRONG_WAY" && (best.dot > 0.25 || distToNode <= 35)) {
                 currentEdge.t = 1;
                 currentEdge.point = toCoord;
-                return {
-                  committedPath: committed,
-                  activeEdge: currentEdge,
-                  status: "BLOCKED_WRONG_WAY",
-                  blockedAttemptVector: {
-                    dLat: pointerLatLng.lat - toCoord.lat,
-                    dLng: pointerLatLng.lng - toCoord.lng,
-                    reasonLabel: "Contramão",
-                  },
-                };
+                return makeResult("BLOCKED_WRONG_WAY", {
+                  dLat: pointerLatLng.lat - toCoord.lat,
+                  dLng: pointerLatLng.lng - toCoord.lng,
+                  reasonLabel: "Contramão",
+                });
               }
 
               if (best.kind === "BLOCKED_TURN" && (best.dot > 0.25 || distToNode <= 35)) {
                 currentEdge.t = 1;
                 currentEdge.point = toCoord;
-                return {
-                  committedPath: committed,
-                  activeEdge: currentEdge,
-                  status: "BLOCKED_TURN",
-                  blockedAttemptVector: {
-                    dLat: pointerLatLng.lat - toCoord.lat,
-                    dLng: pointerLatLng.lng - toCoord.lng,
-                    reasonLabel: "Conversão proibida",
-                  },
-                };
+                return makeResult("BLOCKED_TURN", {
+                  dLat: pointerLatLng.lat - toCoord.lat,
+                  dLng: pointerLatLng.lng - toCoord.lng,
+                  reasonLabel: "Conversão proibida",
+                });
               }
 
               if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE" && (best.dot > 0.25 || distToNode <= 35)) {
                 currentEdge.t = 1;
                 currentEdge.point = toCoord;
-                return {
-                  committedPath: committed,
-                  activeEdge: currentEdge,
-                  status: "BLOCKED_NO_MOTOR_VEHICLE",
-                  blockedAttemptVector: {
-                    dLat: pointerLatLng.lat - toCoord.lat,
-                    dLng: pointerLatLng.lng - toCoord.lng,
-                    reasonLabel: "Acesso fechado a veículos",
-                  },
-                };
+                return makeResult("BLOCKED_NO_MOTOR_VEHICLE", {
+                  dLat: pointerLatLng.lat - toCoord.lat,
+                  dLng: pointerLatLng.lng - toCoord.lng,
+                  reasonLabel: "Acesso fechado a veículos",
+                });
               }
             }
           }
         }
 
         // Pointer is outside leash and not in a valid turn: block at curb!
-        return {
-          committedPath: committed,
-          activeEdge: currentEdge,
-          status: "BLOCKED_CURB",
-          blockedAttemptVector: {
-            dLat: pointerLatLng.lat - currentEdge.point.lat,
-            dLng: pointerLatLng.lng - currentEdge.point.lng,
-            reasonLabel: "Fora da via",
-          },
-        };
+        return makeResult("BLOCKED_CURB", {
+          dLat: pointerLatLng.lat - currentEdge.point.lat,
+          dLng: pointerLatLng.lng - currentEdge.point.lng,
+          reasonLabel: "Fora da via",
+        });
       }
 
       // 2b. Pointer is within leash: check if reaching intersection near the end of quadra
@@ -468,7 +457,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
               to: currentEdge.to,
               wayId: currentEdge.wayId,
               wayName: currentEdge.wayName,
-              distanceMeters: Math.round(haversine(fromCoord, toCoord)),
+              distanceMeters: Math.round(haversine(committed.length === 0 && startAnchor ? startAnchor : fromCoord, toCoord)),
             });
 
             currentEdge = {
@@ -481,12 +470,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
             };
 
             if (best.projT < 0.99) {
-              return {
-                committedPath: committed,
-                activeEdge: currentEdge,
-                status: "ADVANCING",
-                blockedAttemptVector: null,
-              };
+              return makeResult("ADVANCING");
             }
             continue;
           }
@@ -494,58 +478,38 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
           if (best.kind === "WRONG_WAY" && (best.dot > 0.25 || distToNode <= 35)) {
             currentEdge.t = 1;
             currentEdge.point = toCoord;
-            return {
-              committedPath: committed,
-              activeEdge: currentEdge,
-              status: "BLOCKED_WRONG_WAY",
-              blockedAttemptVector: {
-                dLat: pointerLatLng.lat - toCoord.lat,
-                dLng: pointerLatLng.lng - toCoord.lng,
-                reasonLabel: "Contramão",
-              },
-            };
+            return makeResult("BLOCKED_WRONG_WAY", {
+              dLat: pointerLatLng.lat - toCoord.lat,
+              dLng: pointerLatLng.lng - toCoord.lng,
+              reasonLabel: "Contramão",
+            });
           }
 
           if (best.kind === "BLOCKED_TURN" && (best.dot > 0.25 || distToNode <= 35)) {
             currentEdge.t = 1;
             currentEdge.point = toCoord;
-            return {
-              committedPath: committed,
-              activeEdge: currentEdge,
-              status: "BLOCKED_TURN",
-              blockedAttemptVector: {
-                dLat: pointerLatLng.lat - toCoord.lat,
-                dLng: pointerLatLng.lng - toCoord.lng,
-                reasonLabel: "Conversão proibida",
-              },
-            };
+            return makeResult("BLOCKED_TURN", {
+              dLat: pointerLatLng.lat - toCoord.lat,
+              dLng: pointerLatLng.lng - toCoord.lng,
+              reasonLabel: "Conversão proibida",
+            });
           }
 
           if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE" && (best.dot > 0.25 || distToNode <= 35)) {
             currentEdge.t = 1;
             currentEdge.point = toCoord;
-            return {
-              committedPath: committed,
-              activeEdge: currentEdge,
-              status: "BLOCKED_NO_MOTOR_VEHICLE",
-              blockedAttemptVector: {
-                dLat: pointerLatLng.lat - toCoord.lat,
-                dLng: pointerLatLng.lng - toCoord.lng,
-                reasonLabel: "Acesso fechado a veículos",
-              },
-            };
+            return makeResult("BLOCKED_NO_MOTOR_VEHICLE", {
+              dLat: pointerLatLng.lat - toCoord.lat,
+              dLng: pointerLatLng.lng - toCoord.lng,
+              reasonLabel: "Acesso fechado a veículos",
+            });
           }
         }
       }
 
       currentEdge.t = proj.t;
       currentEdge.point = proj.point;
-      return {
-        committedPath: committed,
-        activeEdge: currentEdge,
-        status: "ADVANCING",
-        blockedAttemptVector: null,
-      };
+      return makeResult("ADVANCING");
     }
 
     // 3. Pointer reached or passed the end of current edge (t >= 0.999)
@@ -555,12 +519,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
     if (distToNode <= 3 && (!best || best.kind !== "OUTGOING_ALLOWED" || best.dot <= 0.05)) {
       currentEdge.t = 1;
       currentEdge.point = toCoord;
-      return {
-        committedPath: committed,
-        activeEdge: currentEdge,
-        status: "IDLE",
-        blockedAttemptVector: null,
-      };
+      return makeResult("IDLE");
     }
 
     if (best && (best.dot > 0.05 || best.projDistance <= leashRadius * 1.8)) {
@@ -570,7 +529,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
           to: currentEdge.to,
           wayId: currentEdge.wayId,
           wayName: currentEdge.wayName,
-          distanceMeters: Math.round(haversine(fromCoord, toCoord)),
+          distanceMeters: Math.round(haversine(committed.length === 0 && startAnchor ? startAnchor : fromCoord, toCoord)),
         });
 
         currentEdge = {
@@ -583,12 +542,7 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
         };
 
         if (best.projT < 0.99) {
-          return {
-            committedPath: committed,
-            activeEdge: currentEdge,
-            status: "ADVANCING",
-            blockedAttemptVector: null,
-          };
+          return makeResult("ADVANCING");
         }
         continue;
       }
@@ -596,68 +550,43 @@ export function stepRailCursor(state: RailCursorState, pointerLatLng: LatLng, gr
       if (best.kind === "WRONG_WAY") {
         currentEdge.t = 1;
         currentEdge.point = toCoord;
-        return {
-          committedPath: committed,
-          activeEdge: currentEdge,
-          status: "BLOCKED_WRONG_WAY",
-          blockedAttemptVector: {
-            dLat: pointerLatLng.lat - toCoord.lat,
-            dLng: pointerLatLng.lng - toCoord.lng,
-            reasonLabel: "Contramão",
-          },
-        };
+        return makeResult("BLOCKED_WRONG_WAY", {
+          dLat: pointerLatLng.lat - toCoord.lat,
+          dLng: pointerLatLng.lng - toCoord.lng,
+          reasonLabel: "Contramão",
+        });
       }
 
       if (best.kind === "BLOCKED_TURN") {
         currentEdge.t = 1;
         currentEdge.point = toCoord;
-        return {
-          committedPath: committed,
-          activeEdge: currentEdge,
-          status: "BLOCKED_TURN",
-          blockedAttemptVector: {
-            dLat: pointerLatLng.lat - toCoord.lat,
-            dLng: pointerLatLng.lng - toCoord.lng,
-            reasonLabel: "Conversão proibida",
-          },
-        };
+        return makeResult("BLOCKED_TURN", {
+          dLat: pointerLatLng.lat - toCoord.lat,
+          dLng: pointerLatLng.lng - toCoord.lng,
+          reasonLabel: "Conversão proibida",
+        });
       }
 
       if (best.kind === "BLOCKED_NO_MOTOR_VEHICLE") {
         currentEdge.t = 1;
         currentEdge.point = toCoord;
-        return {
-          committedPath: committed,
-          activeEdge: currentEdge,
-          status: "BLOCKED_NO_MOTOR_VEHICLE",
-          blockedAttemptVector: {
-            dLat: pointerLatLng.lat - toCoord.lat,
-            dLng: pointerLatLng.lng - toCoord.lng,
-            reasonLabel: "Acesso fechado a veículos",
-          },
-        };
+        return makeResult("BLOCKED_NO_MOTOR_VEHICLE", {
+          dLat: pointerLatLng.lat - toCoord.lat,
+          dLng: pointerLatLng.lng - toCoord.lng,
+          reasonLabel: "Acesso fechado a veículos",
+        });
       }
     }
 
     // If neither outgoing nor wrong-way was aligned, user pulled off-road at intersection
     currentEdge.t = 1;
     currentEdge.point = toCoord;
-    return {
-      committedPath: committed,
-      activeEdge: currentEdge,
-      status: "BLOCKED_CURB",
-      blockedAttemptVector: {
-        dLat: pointerLatLng.lat - toCoord.lat,
-        dLng: pointerLatLng.lng - toCoord.lng,
-        reasonLabel: "Fora da via",
-      },
-    };
+    return makeResult("BLOCKED_CURB", {
+      dLat: pointerLatLng.lat - toCoord.lat,
+      dLng: pointerLatLng.lng - toCoord.lng,
+      reasonLabel: "Fora da via",
+    });
   }
 
-  return {
-    committedPath: committed,
-    activeEdge: currentEdge,
-    status: "ADVANCING",
-    blockedAttemptVector: null,
-  };
+  return makeResult("ADVANCING");
 }

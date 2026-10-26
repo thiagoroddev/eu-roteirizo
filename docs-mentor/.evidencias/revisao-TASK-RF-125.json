@@ -1,0 +1,4 @@
+{
+  "escopo_examinado": "src/constants/uiLabels.ts, src/components/map/GestureRouteOverlay.tsx, src/pages/MapPage.tsx, src/utils/routing/gestureRail.ts, src/utils/routing/gestureCapture.ts, src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+  "achados": []
+}

@@ -45,6 +45,8 @@ export interface GestureRouteOverlayProps {
   onClose: () => void;
   subMode?: GestureSubMode;
   onSubModeChange?: (mode: GestureSubMode) => void;
+  startPoint?: LatLng | null;
+  onSetStartPoint?: (coord: LatLng) => void;
 }
 
 function buildInitialLassoGroups(stops: RouteStop[], pointsById: Map<string, DeliveryPoint>): LassoGroup[] {
@@ -75,7 +77,19 @@ function buildInitialLassoGroups(stops: RouteStop[], pointsById: Map<string, Del
     });
 }
 
-export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, roadGraph, points, stops, initialRailPath, onApplyStops, onClose, subMode: subModeProp, onSubModeChange }) => {
+export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
+  map,
+  roadGraph,
+  points,
+  stops,
+  initialRailPath,
+  onApplyStops,
+  onClose,
+  subMode: subModeProp,
+  onSubModeChange,
+  startPoint,
+  onSetStartPoint,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [internalSubMode, setInternalSubMode] = useState<GestureSubMode>(subModeProp ?? "lasso");
@@ -118,8 +132,28 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
       blockedAttemptVector: null,
     };
   });
+  const railStateRef = useRef<RailCursorState | null>(railState);
+  useEffect(() => {
+    railStateRef.current = railState;
+  }, [railState]);
+
   const [capturedGroups, setCapturedGroups] = useState<CapturedGroup[]>([]);
   const [blockingBanner, setBlockingBanner] = useState<string | null>(null);
+
+  const confirmedStops = useMemo(() => stops.filter((s) => !s.pendingSequence && s.order > 0), [stops]);
+  const hasConfirmedStops = confirmedStops.length > 0;
+
+  const instructionRailText = useMemo(() => {
+    if (!hasConfirmedStops) {
+      if (!startPoint) {
+        return UI_LABELS.GESTURE_ROUTING.INSTRUCTION_SET_START;
+      }
+      if (!railState) {
+        return UI_LABELS.GESTURE_ROUTING.INSTRUCTION_START_TAP;
+      }
+    }
+    return UI_LABELS.GESTURE_ROUTING.INSTRUCTION_RAIL;
+  }, [hasConfirmedStops, startPoint, railState]);
 
   useEffect(() => {
     setLassoGroups(buildInitialLassoGroups(stops, pointsById));
@@ -272,16 +306,16 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
   // Auto-initialize rail cursor from last confirmed stop checkpoint if available
   useEffect(() => {
     if (subMode === "rail" && !railState) {
-      const confirmedStops = stops.filter((s) => !s.pendingSequence && s.order > 0);
-      const lastStop = confirmedStops.length > 0 ? confirmedStops[confirmedStops.length - 1]! : null;
+      const lastStop = hasConfirmedStops ? confirmedStops[confirmedStops.length - 1]! : null;
       if (lastStop) {
         const init = initRailCursor(lastStop.vehicleStop, roadGraph, { startAnchor: lastStop.vehicleStop });
         if (init.activeEdge) {
           setRailState(init);
+          railStateRef.current = init;
         }
       }
     }
-  }, [subMode, railState, stops, roadGraph]);
+  }, [subMode, railState, hasConfirmedStops, confirmedStops, roadGraph]);
 
   // Pointer event handlers
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -304,12 +338,40 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
       } else if (subMode === "rail") {
         const latLng = screenToLatLng(pt);
         lastPointerLatLngRef.current = latLng;
+
+        // 1. Sem ponto de partida definido e sem paradas prévias: primeiro toque define o ponto de partida
+        if (!startPoint && !hasConfirmedStops) {
+          onSetStartPoint?.(latLng);
+          return;
+        }
+
+        // 2. Com ponto de partida e sem paradas prévias: exige toque sobre o ponto de partida (carro azul)
+        if (!hasConfirmedStops && !railState) {
+          if (startPoint) {
+            const startScreen = latLngToScreen(startPoint);
+            const distPx = Math.hypot(pt.x - startScreen.x, pt.y - startScreen.y);
+            const START_HIT_RADIUS_PX = 40;
+
+            if (distPx <= START_HIT_RADIUS_PX) {
+              const init = initRailCursor(startPoint, roadGraph, { startAnchor: startPoint });
+              setRailState(init);
+              railStateRef.current = init;
+            } else {
+              triggerHaptic();
+            }
+          }
+          return;
+        }
+
+        // 3. Trilho ativo ou continuidade de paradas já confirmadas
         if (!railState) {
           const init = initRailCursor(latLng, roadGraph);
           setRailState(init);
+          railStateRef.current = init;
         } else {
           const next = stepRailCursor(railState, latLng, roadGraph, railGraphIndex);
           setRailState(next);
+          railStateRef.current = next;
           const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
           setCapturedGroups(newCaptures);
         }
@@ -333,14 +395,18 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
     if (activePointersRef.current.size === 1) {
       if (subMode === "lasso") {
         activeLassoStrokeRef.current.push(pt);
-      } else if (subMode === "rail" && railState) {
-        const latLng = screenToLatLng(pt);
-        lastPointerLatLngRef.current = latLng;
-        const next = stepRailCursor(railState, latLng, roadGraph, railGraphIndex);
-        setRailState(next);
+      } else if (subMode === "rail") {
+        const currentRailState = railStateRef.current ?? railState;
+        if (currentRailState) {
+          const latLng = screenToLatLng(pt);
+          lastPointerLatLngRef.current = latLng;
+          const next = stepRailCursor(currentRailState, latLng, roadGraph, railGraphIndex);
+          setRailState(next);
+          railStateRef.current = next;
 
-        const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
-        setCapturedGroups(newCaptures);
+          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
+          setCapturedGroups(newCaptures);
+        }
       }
     }
   };
@@ -407,6 +473,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
       setLassoGroups((prev) => prev.slice(0, prev.length - 1));
     } else if (subMode === "rail") {
       setRailState(null);
+      railStateRef.current = null;
       setCapturedGroups([]);
     }
   };
@@ -415,6 +482,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
   const handleClear = () => {
     setLassoGroups([]);
     setRailState(null);
+    railStateRef.current = null;
     setCapturedGroups([]);
   };
 
@@ -642,18 +710,48 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         ctx.setLineDash([]);
       }
 
+      // 2.1. Target halo on start point (carro azul) when rail hasn't started and there are no confirmed stops
+      if (subMode === "rail" && startPoint && !railState && !hasConfirmedStops) {
+        const startScreen = latLngToScreen(startPoint);
+        const pulse = (Math.sin(frameCount * 0.08) + 1) * 0.5;
+        const haloRadius = 24 + pulse * 10;
+
+        ctx.save();
+        // Outer pulsing ring
+        ctx.beginPath();
+        ctx.arc(startScreen.x, startScreen.y, haloRadius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(37, 99, 235, ${0.12 + (1 - pulse) * 0.15})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(37, 99, 235, ${0.4 + (1 - pulse) * 0.4})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Inner solid ring
+        ctx.beginPath();
+        ctx.arc(startScreen.x, startScreen.y, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = "#2563EB";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // 3. Draw rail track if active
       if (railState) {
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
+        const startAnchorCoord = railState.startAnchor ?? (hasConfirmedStops ? confirmedStops[confirmedStops.length - 1]!.vehicleStop : startPoint);
+
         // Committed segments
-        for (const seg of railState.committedPath) {
-          const cFrom = roadGraph.coords.get(seg.from);
-          const cTo = roadGraph.coords.get(seg.to);
-          if (cFrom && cTo) {
-            const ptA = latLngToScreen(cFrom);
-            const ptB = latLngToScreen(cTo);
+        for (let i = 0; i < railState.committedPath.length; i++) {
+          const seg = railState.committedPath[i]!;
+          const fromCoord = i === 0 && startAnchorCoord ? startAnchorCoord : roadGraph.coords.get(seg.from);
+          const toCoord = roadGraph.coords.get(seg.to);
+          if (fromCoord && toCoord) {
+            const ptA = latLngToScreen(fromCoord);
+            const ptB = latLngToScreen(toCoord);
 
             ctx.beginPath();
             ctx.moveTo(ptA.x, ptA.y);
@@ -666,10 +764,10 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
 
         // Active edge
         if (railState.activeEdge) {
-          const cFrom = roadGraph.coords.get(railState.activeEdge.from);
+          const fromCoord = railState.committedPath.length === 0 && startAnchorCoord ? startAnchorCoord : roadGraph.coords.get(railState.activeEdge.from);
           const cTo = roadGraph.coords.get(railState.activeEdge.to);
-          if (cFrom) {
-            const ptA = latLngToScreen(cFrom);
+          if (fromCoord) {
+            const ptA = latLngToScreen(fromCoord);
             const ptHead = latLngToScreen(railState.activeEdge.point);
 
             ctx.beginPath();
@@ -856,11 +954,29 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
       }
 
       animId = requestAnimationFrame(renderCanvas);
+      return () => cancelAnimationFrame(animId);
     };
 
     animId = requestAnimationFrame(renderCanvas);
     return () => cancelAnimationFrame(animId);
-  }, [map, lassoGroups, railState, capturedGroups, roadGraph, railGraphIndex, latLngToScreen, screenToLatLng, subMode, pointsById, freePoints, virtualAnchors, captureOptions]);
+  }, [
+    map,
+    lassoGroups,
+    railState,
+    capturedGroups,
+    roadGraph,
+    railGraphIndex,
+    latLngToScreen,
+    screenToLatLng,
+    subMode,
+    pointsById,
+    freePoints,
+    virtualAnchors,
+    captureOptions,
+    startPoint,
+    hasConfirmedStops,
+    confirmedStops,
+  ]);
 
   return (
     <div className="absolute inset-0 z-1200 overflow-hidden pointer-events-none">
@@ -1012,7 +1128,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
       <div className="absolute top-16 left-1/2 -translate-x-1/2 z-1300 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-card/90 border border-border px-4 py-1.5 text-xs font-medium shadow-md backdrop-blur pointer-events-none text-foreground/85 text-center">
         {subMode === "pan" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PAN}
         {subMode === "lasso" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_LASSO}
-        {subMode === "rail" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_RAIL}
+        {subMode === "rail" && instructionRailText}
       </div>
 
       {/* Floating blocking alert banner */}

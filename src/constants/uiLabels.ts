@@ -611,5 +611,7 @@ export const UI_LABELS = {
     INSTRUCTION_PAN: "Mova o mapa, aproxime o zoom e toque ou arraste âncoras na via",
     INSTRUCTION_LASSO: "Circule os endereços com o dedo para formar grupos",
     INSTRUCTION_RAIL: "Puxe a linha pelas ruas para conectar os grupos",
+    INSTRUCTION_SET_START: "Toque no mapa para definir o ponto de partida do veículo",
+    INSTRUCTION_START_TAP: "Toque no ponto de partida (carro azul) para iniciar o traçado",
   },
 };

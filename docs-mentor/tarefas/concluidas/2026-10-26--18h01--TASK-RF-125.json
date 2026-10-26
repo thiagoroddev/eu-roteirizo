@@ -1,0 +1,279 @@
+{
+  "id": "TASK-RF-125",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Início obrigatório do traçado de gestos pelo ponto de partida",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-80",
+  "requisitos": [
+    "RF-80"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "26/10/26 16:11",
+  "iniciada_em": "26/10/26 16:12",
+  "commit_base": "99894b7b016110c4bd1cbc0cec762ac6af583e3b",
+  "concluida_em": "26/10/26 18:01",
+  "plano": {
+    "muda": [
+      "src/constants/uiLabels.ts - Textos de instrução contextual para definição e ancoragem no ponto de partida (INSTRUCTION_SET_START, INSTRUCTION_START_TAP)",
+      "src/components/map/GestureRouteOverlay.tsx - Recepção de startPoint e onSetStartPoint, bloqueio de traçado solto e ancoragem obrigatória do trilho na partida",
+      "src/pages/MapPage.tsx - Repasse de builderState.startPoint e callback onSetStartPoint para GestureRouteOverlay e ancoragem de vehicleRoute na partida",
+      "src/utils/routing/gestureRail.ts - Ancoragem do cursor e bloqueio de recuo upstream na partida através de startAnchor e initialT",
+      "src/utils/routing/gestureCapture.ts - Início dos segmentos percorridos a partir do startAnchor para integridade de captura de paradas",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx - Testes de unidade e integração cobrindo definição de partida e início restrito ao ponto de partida",
+      "docs-mentor/melhorias-do-pacote.test.ts - Formatação Prettier para conformidade com o linter"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Sem ponto de partida definido (startPoint === null), a ferramenta Trilho bloqueia o traçado solto, exibe instrução contextual e define a partida no primeiro toque do mapa.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · ancoragem no ponto de partida > orienta e define ponto de partida no primeiro toque quando startPoint for nulo",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'orienta e define ponto de partida no primeiro toque quando startPoint for nulo'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-125\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (16 tests | 15 skipped) 57ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 15 skipped (16)\n   Start at  16:33:34\n   Duration  881ms (transform 172ms, setup 110ms, import 256ms, tests 57ms, environment 344ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-125-criterio-0-1793043215760.log",
+          "executado_em": "26/10/26 16:33"
+        }
+      },
+      {
+        "texto": "Com ponto de partida definido e sem paradas, o traçado verde só é iniciado ao tocar sobre o ponto de partida (carro azul), rejeitando toques em ruas distantes.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · ancoragem no ponto de partida > inicia o trilho verde exclusivamente a partir de toque sobre o ponto de partida",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'inicia o trilho verde exclusivamente a partir de toque sobre o ponto de partida'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-125\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (16 tests | 15 skipped) 66ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 15 skipped (16)\n   Start at  16:33:41\n   Duration  852ms (transform 165ms, setup 113ms, import 246ms, tests 66ms, environment 323ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-125-criterio-1-1793043222885.log",
+          "executado_em": "26/10/26 16:33"
+        }
+      },
+      {
+        "texto": "Em rotas que já possuem paradas sequenciadas, o traçado de nova rodada continua ancorado no último checkpoint confirmado.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · checkpoint continuity > initializes rail cursor at last checkpoint and sequences stops",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'initializes rail cursor at last checkpoint and sequences stops'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-125\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (16 tests | 15 skipped) 64ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 15 skipped (16)\n   Start at  16:33:49\n   Duration  874ms (transform 170ms, setup 110ms, import 256ms, tests 64ms, environment 335ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-125-criterio-2-1793043230047.log",
+          "executado_em": "26/10/26 16:33"
+        }
+      }
+    ],
+    "pedido_original": "fazer com que para começar a iniciar o traçado verde, primeiro que tenha que determinar o ponto inicial, e depois clicar no ponto de partida",
+    "solucao_sugerida": "determinar o ponto inicial primeiro se não houver, e iniciar o traçado verde obrigatoriamente a partir de um clique/toque no ponto de partida",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Iniciar automaticamente o trilho projetando um caminho mínimo A* da partida até onde o usuário tocou",
+        "pegaria_o_caso": "Não atende ao pedido do operador: retira o controle manual do traçado de aproximação e pode escolher caminhos indesejados.",
+        "custo": "Baixo código, mas contraria a premissa de desenho manual guiado por gestos."
+      },
+      {
+        "pratica": "Exigir saída para o modo clássico para cadastrar o ponto de partida no painel antes de poder desenhar por gestos",
+        "pegaria_o_caso": "Resolve a falta de ponto, mas quebra a persistência e a fluidez do modo de gestos, gerando atrito de navegação desnecessário.",
+        "custo": "Pior usabilidade e regressão na experiência de tela cheia do entregador."
+      }
+    ],
+    "problema_canonico": "Origin-constrained interactive path drawing / Anchor-gated gesture routing",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: exigir o ponto de partida e disparar o traçado a partir de um toque explícito sobre ele garante integridade física ao roteiro e evita rotas iniciadas soltas no mapa.",
+      "o_que_preocupa": "Garantir que a tolerância tátil de toque sobre o ícone do carro azul seja generosa (raio de 35-45px na tela) para não frustrar o usuário em telas de celular em ambiente externo.",
+      "o_que_existe_pronto_80_porcento": "A máquina de estados de cursor viário (initRailCursor / stepRailCursor) e o despacho SET_START de MapPage já existem e resolvem a projeção viária e a persistência da partida."
+    },
+    "impacto": "Interação tátil do modo de gestos em GestureRouteOverlay e MapPage, sem impacto sobre motores de cálculo ou APIs externas.",
+    "riscos": [
+      "Tolerância de toque na partida: se o raio for muito estreito, o usuário pode ter dificuldade em acertar o ponto exato; mitigado com tolerância de 40px e halo visual indicativo.",
+      "Compatibilidade com rotas já em andamento: quando já houver paradas salvas (P1..Pn), o início deve continuar ancorando na última parada sem forçar retorno ao carro azul."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Ajuste cirúrgico em 3 arquivos existentes e seus testes unitários, reaproveitando 100% da máquina de estados e dos tipos de dados existentes.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Ancoragem obrigatória do início do trilho viário no ponto de partida (carro azul) e fluxo inline de definição de partida quando ausente.",
+      "porque": "Atende diretamente à solicitação de usabilidade do operador para garantir que a rota sempre comece fisicamente no local de partida correto."
+    },
+    "decisoes_aplicaveis": [
+      "ADR-001 (idioma e labels centralizados em UI_LABELS)",
+      "ADR-004 (design system e acabamento visual consistente)",
+      "ADR-009 (modelo de dados unificado DeliveryPoint/RouteStop e startPoint)"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/components/map/GestureRouteOverlay.tsx",
+        "src/pages/MapPage.tsx",
+        "src/utils/routing/gestureRail.ts"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação de fluxo e critérios de aceite.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Hierarquia visual de estados de partida e feedback tátil de toque.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "referencia-para-react",
+          "motivo": "Manipulação de eventos de ponteiro no Canvas e sincronização de props em React.",
+          "origem": ".mentor/skills/referencia-para-react/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Desenho de halo visual de partida e banners de instrução contextual.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Casos de teste no Vitest cobrindo fluxo sem partida, toque fora e toque na partida.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Mapeamento dos estados de partida (ausente vs. presente vs. rotas com paradas prévias) e contratos de interação de ponteiro."
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Adaptação de GestureRouteOverlay, MapPage e testes automatizados com cobertura TDD."
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/10/26 16:55",
+      "commit_execucao": "99894b7b016110c4bd1cbc0cec762ac6af583e3b",
+      "arvore_hash": "f08c78ac9f801b02ad5250f22494c0a48e9cb85d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-125-tipos-1793044529096.log",
+      "chave_cache": "5e80997c0f7700c3bc0d5de9ccc435265cc70b1677e2570e7c14c5f25fb8d17a",
+      "digest_insumos": "f08c78ac9f801b02ad5250f22494c0a48e9cb85d",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/10/26 16:56",
+      "commit_execucao": "99894b7b016110c4bd1cbc0cec762ac6af583e3b",
+      "arvore_hash": "f08c78ac9f801b02ad5250f22494c0a48e9cb85d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-125-lint-1793044578008.log",
+      "chave_cache": "a36af2a0fc196233f778afe938214e7f89fde05387a21047cacc0f5a961b0de2",
+      "digest_insumos": "f08c78ac9f801b02ad5250f22494c0a48e9cb85d",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "26/10/26 16:56",
+      "commit_execucao": "99894b7b016110c4bd1cbc0cec762ac6af583e3b",
+      "arvore_hash": "f08c78ac9f801b02ad5250f22494c0a48e9cb85d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-125-build-1793044608656.log",
+      "chave_cache": "c74d08f207b7e98fd484b495c2e526b0ae3d9515410ba80071cfe1385370562e",
+      "digest_insumos": "f08c78ac9f801b02ad5250f22494c0a48e9cb85d",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-26--18h01--TASK-RF-125--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "26/10/26 16:57",
+    "commit_base": "99894b7b016110c4bd1cbc0cec762ac6af583e3b",
+    "digest_do_codigo": "0110299a9e2eaf603e545f1e665efd77e264a7e7008cb31f009b81f40475b817",
+    "duracao_ms": 2726,
+    "linhas_adicionadas": 353,
+    "arquivos": [
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/constants/uiLabels.ts",
+      "src/pages/MapPage.tsx",
+      "src/utils/routing/gestureCapture.ts",
+      "src/utils/routing/gestureRail.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:referencia-para-react",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "src/constants/uiLabels.ts, src/components/map/GestureRouteOverlay.tsx, src/pages/MapPage.tsx, src/utils/routing/gestureRail.ts, src/utils/routing/gestureCapture.ts, src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+    "achados": []
+  }
+}

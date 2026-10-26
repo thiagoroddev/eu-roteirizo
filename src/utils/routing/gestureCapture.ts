@@ -67,7 +67,7 @@ function buildTraversedSegments(railState: RailCursorState, graph: RoadGraph): T
 
   for (let i = 0; i < railState.committedPath.length; i++) {
     const seg = railState.committedPath[i]!;
-    const fromCoord = graph.coords.get(seg.from);
+    const fromCoord = i === 0 && railState.startAnchor ? railState.startAnchor : graph.coords.get(seg.from);
     const toCoord = graph.coords.get(seg.to);
     if (fromCoord && toCoord) {
       segments.push({
@@ -82,7 +82,7 @@ function buildTraversedSegments(railState: RailCursorState, graph: RoadGraph): T
   }
 
   if (railState.activeEdge) {
-    const fromCoord = graph.coords.get(railState.activeEdge.from);
+    const fromCoord = railState.committedPath.length === 0 && railState.startAnchor ? railState.startAnchor : graph.coords.get(railState.activeEdge.from);
     if (fromCoord) {
       segments.push({
         from: railState.activeEdge.from,
@@ -140,7 +140,7 @@ export function captureGroupsAlongRail(
           continue;
         }
 
-        const fromCoord = graph.coords.get(railState.activeEdge.from);
+        const fromCoord = segIdx === 0 && railState.startAnchor ? railState.startAnchor : graph.coords.get(railState.activeEdge.from);
         if (!fromCoord) {
           continue;
         }
