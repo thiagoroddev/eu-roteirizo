@@ -4,11 +4,13 @@
 >
 > Sucede a `docs/analise-comercial.md` (1.0). Conecta com a visão "HubFlow" em `docs/rascunhos/` e com a decisão de roteamento em [`ADR-002`](./arquitetura/ADR/ADR-002.md).
 
+> ⚠️ **Atualização de custos (25/10/2026):** as conclusões abaixo sobre custo de roteamento zero, custo marginal quase nulo e tiles como único custo variável descrevem a hipótese anterior de cálculo local. O mantenedor agora prefere avaliar motor/receita no backend para reduzir a exposição do código, mas essa preferência ainda não substituiu a ADR-002. Para custos comparáveis de compute privado, PMTiles em R2 e Worker, use [a análise por escala](../../docs-mentor/rascunhos/analises/2026-10-25--custos-backend-e-tiles-por-escala.md). A tabela histórica de tiles nesta seção não inclui o compute do motor remoto.
+
 ---
 
 > 🔄 **Atualização de escopo (22/06/26): substitui a tese de §7.** Os dois produtos foram **desacoplados em projetos separados**. **Este projeto = somente o app do entregador (Opção B, B2C).** O hub (Opção A) deixa de ser "fase seguinte do mesmo produto" e passa a ser **um projeto futuro à parte**, com escopo **enxuto** quando vier: gerenciador de rotas **sem fila/aderências** (o hub é volátil); o problema real dele é **cadastro + sincronizar com o app oficial da Shopee**, e a entrada de rotas recusadas provavelmente fica **manual** (funcionário sobe planilha). Tudo isso é futuro e fora deste repositório.
 >
-> Consequência prática: para **este** projeto, "sem backend" continua firme (só a costura de billing fica preparada, §10.5). As seções abaixo sobre a Opção A ficam como **referência da análise**, não como roadmap deste app.
+> Registro da hipótese de 22/06/26: para a arquitetura então analisada, o cálculo local evitava um backend de roteirização; essa hipótese não é uma decisão nova nem uma estimativa do motor privado. As seções abaixo sobre a Opção A continuam como **referência da análise**, não como roadmap deste app. A preferência posterior por backend e seus custos está no relatório ligado acima; a arquitetura vigente continua descrita pela ADR-002.
 
 ## 1. As duas estratégias na mesa
 
@@ -52,13 +54,13 @@ Cada entregador parceiro é uma empresa MEI: ou seja, um **micro-cliente que pag
 
 ### 3.1 Por que esta opção é cirurgicamente alinhada ao que você já tem
 
-Aqui está o ponto mais forte, e talvez você não tenha percebido o tamanho dele: **esta opção quase não tem custo de servidor, porque pode ser 100% client-side, exatamente a arquitetura que o app já é hoje.**
+Na hipótese client-side discutida em junho, **esta opção quase não tinha custo de servidor porque o cálculo era local**. A estimativa não incluía motor de rotas no backend; para esse cenário posterior, consulte o relatório datado acima.
 
 - Salvar rota **localmente** (localStorage/IndexedDB), **import/export** de arquivo, **sem login**.
 - O roteamento é local (ADR-002) → **sem API paga**.
 - A Shopee **já deixa o motorista exportar a rota dele** pelo app oficial, justamente para usar em roteirizadores. Ou seja: **você não precisa de permissão, integração nem parceria com a Shopee.** O dado entra por import; é a rota do próprio motorista, exportada por meio oficial, o que também é mais limpo do ponto de vista de dados (é dado dele, não acesso ao sistema da Shopee).
 
-Tradução comercial: **custo marginal por usuário ≈ zero.** Sem Supabase, sem auth, sem realtime. O R$5/mês é quase margem pura (descontada só a taxa de pagamento / corte da loja de apps). Isso é raro e poderoso: a Opção B pode ser lucrativa com **poucos milhares de usuários**.
+Tradução comercial da **hipótese local analisada em junho**: custo marginal por usuário próximo de zero para compute remoto, sem Supabase, auth ou realtime. O R$5/mês parecia quase margem pura após taxas de pagamento/loja. Essa conclusão não inclui motor privado, VPS ou operação do backend e precisa ser recalculada antes de orientar preço.
 
 ### 3.2 O posicionamento de preço: R$5 é uma cunha enorme
 
@@ -93,7 +95,7 @@ Não é só Shopee. Entregadores que exportam rota e fazem entrega a pé existem
 - 1.000 assinantes × R$5 = **R$5 mil/mês**
 - 10.000 assinantes × R$5 = **R$50 mil/mês**
 
-Com custo de infra perto de zero, a maior parte disso é margem. Não é "ficar rico", mas é **receita real, recorrente e barata de sustentar**: e, crucialmente, é **prova de que motoristas pagam pela ferramenta**.
+Sob a infraestrutura perto de zero da hipótese local, a maior parte disso parecia margem. Isso não é projeção de margem para o cenário atual de backend em análise e continua dependendo de validação de preço e conversão.
 
 ### 3.6 Riscos da Opção B
 
@@ -110,7 +112,7 @@ Com custo de infra perto de zero, a maior parte disso é margem. Não é "ficar 
 | Critério | Opção A (B2B Shopee) | Opção B (B2C MEI) |
 |---|---|---|
 | Custo de construção | Médio-alto (backend + 2 faces) | **Baixo** (estende o app atual) |
-| Custo de operação | Cresce em degraus (infra realtime) | **~zero** (client-side) |
+| Custo de operação na hipótese de junho | Cresce em degraus (infra realtime) | **~zero para compute remoto** (client-side; tiles têm custo próprio) |
 | Tempo até 1ª receita | Longo (venda enterprise) | **Curto** (loja + grupos de WhatsApp) |
 | Receita por cliente | Alta | Baixíssima |
 | Teto de receita | **Alto** (rede inteira) | Médio (depende de volume) |
@@ -121,12 +123,12 @@ Com custo de infra perto de zero, a maior parte disso é margem. Não é "ficar 
 
 ---
 
-## 5. Custo: por que a Opção B é quase margem pura
+## 5. Custo na hipótese client-side de junho: por que a Opção B poderia ter margem alta
 
 O que torna a Opção B atraente não é o preço: é a **estrutura de custo**. Separe:
 
-- **Custo fixo:** com app client-side, é só seu tempo + conta de loja de desenvolvedor (anuidade baixa). Sem servidor, sem banco, sem realtime.
-- **Custo marginal (por usuário):** taxa de pagamento (Pix é barato) + corte da loja. Roteamento custa zero (local). Hospedar um PWA estático custa quase nada.
+- **Custo fixo na hipótese client-side:** o rascunho considerava tempo de desenvolvimento + conta de loja, sem servidor de cálculo, banco ou realtime. Essa lista não inclui um backend privado para o motor.
+- **Custo marginal no cenário local:** taxa de pagamento (Pix é barato) + corte da loja. O compute do roteamento é local; hospedar o PWA estático custa quase nada. Essa frase não cobre execução no backend; veja a análise por escala.
 
 Já a Opção A tem **custo marginal real** (cada motorista ativo consome realtime/banco), que só se paga com a receita enterprise. Por isso a Opção B é o lugar certo para **começar**: o risco financeiro de errar é mínimo.
 
@@ -219,18 +221,20 @@ A Opção B não é o "plano B". É o **caminho de menor risco para o mesmo dest
 | Pix Automático direto (Mercado Pago) | Cadastro leve (e-mail/telefone) | **~0,99%** | Backend de cobrança + identidade mínima |
 
 - A R$5/mês: Play fica com R$0,75 (você recebe ~R$4,25); Pix direto fica com ~R$0,05 (você recebe ~R$4,95), mas exige backend.
-- **Custo de roteamento = zero** (cálculo local, ADR-002): é o que faz R$5 cobrir os custos com folga em qualquer cenário.
+- **Custo remoto de roteamento = zero somente enquanto o cálculo for local** (ADR-002): esse argumento não se aplica ao cenário de motor no backend e não prova que R$5 cobre qualquer escala.
 - **Quando trocar Play → Pix direto:** só quando a diferença (~R$0,70/usuário/mês) virar dinheiro relevante em escala (na casa das dezenas de milhares de pagantes) e pagar o trabalho de manter cobrança própria. No começo, a simplicidade da Play vence.
 
 > ⚠️ **Validação da assinatura premium (tensão real com "sem backend"):** o *entitlement* (saber se é premium) é checável **no cliente** via Digital Goods API. Mas a validação **segura, à prova de adulteração** (verificar recibo / RTDN) exige **servidor**: sem ela, um usuário determinado (app modificado, root) consegue burlar o premium.
 > - **MVP:** entitlement client-side é **bom o suficiente** (modelo de ameaça baixo: furar R$5/mês não compensa o esforço). Continua **sem backend**, aceitando vazamento marginal (alinha com §3.6 "alguns vão furar").
-> - **Futuro:** se a pirataria virar problema material, entra um **backend mínimo só para validar assinatura**, o que **conflita com o "sem backend" inegociável** do `contexto-projeto-ai.md` e por isso **vira uma ADR própria** (ver §10.5). **Não prometer "premium inquebrável".**
+> - **Futuro:** se a pirataria virar problema material, pode entrar um **backend mínimo só para validar assinatura**. Como a arquitetura vigente (`ADR-002`/RNF-02) mantém o cálculo no dispositivo, o backend de validação exigirá decisão em ADR própria (ver §10.5); não há veto permanente registrado neste documento. **Não prometer "premium inquebrável".**
 
 > ⚠️ Não inclui impostos sobre a receita (MEI/empresa: assunto de contador). Taxas de pagamento mudam; confirmar as vigentes. Não é conselho financeiro.
 
 #### 10.4.1 Custo de tiles por escala (a "continha")
 
-A premissa inicial de "R$5 **sem custos**" estava só **levemente** errada: roteamento (ADR-002) e backend continuam **zero**; o **único custo novo são os tiles do mapa**. E, feito do jeito certo (**Protomaps PMTiles em Cloudflare R2 + Worker**, ADR-007), é **centavos por usuário**.
+> **Estimativa histórica de junho/2026:** a tabela abaixo estimava tiles no cenário de roteamento local. Ela não é uma estimativa atualizada do custo total quando motor e receita rodam no backend. Use [o relatório de 25/10/2026](../../docs-mentor/rascunhos/analises/2026-10-25--custos-backend-e-tiles-por-escala.md) para comparar compute, R2 direto, R2 via Worker e VPS.
+
+Na hipótese da tabela, o compute do roteamento era local e o foco da estimativa eram os tiles. A arquitetura atual de tiles e os preços/câmbio da época diferem do modelo atualizado; os valores abaixo foram mantidos para preservar o histórico, não para decidir preço ou dimensionar produção.
 
 **Premissas:** R2 **sem egress** (saída grátis), paga-se só leituras (~US$0,36/milhão), requests do Worker (~US$0,30/milhão acima do plano de US$5) e storage (centavos). ~**3.000 requests/ativo/mês** (conservador). 300 ativos ≈ 1 hub/cidade; o custo cresce mais com **nº de áreas** do que com usuários (mais gente na mesma área = mais cache, não mais custo).
 
@@ -245,9 +249,9 @@ A premissa inicial de "R$5 **sem custos**" estava só **levemente** errada: rote
 
 (Início **hospedado** no MapTiler: a 300 ativos cabe no **free tier ~R$0**; em escala, migra-se pro R2 atrás do mesmo Worker.)
 
-**A conta do R$5 por pagante:** `R$5 − R$0,75 (Play 15%) − ~R$0,02 (tiles) ≈ R$4,23 líquido`. A margem por pagante é **quase constante** em qualquer escala: o que pesa é a **fatia da Play**, não os tiles.
+**Conta histórica do R$5 por pagante:** `R$5 − R$0,75 (Play 15%) − ~R$0,02 (tiles) ≈ R$4,23 líquido`, sob as premissas de cálculo local e preço de tiles estimado em junho. Não inclui o motor privado, a VPS nem custos de operação do backend.
 
-**O ponto que fecha:** tile é por **ativo** (todos usam o mapa), mas a cobrança é por **pagante**. A 50.000 ativos (tile ~R$1.000/mês), bastam **~240 pagantes** (0,5% de conversão) para cobrir o tile de **todos**: antes mesmo da receita de anúncio rewarded dos não-pagantes. **Conclusão: o custo novo é minúsculo; R$5 segue cobrindo com enorme folga.**
+**Conclusão histórica da seção:** a conta comparava receita hipotética com tiles, sem compute de roteirização no servidor. Ela não sustenta a conclusão de que R$5 cobre com folga o produto com backend; o relatório por escala faz essa comparação de infraestrutura separadamente.
 
 > Preços de referência (Cloudflare R2/Workers, MapTiler, câmbio) **mudam**: confirmar vigentes. Estimativas de ordem de grandeza, não projeção.
 
@@ -260,7 +264,7 @@ A premissa inicial de "R$5 **sem custos**" estava só **levemente** errada: rote
 **ADRs futuras já mapeadas (não bloqueiam o MVP):**
 
 - **Empacotamento/release TWA** (Bubblewrap ou PWABuilder → AAB/APK): é etapa de *release*, não lib de UI. Exige manifest + ícones + critérios de PWA installable (já somos PWA ✅). Merece ADR própria quando for publicar.
-- **Validação segura de assinatura premium** → provável **backend mínimo** (Play Developer API + RTDN, em função serverless: Cloudflare Workers ou Supabase Edge Function; **não Next**, que seria overkill). **Conflita com o "sem backend" inegociável** do `contexto-projeto-ai.md`; quando (e se) a pirataria justificar, abrir ADR que revisa essa regra. Até lá, entitlement client-side (ver §10.4).
+- **Validação segura de assinatura premium** → provável **backend mínimo** (Play Developer API + RTDN, em função serverless: Cloudflare Workers ou Supabase Edge Function; **não Next**, que seria overkill). Como a arquitetura vigente descreve cálculo local, abrir ADR ao priorizar validação server-side e definir se ela compartilha infraestrutura com o motor privado. Até lá, entitlement client-side (ver §10.4).
   - **Costura pronta desde já (sem construir o backend):** o entitlement fica atrás de uma **abstração** no cliente (ex.: `isPremium()` / `EntitlementProvider`) com implementação client-side agora. A validação por servidor entra depois como uma **2ª implementação na mesma interface** → o backend vira **drop-in**, não refatoração. (YAGNI: preparar a junção agora, construir a obra só quando houver pagantes + sinal de pirataria.)
 
 ### 10.6 Anúncios (rewarded) como funil para o premium
@@ -269,7 +273,7 @@ A premissa inicial de "R$5 **sem custos**" estava só **levemente** errada: rote
 
 **Por que rewarded (e não banner/intersticial):** em ferramenta de trabalho, anúncio forçado (intersticial no meio da rota) machuca retenção e o posicionamento profissional. O rewarded é **opt-in**: pela política do Google, o usuário escolhe assistir em troca de algo (aqui, liberar a importação). É o formato menos intrusivo e de eCPM melhor que banner.
 
-**Números (Brasil / Android: público-alvo):**
+**Números históricos (Brasil / Android; referência de 2024, não verificada como preço atual):**
 
 | Formato | eCPM Brasil/Android | Uso aqui |
 |---|---|---|
@@ -277,7 +281,7 @@ A premissa inicial de "R$5 **sem custos**" estava só **levemente** errada: rote
 | Intersticial | ~US$ 2,15 | Evitar (intrusivo em ferramenta de trabalho) |
 | **Rewarded** | ~US$ 1,92 | **Escolhido** (opt-in, na importação) |
 
-**Receita estimada (especulação grossa):** ARPU de anúncio ~**R$ 1,50 a 3,00/mês por ativo** (depende de quantas importações/mês e do fill rate). Só vira material em escala:
+**Receita estimada (especulação grossa, não validada):** ARPU de anúncio ~**R$ 1,50 a 3,00/mês por ativo** (depende de quantas importações/mês, fill rate e eCPM efetivo). A referência de eCPM de 2024 abaixo não foi confirmada como taxa vigente e esses números não entram na análise de custos de backend. Só vira material em escala:
 
 | Ativos | Anúncio (~R$2/ativo) | Faixa plausível |
 |---|---|---|
@@ -300,4 +304,4 @@ A premissa inicial de "R$5 **sem custos**" estava só **levemente** errada: rote
 
 - **Data:** 22/06/26
 - **Por:** análise comercial 2.0, comparação B2B (Shopee) vs B2C (parceiros MEI) e, na §10, consolidação do foco: **B2C, Android-first, TWA + Play Billing**, com **rewarded opt-in na importação** como funil para o premium (§10.6). Especulativo; vira ADR ao iniciar a monetização.
-- **Fontes:** preço de concorrentes (Circuit/Spoke, RoadWarrior); taxas de Play Store (15%) e Pix/Mercado Pago (~0,99%); eCPM Brasil/Android (rewarded ~US$1,92, intersticial ~US$2,15, Statista 2024). Valores em USD com faixas aproximadas em BRL só para raciocínio. Conferidos em jun/2026.
+- **Fontes históricas (jun/2026):** preço de concorrentes (Circuit/Spoke, RoadWarrior); taxas de Play Store (15%) e Pix/Mercado Pago (~0,99%); eCPM Brasil/Android (rewarded ~US$1,92, intersticial ~US$2,15, referência Statista 2024). As referências de eCPM não foram verificadas como atuais; tratá-las apenas como histórico, não receita comprovada ou premissa de unit economics.

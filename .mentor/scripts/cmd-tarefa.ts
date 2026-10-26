@@ -117,6 +117,44 @@ function localizar(id: string): { caminho: string; tarefa: Tarefa } {
 
 const narrativaDe = (caminhoJson: string) => caminhoJson.replace(/\.json$/, '.md')
 
+/** Confere o tipo e a existencia do catalogo de casos sem passar dado invalido ao path.resolve. */
+export function problemasDoCatalogoDeCasos(
+  casos: unknown,
+  raiz: string,
+  arquivoExiste: (caminho: string) => boolean = existe,
+): string[] {
+  if (casos == null || casos === '') return []
+  if (typeof casos !== 'string') {
+    const forma = Array.isArray(casos) ? 'lista de cenarios' : typeof casos
+    return [`meio_de_validacao.casos invalido: esperado caminho textual do catalogo; recebido ${forma}`]
+  }
+  const caminho = isAbsolute(casos) ? casos : resolve(raiz, casos)
+  return arquivoExiste(caminho)
+    ? []
+    : [`meio_de_validacao: catalogo de casos declarado nao encontrado no disco: ${casos}`]
+}
+
+const CAMPOS_DA_DISCORDANCIA = [
+  'o_que_faria_diferente',
+  'o_que_preocupa',
+  'o_que_existe_pronto_80_porcento',
+] as const
+
+/** Valida a secao obrigatoria do plano e aponta chaves ausentes ou vazias pelo nome do contrato. */
+export function problemasDaDiscordancia(perfil: PerfilTarefa | null | undefined, discordancia: unknown): string[] {
+  if (perfil === 'compacto') return []
+
+  const valores = discordancia && typeof discordancia === 'object' && !Array.isArray(discordancia)
+    ? discordancia as Record<string, unknown>
+    : {}
+  const ausentes = CAMPOS_DA_DISCORDANCIA.filter((campo) => {
+    const valor = valores[campo]
+    return typeof valor !== 'string' || !valor.trim()
+  })
+  if (!ausentes.length) return []
+  return [`plano sem secao "discordancia" completa; campos ausentes ou vazios: ${ausentes.join(', ')}`]
+}
+
 /** O commit atual, ou `null` se o projeto ainda nao tem git. Nunca lanca: git ausente nao trava tarefa. */
 function cabecaDoGit(): string | null {
   const r = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: caminhos().raiz, encoding: 'utf8' })
@@ -1390,12 +1428,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
         impedimentos.push(`meio_de_validacao: artefato declarado nao encontrado no disco: ${mv.artefato}`)
       }
     }
-    if (mv.casos) {
-      const camCasos = isAbsolute(mv.casos) ? mv.casos : resolve(c.raiz, mv.casos)
-      if (!existe(camCasos)) {
-        impedimentos.push(`meio_de_validacao: catalogo de casos declarado nao encontrado no disco: ${mv.casos}`)
-      }
-    }
+    impedimentos.push(...problemasDoCatalogoDeCasos(mv.casos, c.raiz))
   }
 
   // Frente B: Composicao de fatia de epico
@@ -1421,20 +1454,8 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
 
-  // M7: Seção de discordância obrigatória no plano (dispensado em perfil compacto)
-  if (tarefa.perfil !== 'compacto' && tarefa.plano.discordancia !== undefined) {
-    const d = tarefa.plano.discordancia
-    if (
-      !d ||
-      !d.o_que_faria_diferente || !d.o_que_faria_diferente.trim() ||
-      !d.o_que_preocupa || !d.o_que_preocupa.trim() ||
-      !d.o_que_existe_pronto_80_porcento || !d.o_que_existe_pronto_80_porcento.trim()
-    ) {
-      impedimentos.push(
-        'plano sem secao "discordancia" completa (exige o_que_faria_diferente, o_que_preocupa e o_que_existe_pronto_80_porcento; "Nada a objetar" e valido)',
-      )
-    }
-  }
+  // M7: Discordancia obrigatoria nos perfis completos; diagnostica as chaves do contrato que faltam.
+  impedimentos.push(...problemasDaDiscordancia(tarefa.perfil, tarefa.plano.discordancia))
 
   // 0.10.0: a sugestao do humano e' hipotese. Em perfil compacto, dispensa comparar 2 alternativas de mercado
   if (tarefa.perfil !== 'compacto' && tarefa.plano.pedido_original !== undefined && !tarefa.plano.pedido_original?.trim()) {

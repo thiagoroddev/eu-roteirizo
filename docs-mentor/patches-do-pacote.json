@@ -14,10 +14,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.17.0",
       "digest_base": "84654a55fd40238f",
-      "digest_local": "c407824196fb34f4",
-      "tarefa_ref": "TASK-BG-095",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-BG-095 C095-1 e C095-2",
-      "registrado_em": "18/10/26 17:55"
+      "digest_local": "c2c93fed7bc129ee",
+      "tarefa_ref": "TASK-DOC-006",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-DOC-006 D006-1 a D006-5; validar campos canonicos, ausentes e alias; antes TASK-BG-095 C095-1 e C095-2",
+      "registrado_em": "26/10/26 00:43"
     },
     {
       "arquivo": "scripts/cobertura-incremental.ts",

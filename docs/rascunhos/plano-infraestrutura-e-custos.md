@@ -1,5 +1,7 @@
 # Plano de Infraestrutura e Custos
 
+> ⚠️ **Atualização de escopo (25/10/2026):** este documento preserva a análise de 20/07/2026. A conclusão antiga de “sem VPS” cobria a hipótese então descrita (geocoding eventual e validação de assinatura), não o motor e a receita de roteirização executados em backend privado. O novo pedido de avaliar essa possibilidade está documentado em [Custos de backend privado e mapas vetoriais por escala](../../docs-mentor/rascunhos/analises/2026-10-25--custos-backend-e-tiles-por-escala.md). Os preços e números abaixo continuam como registro histórico e não são o custo total do novo cenário.
+
 > **Data:** 20/07/26 · **Câmbio usado:** US$ 1 = R$ 5,1017 · € 1 = R$ 5,8221 (xe.com, 20/07/26 22:36 UTC)
 >
 > Documento **quantitativo e consolidador**: reúne num lugar só os números **e os porquês** que estavam espalhados por ADRs, dívidas técnicas e rascunhos comerciais, e refaz as contas com as variáveis novas de julho/26.
