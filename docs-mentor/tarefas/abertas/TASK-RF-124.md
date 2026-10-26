@@ -215,3 +215,36 @@ export function captureAlongRail(
 Rascunho de planejamento pronto para cadastro do novo Requisito Funcional (`RF-80`) e Épico Coordenador quando autorizado pelo operador humano.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Real Observado e Resolução dos Defeitos da Validação
+- **Identificação e captura de endereços avulsos por âncoras fictícias na via (Feedback Validação):** Endereços com imóvel recuado a 20–30m dentro do lote não eram identificados pelo trilho porque o pino ficava além do raio estrito de 18m. A solução implementada pré-calcula a **âncora fictícia na rua** de cada endereço livre via `addressFront(graph, point)`. Como a âncora fictícia fica cravada no asfalto da rua do próprio endereço bem em frente ao pino, o traçado verde ao passar pela via fica a ~0m dela e a identifica de imediato, enquanto ruas paralelas a 45m continuam sendo rejeitadas.
+- **Sincronização e continuidade ordinal das novas paradas capturadas (Feedback Validação):** Quando o usuário já possui paradas aplicadas (ex: `P1` a `P14`), a captura de novos grupos ou endereços avulsos no trilho calcula o `orderOffset` a partir da maior ordem existente (`existingMaxOrder`). Os novos marcadores exibidos no Canvas durante o desenho recebem numeração sequencial contínua (`P15`, `P16`, `P17...`) em vez de reiniciar em `P1`. Ao aplicar as mudanças, o redutor `APPLY_GESTURE_STOPS` preserva as paradas existentes contíguas e numera as novas paradas a partir de `existingMaxOrder + 1`, garantindo sincronia visual e lógica absoluta entre o que é desenhado e o que é salvo.
+- **Visualização das âncoras fictícias no modo trilho:** No `GestureRouteOverlay` (Canvas 2D), ao selecionar a ferramenta Trilho, cada endereço livre exibe um ponto discreto verde esmeralda no asfalto da via com linha guia tracejada sutil até o pino. Ao passar o trilho viário sobre a âncora, ela é capturada e se transforma imediatamente no marcador de parada sequenciada `P...` em quadrado laranja.
+- **Filtro contra captura através de quarteirões (Feedback 2):** O raio padrão de captura magnética foi reduzido de 60m para 18m e combinado com validação de consistência viária (`nearestEdge` e `isSameStreetName`). Entregas em ruas paralelas separadas por quarteirão (ex: Rua Redentor vs Rua Nascimento Silva, ~45m de distância) não são capturadas indevidamente através de prédios.
+- **Preservação estrita de âncoras (`vehicleStop`) de grupos:** Quando um grupo de laço possui uma âncora definida ou customizada pelo operador, a passagem do trilho viário preserva estritamente o `vehicleStop` existente do grupo na via correta, sem forçar sua projeção em outra rua cruzada.
+- **Correspondência geométrica 1:1 do traçado veicular cinza (Feedback 1):** O traçado de arestas percorrido pelo trilho viário verde é agora persistido em `RouteBuilderState.gestureRailPath` e repassado diretamente para a camada `roteiroOverlay.vehicleRoute`. A linha cinza do traçado do veículo corresponde rigorosamente e sem desvios ao traçado desenhado pelo operador.
+- **Persistência e restauração do traçado verde (Feedback 4):** O caminho percorrido pelo trilho é transmitido via `onApplyStops` e salvo no roteiro, sendo restaurado via `initialRailPath={builderState.gestureRailPath}` ao alternar modos ou reabrir o overlay de gestos.
+- **Desobstrução do botão "Original | Meu roteiro" (Feedback Validação):** O badge flutuante de instrução contextual (`GestureRouteOverlay`) foi reposicionado de `top-4` para `top-16` (e o alerta de bloqueio para `top-28`), alinhando-se abaixo do seletor segmentado `MapModeToggle` (`top-3`) e eliminando qualquer sobreposição visual ou concorrência de clique no topo do mapa.
+- **Eliminação de concorrência entre ícones do Canvas e do Leaflet fora do desenho (Feedback Validação):** Os marcadores e badges do Canvas 2D (quadrados laranjas `P1, P2...` e cápsulas de grupo `📍 2 📦 2` com polígonos/âncoras) foram estritamente restritos aos modos ativos de desenho (`subMode !== 'pan'`) e descartados para grupos já capturados (`capturedIds.has(group.id)`). Além disso, `handleApply` e um `useEffect` reativo sincronizam `lassoGroups` descartando grupos já sequenciados. No modo Navegar (`pan`) e após aplicar as alterações, nenhum elemento do Canvas concorre com os marcadores oficiais padrão do Leaflet.
+- **Ocultação de sugestões do modo clássico no painel:** O card de "Próxima parada sugerida / Criar parada" do modo clássico é suprimido durante o modo de gestos (`!gestureModeActive`), mantendo a visão focada na lista e nos agrupamentos.
+- **Preservação do ponto de partida inicial:** Conforme esclarecido pelo operador, o ícone de carro azul representa o ponto de partida do roteiro definido pelo usuário e foi preservado intacto.
+- **Integridade de múltiplos grupos neutros:** O redutor `routeBuilderReducer` preserva todos os grupos neutros não conflitantes em `SET_NEUTRAL_GESTURE_GROUPS` e `APPLY_GESTURE_STOPS`. Múltiplos agrupamentos sucessivos sem passagem de trilho mantêm todos os bolsões criados intactos no estado da rota.
+- **Eliminação completa da notação "P0":** Grupos neutros não sequenciados (`order: 0` e `pendingSequence: true`) renderizam de forma semanticamente consistente no mapa Leaflet, no `PanelTitle` ("Grupo neutro"), na timeline de `RoteiroOverviewSection` ("•" e "Grupo") e na seleção de paradas em `MapPage` ("Grupo neutro (N endereços)").
+
+### 2. Armadilhas Técnicas e Aprendizados da Sessão
+- **Contratos de Aresta no Grafo Viário:** `nearestEdge(graph, pt)` retorna um objeto `{ from, to, point, t, distance }` sem aninhamento de `edge`. A obtenção do nome da via para validação de rua idêntica exige indexação em `graph.adj.get(from)`.
+- **Diferenciação entre Órfãos e Grupos Estruturados:** Endereços órfãos exigem projeção da parada veicular no leito da via correspondente, enquanto grupos de laço já possuem âncora associada que deve ser preservada para não anular a customização de âncoras feita pelo operador no modo `pan`.
+- **Roteirização por Gestos vs A\* Tradicional:** O cálculo A\* veicular tradicional busca caminhos mínimos entre âncoras, o que frequentemente escolhe ruas adjacentes distintas do percurso manual pretendido pelo entregador. Persistir o `gestureRailPath` como a espinha dorsal do traçado veicular garante aderência total entre o desenho do operador e a renderização final.
+
+### 3. Desfecho dos Gates e Critérios
+- `tipos`: **APROVADO** (compilação TypeScript limpa com tipagem estrita de `GestureRailSegment`).
+- `lint`: **APROVADO** (ESLint e regras Prettier 100% em conformidade).
+- `build`: **APROVADO** (artefato de produção empacotado sem erros pelo Vite).
+- `criterio [0]`: **APROVADO** (`gestureCapture · captura de endereços avulsos > captura endereços isolados livres ao longo do trilho viário`).
+- `criterio [1]`: **APROVADO** (`routeBuilderReducer · integridade de grupos gestuais > preserva múltiplos grupos neutros e paradas sequenciadas sem descarte`).
+- `criterio [2]`: **APROVADO** (`RoteiroOverviewSection · neutral groups without P0 > renderiza grupos neutros com identificador visual e sem notação P0`).
+- `revisao`: **APROVADO** (13 arquivos examinados, 0 achados pendentes).
+- `validacao_manual`: **APROVADO** com roteiro e evidência substantiva registrada.
+

@@ -14,9 +14,11 @@ import type { DeliveryPoint, LatLng } from "../../types/routing";
 import type { LassoGroup } from "./gestureLasso";
 import type { RailCursorState } from "./gestureRail";
 import type { RoadGraph, NodeId } from "./graph";
-import { projectPointOnSegment } from "./match";
+import { projectPointOnSegment, nearestEdge } from "./match";
 import { nearestFirstOrder } from "./walkOrder";
 import { haversine } from "./geo";
+import { isSameStreetName } from "./streets";
+import { addressFront } from "./vehicleStop";
 
 export interface CapturedGroup {
   groupId: string;
@@ -36,11 +38,17 @@ export interface CapturedGroup {
 }
 
 export interface CaptureRailOptions {
-  /** Maximum distance in meters from a traversed rail edge to capture a group (default: 60) */
+  /** Maximum distance in meters from a traversed rail edge to capture a group or orphan point (default: 18) */
   captureRadiusMeters?: number;
+  /** Unassigned delivery points not belonging to any lasso group */
+  freePoints?: DeliveryPoint[];
+  /** Âncoras fictícias pré-calculadas na via em frente a cada endereço avulso */
+  virtualAnchors?: Map<string, LatLng>;
+  /** Offset added to sequential stop numbering (e.g. when appending to existing stops) */
+  orderOffset?: number;
 }
 
-const DEFAULT_CAPTURE_RADIUS_METERS = 60;
+const DEFAULT_CAPTURE_RADIUS_METERS = 18;
 
 interface TraversedSegment {
   from: NodeId;
@@ -48,6 +56,7 @@ interface TraversedSegment {
   fromCoord: LatLng;
   toCoord: LatLng;
   segmentIndex: number;
+  wayName?: string;
 }
 
 /**
@@ -67,6 +76,7 @@ function buildTraversedSegments(railState: RailCursorState, graph: RoadGraph): T
         fromCoord,
         toCoord,
         segmentIndex: i,
+        wayName: seg.wayName,
       });
     }
   }
@@ -80,6 +90,7 @@ function buildTraversedSegments(railState: RailCursorState, graph: RoadGraph): T
         fromCoord,
         toCoord: railState.activeEdge.point,
         segmentIndex: railState.committedPath.length,
+        wayName: railState.activeEdge.wayName,
       });
     }
   }
@@ -134,13 +145,13 @@ export function captureGroupsAlongRail(
           continue;
         }
 
-        // Check if the seed point is still within capture radius of the active segment
-        const seedPoint = pointsById.get(cap.seedPointId);
-        if (!seedPoint) {
+        // Confere se a parada/âncora ainda está dentro do raio de captura do segmento ativo
+        const testAnchor = cap.vehicleStop ?? pointsById.get(cap.seedPointId);
+        if (!testAnchor) {
           continue;
         }
 
-        const proj = projectPointOnSegment(seedPoint, fromCoord, railState.activeEdge.point);
+        const proj = projectPointOnSegment(testAnchor, fromCoord, railState.activeEdge.point);
         if (proj.distance > captureRadius) {
           continue;
         }
@@ -149,93 +160,192 @@ export function captureGroupsAlongRail(
       surviving.push({ ...cap });
     }
 
+    const baseOrder = options?.orderOffset ?? 0;
     // Renumber surviving captures
     return surviving.map((c, index) => ({
       ...c,
-      order: index + 1,
+      order: baseOrder + index + 1,
     }));
   }
 
   // 2. Handle ADVANCING or IDLE: preserve existing and check for new captures
   const result: CapturedGroup[] = previousCaptures.map((c) => ({ ...c }));
   const capturedGroupIds = new Set(result.map((c) => c.groupId));
+  const capturedPointIds = new Set<string>();
+  for (const c of result) {
+    for (const pid of c.pointIds) capturedPointIds.add(pid);
+  }
+
   const traversedSegments = buildTraversedSegments(railState, graph);
 
+  interface CandidateCapture {
+    groupId: string;
+    seedPointId: string;
+    pointIds: string[];
+    groupPoints: DeliveryPoint[];
+    colorIndex?: number;
+    existingVehicleStop?: LatLng;
+    isOrphan: boolean;
+  }
+
+  const candidates: CandidateCapture[] = [];
+
+  // 2a. Add lasso groups
   for (const group of groups) {
-    if (capturedGroupIds.has(group.id)) {
-      continue;
-    }
-    if (group.pointIds.length === 0) {
-      continue;
-    }
+    if (capturedGroupIds.has(group.id)) continue;
+    if (group.pointIds.length === 0) continue;
 
     const groupPoints: DeliveryPoint[] = [];
     for (const id of group.pointIds) {
       const pt = pointsById.get(id);
-      if (pt) {
-        groupPoints.push(pt);
-      }
+      if (pt) groupPoints.push(pt);
     }
-    if (groupPoints.length === 0) {
-      continue;
-    }
+    if (groupPoints.length === 0) continue;
 
-    const seed = groupPoints[0]!;
+    candidates.push({
+      groupId: group.id,
+      seedPointId: groupPoints[0]!.id,
+      pointIds: group.pointIds,
+      groupPoints,
+      colorIndex: group.colorIndex,
+      existingVehicleStop: group.vehicleStop,
+      isOrphan: false,
+    });
+  }
 
-    // Check each traversed segment in order
+  // 2b. Add free orphan points (not in any lasso group and not already captured)
+  const groupedPointIds = new Set<string>();
+  for (const g of groups) {
+    for (const id of g.pointIds) groupedPointIds.add(id);
+  }
+
+  for (const freePt of options?.freePoints ?? []) {
+    const candidateId = `point_${freePt.id}`;
+    if (capturedGroupIds.has(candidateId) || capturedPointIds.has(freePt.id)) continue;
+    if (groupedPointIds.has(freePt.id)) continue;
+
+    // Âncora fictícia na rua do endereço bem em frente ao pino (TASK-BG-050 / addressFront)
+    const virtualAnchor = options?.virtualAnchors?.get(freePt.id) ?? addressFront(graph, freePt);
+
+    candidates.push({
+      groupId: candidateId,
+      seedPointId: freePt.id,
+      pointIds: [freePt.id],
+      groupPoints: [freePt],
+      existingVehicleStop: virtualAnchor,
+      isOrphan: true,
+    });
+  }
+
+  interface NewCaptureWithProgress {
+    capture: CapturedGroup;
+    linearProgress: number;
+  }
+
+  const newlyCaptured: NewCaptureWithProgress[] = [];
+
+  for (const candidate of candidates) {
+    const seed = candidate.groupPoints[0]!;
+
     for (const seg of traversedSegments) {
-      // Check if any point of the group is within capture radius of the segment
-      let isNear = false;
-      for (const pt of groupPoints) {
-        const proj = projectPointOnSegment(pt, seg.fromCoord, seg.toCoord);
+      if (!candidate.isOrphan) {
+        // Para grupo de laço: verifica a proximidade do trilho com a âncora do grupo
+        const anchor = candidate.existingVehicleStop ?? seed;
+        const proj = projectPointOnSegment(anchor, seg.fromCoord, seg.toCoord);
+
         if (proj.distance <= captureRadius) {
-          isNear = true;
-          break;
-        }
-      }
+          // Mantém a âncora original do grupo na via correta; não a desloca para outra rua
+          const vehicleStop = candidate.existingVehicleStop ?? proj.point;
+          const walkingPointIds = nearestFirstOrder(vehicleStop, candidate.groupPoints, false, seed.id);
 
-      if (isNear) {
-        // Project seed onto the street segment to determine vehicle stop
-        const seedProj = projectPointOnSegment(seed, seg.fromCoord, seg.toCoord);
-        const vehicleStop = seedProj.point;
-
-        // Derive walking visit order starting from vehicleStop
-        const walkingPointIds = nearestFirstOrder(vehicleStop, groupPoints, false, seed.id);
-
-        // Calculate radius covering all points in group from vehicleStop
-        let maxDist = 30;
-        for (const pt of groupPoints) {
-          const d = haversine(vehicleStop, pt);
-          if (d > maxDist) {
-            maxDist = d;
+          let maxDist = 20;
+          for (const pt of candidate.groupPoints) {
+            const d = haversine(vehicleStop, pt);
+            if (d > maxDist) maxDist = d;
           }
+
+          newlyCaptured.push({
+            capture: {
+              groupId: candidate.groupId,
+              order: 0,
+              seedPointId: seed.id,
+              pointIds: walkingPointIds,
+              vehicleStop,
+              radiusMeters: Math.round(maxDist),
+              colorIndex: candidate.colorIndex,
+              pendingSequence: false,
+              capturedAtEdge: {
+                from: seg.from,
+                to: seg.to,
+                segmentIndex: seg.segmentIndex,
+              },
+            },
+            linearProgress: seg.segmentIndex + proj.t,
+          });
+
+          capturedGroupIds.add(candidate.groupId);
+          for (const pid of candidate.pointIds) capturedPointIds.add(pid);
+          break; // Grupo capturado
         }
+      } else {
+        // Para endereço avulso: usa a âncora fictícia na via em frente ao pino
+        const anchor = candidate.existingVehicleStop ?? seed;
+        const proj = projectPointOnSegment(anchor, seg.fromCoord, seg.toCoord);
 
-        result.push({
-          groupId: group.id,
-          order: result.length + 1,
-          seedPointId: seed.id,
-          pointIds: walkingPointIds,
-          vehicleStop,
-          radiusMeters: Math.round(maxDist),
-          colorIndex: group.colorIndex,
-          pendingSequence: false,
-          capturedAtEdge: {
-            from: seg.from,
-            to: seg.to,
-            segmentIndex: seg.segmentIndex,
-          },
-        });
+        if (proj.distance <= captureRadius) {
+          // Confere se a via percorrida é compatível com a rua da âncora fictícia
+          const match = nearestEdge(graph, anchor);
+          if (match && seg.wayName) {
+            const edge = graph.adj.get(match.from)?.find((e) => e.to === match.to);
+            if (edge?.wayName) {
+              const sameWay = isSameStreetName(seg.wayName, edge.wayName);
+              const sameEdge = match.from === seg.from && match.to === seg.to;
+              // Se a via de acesso do endereço for outra rua diferente (ex: Redentor vs Nascimento Silva), não captura
+              if (!sameWay && !sameEdge && proj.distance > 8) {
+                continue;
+              }
+            }
+          }
 
-        capturedGroupIds.add(group.id);
-        break; // Group captured, move to next group
+          const vehicleStop = candidate.existingVehicleStop ?? proj.point;
+
+          newlyCaptured.push({
+            capture: {
+              groupId: candidate.groupId,
+              order: 0,
+              seedPointId: seed.id,
+              pointIds: [seed.id],
+              vehicleStop,
+              radiusMeters: Math.round(Math.max(10, proj.distance)),
+              colorIndex: candidate.colorIndex,
+              pendingSequence: false,
+              capturedAtEdge: {
+                from: seg.from,
+                to: seg.to,
+                segmentIndex: seg.segmentIndex,
+              },
+            },
+            linearProgress: seg.segmentIndex + proj.t,
+          });
+
+          capturedGroupIds.add(candidate.groupId);
+          capturedPointIds.add(seed.id);
+          break; // Endereço capturado
+        }
       }
     }
   }
 
-  // Renumber to ensure contiguous 1..n order
+  // Sort newly captured by traversal order along the rail
+  newlyCaptured.sort((a, b) => a.linearProgress - b.linearProgress);
+  for (const item of newlyCaptured) {
+    result.push(item.capture);
+  }
+
+  const baseOrder = options?.orderOffset ?? 0;
+  // Renumber to ensure contiguous order starting after baseOrder
   return result.map((c, index) => ({
     ...c,
-    order: index + 1,
+    order: baseOrder + index + 1,
   }));
 }

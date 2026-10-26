@@ -27,6 +27,8 @@ const START = UI_LABELS.MAP_PANEL.ROTEIRO_START;
 export interface OverviewStopView {
   id: string;
   order: number;
+  /** True when the stop is a neutral group waiting to be sequenced by the vehicle rail. */
+  pendingSequence?: boolean;
   /** The stop's map color (type palette) — paints its timeline node (RF-045). Default: indefinite gray. */
   color?: MarkerColor;
   neighborhoods: string[];
@@ -208,7 +210,7 @@ export const RoteiroOverviewSection = ({
                   hasNext={index < stops.length - 1}
                   node={
                     <TimelineNode color={stop.color ?? ROTEIRO_TYPE_COLORS.indefinite} emphasized={open}>
-                      P{stop.order}
+                      {stop.pendingSequence || stop.order === 0 ? "•" : `P${stop.order}`}
                     </TimelineNode>
                   }
                   connector={stop.outgoingLeg && index < stops.length - 1 ? <DriveLeg leg={stop.outgoingLeg} /> : undefined}
@@ -219,14 +221,14 @@ export const RoteiroOverviewSection = ({
                         type="button"
                         data-vaul-no-drag
                         className="min-w-0 flex-1 text-left"
-                        aria-label={OVERVIEW.STOP_ARIA(stop.order)}
+                        aria-label={stop.pendingSequence || stop.order === 0 ? "Grupo neutro" : OVERVIEW.STOP_ARIA(stop.order)}
                         aria-expanded={open}
                         onClick={() => setOpenStopId((current) => (current === stop.id ? null : stop.id))}
                       >
                         {/* pt-2.5 = same rhythm as the start row (smoke 15/07). */}
                         <PanelTitle
                           className="pt-2.5"
-                          stopNumber={String(stop.order)}
+                          stopNumber={stop.pendingSequence || stop.order === 0 ? "Grupo" : String(stop.order)}
                           neighborhoods={stop.neighborhoods}
                           zipcodes={stop.zipcodes}
                           metrics={stop.metrics}

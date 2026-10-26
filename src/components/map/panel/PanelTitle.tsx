@@ -83,7 +83,8 @@ export const PanelMetricsRow = ({ metrics }: Pick<Props, "metrics">) => (
 );
 
 export const PanelTitle = ({ stopNumber, neighborhoods = [], zipcodes = [], metrics, className, titleOverride, subtitleOverride }: Props) => {
-  const title = stopNumber !== null ? `${UI_LABELS.MAP_PANEL.STOP_PREFIX} ${stopNumber}` : UI_LABELS.MAP_PANEL.NO_STOP;
+  const isNeutral = stopNumber === "0" || stopNumber === "Grupo";
+  const title = isNeutral ? "Grupo neutro" : stopNumber !== null ? `${UI_LABELS.MAP_PANEL.STOP_PREFIX} ${stopNumber}` : UI_LABELS.MAP_PANEL.NO_STOP;
   // Place on ONE line: "Parada 31 — Botafogo (22290-160)" (rev. 07/07).
   const place = [neighborhoods.join(", "), zipcodes.length > 0 ? `(${zipcodes.join(", ")})` : ""].filter(Boolean).join(" ");
 

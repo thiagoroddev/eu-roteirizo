@@ -1,0 +1,4 @@
+{
+  "escopo_examinado": "Supressão definitiva dos badges de laço (📍/📦) e âncoras do Canvas 2D fora do desenho (subMode === 'pan') em GestureRouteOverlay.tsx, descarte de grupos já capturados na renderização e sincronização reativa de lassoGroups com as paradas de stops após aplicar.",
+  "achados": []
+}

@@ -891,7 +891,18 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       suggestionPath: suggestion?.path ?? null,
       // Route traces (RF-006.7): vehicle backbone + the focused stop's foot loop;
       // the suggestion is faded while a draft is open, stronger once firmed (§6).
-      vehicleRoute: vehicleLegs?.map((leg) => leg.path) ?? null,
+      // When a gesture rail path was drawn by the user, render that exact trajectory.
+      vehicleRoute:
+        builderState.gestureRailPath && builderState.gestureRailPath.length > 0 && graph
+          ? [
+              builderState.gestureRailPath.flatMap((seg, idx) => {
+                const cFrom = graph.coords.get(seg.from);
+                const cTo = graph.coords.get(seg.to);
+                if (!cFrom || !cTo) return [];
+                return idx === 0 ? [cFrom, cTo] : [cTo];
+              }),
+            ]
+          : (vehicleLegs?.map((leg) => leg.path) ?? null),
       vehicleRouteHighlight,
       footCircuit: footCircuit?.path ?? null,
       suggestionFaded: draft !== null,
@@ -909,6 +920,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
     }),
     [
       builderState.startPoint,
+      builderState.gestureRailPath,
+      graph,
       previewRadiusMeters,
       suggestion,
       draft,
@@ -976,7 +989,10 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const stopOptions: StopOption[] = selectedPoint
     ? builderState.stops.map((stop) => ({
         id: stop.id,
-        label: UI_LABELS.MAP_PANEL.ROTEIRO_POINT.STOP_OPTION(stop.order, stop.pointIds.length),
+        label:
+          stop.pendingSequence || stop.order === 0
+            ? `Grupo neutro (${stop.pointIds.length} ${stop.pointIds.length === 1 ? "endereço" : "endereços"})`
+            : UI_LABELS.MAP_PANEL.ROTEIRO_POINT.STOP_OPTION(stop.order, stop.pointIds.length),
         far: haversine(selectedPoint, stop.vehicleStop) > Math.max(FAR_POINT_RADIUS_FACTOR * stop.radiusMeters, FAR_POINT_MIN_METERS),
       }))
     : [];
@@ -1158,6 +1174,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         return {
           id: stop.id,
           order: stop.order,
+          pendingSequence: stop.pendingSequence,
           color: stopColor(stop, pointsById),
           // The SAME legs the map draws (RF-043) — no extra A* (RF-045).
           outgoingLeg: leg ? { meters: leg.distanceMeters, viaStreets: leg.viaStreets } : null,
@@ -1185,19 +1202,20 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const overviewVehicleLeg = useMemo(() => (vehicleOrigin && overviewSuggestion ? suggestionPath(graph, vehicleOrigin, overviewSuggestion.anchor) : null), [graph, vehicleOrigin, overviewSuggestion]);
   /** The suggestion as its CARD view (RF-006.11): the SEED's street + number
       (no complement — decision 12/07), the summary chips and the vehicle leg. */
-  const overviewSuggestionView: SuggestedStopView | null = overviewSuggestion
-    ? {
-        addressLine: addressLineOf(overviewSuggestion.seed.address),
-        metrics: [
-          { label: UI_LABELS.MAP_PANEL.METRIC_ADDRESSES(overviewSuggestion.points.length) },
-          ...typedPackageChips(packagesByTypeFromPoints(overviewSuggestion.points)),
-          { label: walkEstimateLabel(stopWalkEstimate(overviewSuggestion.anchor, overviewSuggestion.points, estimateConfig, pedGraph)) },
-        ],
-        vehicleDistanceLabel: overviewVehicleLeg
-          ? `${UI_LABELS.MAP_PANEL.ROTEIRO_POINT.DISTANCE_TO_HERE(formatMeters(overviewVehicleLeg.distanceMeters))}${overviewVehicleLeg.viaStreets ? "" : ` ${UI_LABELS.MAP_PANEL.ROTEIRO_START.SUGGESTION_STRAIGHT}`}`
-          : null,
-      }
-    : null;
+  const overviewSuggestionView: SuggestedStopView | null =
+    !gestureModeActive && overviewSuggestion
+      ? {
+          addressLine: addressLineOf(overviewSuggestion.seed.address),
+          metrics: [
+            { label: UI_LABELS.MAP_PANEL.METRIC_ADDRESSES(overviewSuggestion.points.length) },
+            ...typedPackageChips(packagesByTypeFromPoints(overviewSuggestion.points)),
+            { label: walkEstimateLabel(stopWalkEstimate(overviewSuggestion.anchor, overviewSuggestion.points, estimateConfig, pedGraph)) },
+          ],
+          vehicleDistanceLabel: overviewVehicleLeg
+            ? `${UI_LABELS.MAP_PANEL.ROTEIRO_POINT.DISTANCE_TO_HERE(formatMeters(overviewVehicleLeg.distanceMeters))}${overviewVehicleLeg.viaStreets ? "" : ` ${UI_LABELS.MAP_PANEL.ROTEIRO_START.SUGGESTION_STRAIGHT}`}`
+            : null,
+        }
+      : null;
 
   /** Current sums for the "Detalhes" subsection (RF-006.11) — the SAME function
       the Sumário uses (RF-008), so the two screens can never disagree. Null
@@ -1532,23 +1550,24 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
             roadGraph={graph}
             points={builderState.points}
             stops={builderState.stops}
+            initialRailPath={builderState.gestureRailPath}
             subMode={gestureSubMode}
             onSubModeChange={setGestureSubMode}
-            onApplyStops={(capturedGroups, neutralGroups) => {
-              if (neutralGroups && neutralGroups.length > 0) {
-                dispatch({
-                  type: "SET_NEUTRAL_GESTURE_GROUPS",
-                  groups: neutralGroups.map((g) => ({
-                    groupId: g.id,
-                    pointIds: g.pointIds,
-                    vehicleStop: g.vehicleStop ?? g.center,
-                    colorIndex: g.colorIndex,
-                  })),
-                });
-              }
-              if (capturedGroups.length > 0) {
-                dispatch({ type: "APPLY_GESTURE_STOPS", capturedGroups });
-              }
+            onApplyStops={(capturedGroups, neutralGroups, railPath) => {
+              const mappedNeutrals = neutralGroups?.map((g) => ({
+                groupId: g.id,
+                pointIds: g.pointIds,
+                vehicleStop: g.vehicleStop ?? g.center,
+                colorIndex: g.colorIndex,
+                polygon: g.polygon,
+              }));
+
+              dispatch({
+                type: "APPLY_GESTURE_STOPS",
+                capturedGroups,
+                neutralGroups: mappedNeutrals,
+                railPath,
+              });
             }}
             onClose={() => {}}
           />

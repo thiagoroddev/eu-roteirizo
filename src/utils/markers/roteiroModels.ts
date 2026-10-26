@@ -179,7 +179,7 @@ export const computeRoteiroMarkerModels = (points: DeliveryPoint[], stops: Route
       iconProps: {
         shape: "square",
         color: stopColor(stop, pointsById),
-        number: `P${stop.order}`,
+        number: stop.pendingSequence || stop.order === 0 ? "" : `P${stop.order}`,
         badge: stop.pointIds.length > 1 ? { kind: "addresses", count: stop.pointIds.length } : packageTotal > 1 ? { kind: "packages", count: packageTotal } : null,
         // The selected stop stands out (ring + glow + enlarge/raise — RF-006.4.14).
         selected: opts.selectedStopId === stop.id,
@@ -282,11 +282,12 @@ export interface FormattedVehicleStopAddress {
 }
 
 export const formatVehicleStopAddress = (stop: RouteStop, pointsById: Map<string, DeliveryPoint>, graph?: RoadGraph | null): FormattedVehicleStopAddress => {
+  const prefix = stop.pendingSequence || stop.order === 0 ? "Grupo" : `P${stop.order}`;
   const coAnchor = pointsById.get(stop.pointIds[0]);
   if (!coAnchor) {
     return {
-      streetLine: `P${stop.order}`,
-      baseStreetLine: `P${stop.order}`,
+      streetLine: prefix,
+      baseStreetLine: prefix,
       distLabel: "",
       placeLine: "",
       distanceMeters: 0,
@@ -294,7 +295,7 @@ export const formatVehicleStopAddress = (stop: RouteStop, pointsById: Map<string
       isEdited: false,
       deliveryStreet: "",
       deliveryNumber: "",
-      fullTitle: `P${stop.order}`,
+      fullTitle: prefix,
     };
   }
 
@@ -348,7 +349,7 @@ export const formatVehicleStopAddress = (stop: RouteStop, pointsById: Map<string
   const placeLine = [neighborhood, zipcode].filter(Boolean).join(", ");
 
   const fullAddress = [streetLine, neighborhood].filter(Boolean).join(", ");
-  const fullTitle = fullAddress ? `P${stop.order} - ${fullAddress}` : `P${stop.order}`;
+  const fullTitle = fullAddress ? `${prefix} - ${fullAddress}` : prefix;
 
   return {
     streetLine,

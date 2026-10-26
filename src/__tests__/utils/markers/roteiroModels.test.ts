@@ -87,6 +87,18 @@ describe("computeRoteiroMarkerModels", () => {
     expect(models.map((m) => m.kind)).toEqual(["stop"]);
   });
 
+  it("renders a neutral stop with empty number marker instead of P0", () => {
+    const neutralStop = {
+      ...stop("stop_neutral", ["pt_a"]),
+      order: 0,
+      pendingSequence: true,
+    };
+    const models = computeRoteiroMarkerModels([a], [neutralStop]);
+    const stopModel = models.find((m) => m.key === "stop_neutral");
+    expect(stopModel).toBeDefined();
+    expect(stopModel!.iconProps.number).toBe("");
+  });
+
   // RF-55 (TASK-RF-040), 4º criterio de aceite: o endereco ignorado precisa ser
   // distinguivel NO MAPA. A cor existia e era aplicada, mas nada travava isso
   // contra regressao — era a unica das quatro regras do requisito sem teste.

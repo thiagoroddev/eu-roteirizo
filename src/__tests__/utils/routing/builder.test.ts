@@ -15,7 +15,7 @@ import {
 } from "../../../utils/routing/builder";
 import { unassignedPoints } from "../../../utils/routing/selectors";
 import { nearestFirstOrder } from "../../../utils/routing/walkOrder";
-import type { DeliveryPoint, LatLng } from "../../../types/routing";
+import type { DeliveryPoint, LatLng, RouteStop } from "../../../types/routing";
 
 const pt = (id: string, lat: number, lng: number, packageCount = 1): DeliveryPoint => ({ id, lat, lng, address: id, packageCount, packages: [] });
 
@@ -750,6 +750,80 @@ describe("routeBuilderReducer · APPLY_GESTURE_STOPS", () => {
     const free = unassignedPoints(updated.points, updated.stops);
     expect(free.map((p) => p.id).sort()).toEqual(["d", "e"]);
   });
+
+  it("persiste gestureRailPath em state e plannedRoute", () => {
+    const state = initial();
+    const railPath = [
+      { from: "n1", to: "n2", wayName: "Rua A", distanceMeters: 100 },
+      { from: "n2", to: "n3", wayName: "Rua B", distanceMeters: 150 },
+    ];
+
+    const updated = run(state, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [
+        {
+          groupId: "g1",
+          pointIds: ["a"],
+          vehicleStop: { lat: -22.98005, lng: -43.2 },
+        },
+      ],
+      railPath,
+    });
+
+    expect(updated.gestureRailPath).toEqual(railPath);
+  });
+
+  it("sincroniza numeração sequencial continuando a partir das paradas já existentes (ex: P15 após P1..P14)", () => {
+    // Cria 15 pontos de entrega
+    const points: DeliveryPoint[] = Array.from({ length: 15 }, (_, i) => ({
+      id: `pt_${i + 1}`,
+      lat: -22.98 + i * 0.001,
+      lng: -43.2,
+      address: `Rua Teste, ${i + 1}`,
+      packageCount: 1,
+      packages: [],
+    }));
+
+    // Cria 14 paradas já existentes no estado
+    const existingStops: RouteStop[] = Array.from({ length: 14 }, (_, i) => ({
+      id: `stop_pt_${i + 1}`,
+      order: i + 1,
+      pointIds: [`pt_${i + 1}`],
+      vehicleStop: { lat: -22.98 + i * 0.001, lng: -43.2 },
+      radiusMeters: 30,
+      reversed: false,
+      vehicleStopIsDefault: true,
+    }));
+
+    const state = {
+      ...initial(),
+      points,
+      stops: existingStops,
+    };
+
+    // Aplica novo grupo capturado para o 15º ponto
+    const updated = run(state, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [
+        {
+          groupId: "g_new",
+          pointIds: ["pt_15"],
+          vehicleStop: { lat: -22.98 + 14 * 0.001, lng: -43.2 },
+          order: 15,
+        },
+      ],
+    });
+
+    expect(updated.stops).toHaveLength(15);
+    // As 14 paradas preservadas mantêm orders 1..14
+    for (let i = 0; i < 14; i++) {
+      expect(updated.stops[i]!.order).toBe(i + 1);
+      expect(updated.stops[i]!.pointIds).toEqual([`pt_${i + 1}`]);
+    }
+    // A nova parada capturada recebe order 15
+    expect(updated.stops[14]!.order).toBe(15);
+    expect(updated.stops[14]!.pointIds).toEqual(["pt_15"]);
+  });
 });
 
 describe("routeBuilderReducer · neutral gesture groups", () => {
@@ -796,6 +870,112 @@ describe("routeBuilderReducer · neutral gesture groups", () => {
 
     // Draft limpo
     expect(updated.draft).toBeNull();
+  });
+
+  it("preserves existing neutral groups when additional neutral groups are created in subsequent rounds", () => {
+    const state = initial();
+
+    // Rodada 1: usuário agrupa 'a' e 'b'
+    const round1 = run(state, {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [
+        {
+          groupId: "g1",
+          seedPointId: "a",
+          pointIds: ["a", "b"],
+          vehicleStop: { lat: -22.98005, lng: -43.2 },
+          radiusMeters: 40,
+          colorIndex: 0,
+        },
+      ],
+    });
+
+    expect(round1.stops).toHaveLength(1);
+    expect(round1.stops[0]!.id).toBe("stop_g1");
+
+    // Rodada 2: usuário agrupa 'c' sem desenhar trilho
+    const round2 = run(round1, {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [
+        {
+          groupId: "g2",
+          seedPointId: "c",
+          pointIds: ["c"],
+          vehicleStop: { lat: -22.97955, lng: -43.2 },
+          radiusMeters: 30,
+          colorIndex: 1,
+        },
+      ],
+    });
+
+    // AMBOS os grupos neutros devem estar preservados!
+    expect(round2.stops).toHaveLength(2);
+    expect(round2.stops[0]!.id).toBe("stop_g1");
+    expect(round2.stops[0]!.order).toBe(0);
+    expect(round2.stops[0]!.pendingSequence).toBe(true);
+
+    expect(round2.stops[1]!.id).toBe("stop_g2");
+    expect(round2.stops[1]!.order).toBe(0);
+    expect(round2.stops[1]!.pendingSequence).toBe(true);
+  });
+
+  describe("routeBuilderReducer · integridade de grupos gestuais", () => {
+    it("preserva múltiplos grupos neutros e paradas sequenciadas sem descarte", () => {
+      const state = initial();
+
+      // Dois grupos neutros existentes: g1 e g2
+      const withNeutrals = run(state, {
+        type: "SET_NEUTRAL_GESTURE_GROUPS",
+        groups: [
+          {
+            groupId: "g1",
+            seedPointId: "a",
+            pointIds: ["a", "b"],
+            vehicleStop: { lat: -22.98005, lng: -43.2 },
+            colorIndex: 0,
+          },
+          {
+            groupId: "g2",
+            seedPointId: "c",
+            pointIds: ["c"],
+            vehicleStop: { lat: -22.97955, lng: -43.2 },
+            colorIndex: 1,
+          },
+        ],
+      });
+
+      // O trilho captura apenas g1 e um ponto avulso d
+      const applied = run(withNeutrals, {
+        type: "APPLY_GESTURE_STOPS",
+        capturedGroups: [
+          {
+            groupId: "g1",
+            pointIds: ["a", "b"],
+            vehicleStop: { lat: -22.98005, lng: -43.2 },
+          },
+          {
+            groupId: "point_d",
+            pointIds: ["d"],
+            vehicleStop: { lat: -22.981, lng: -43.2 },
+          },
+        ],
+      });
+
+      // 2 sequenciadas (P1: g1, P2: point_d) + 1 grupo neutro preservado (g2: order 0)
+      expect(applied.stops).toHaveLength(3);
+
+      expect(applied.stops[0]!.id).toBe("stop_g1");
+      expect(applied.stops[0]!.order).toBe(1);
+      expect(applied.stops[0]!.pendingSequence).toBeUndefined();
+
+      expect(applied.stops[1]!.id).toBe("stop_point_d");
+      expect(applied.stops[1]!.order).toBe(2);
+      expect(applied.stops[1]!.pendingSequence).toBeUndefined();
+
+      expect(applied.stops[2]!.id).toBe("stop_g2");
+      expect(applied.stops[2]!.order).toBe(0);
+      expect(applied.stops[2]!.pendingSequence).toBe(true);
+    });
   });
 });
 

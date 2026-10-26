@@ -225,6 +225,61 @@ describe("GestureRouteOverlay · checkpoint continuity", () => {
 
     expect(onApply).toHaveBeenCalledTimes(1);
   });
+
+  it("numera paradas capturadas em continuidade às já salvas (ex: P15 em diante)", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    const fillTextMock = vi.fn();
+
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      setLineDash: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillText: fillTextMock,
+      strokeText: vi.fn(),
+      measureText: vi.fn().mockReturnValue({ width: 30 }),
+      roundRect: vi.fn(),
+      rect: vi.fn(),
+      fillRect: vi.fn(),
+      strokeRect: vi.fn(),
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    // Roteiro já possui 14 paradas salvas (a última parada está ancorada no nó A)
+    const existingStops: RouteStop[] = Array.from({ length: 14 }, (_, i) => ({
+      id: `stop_${i + 1}`,
+      order: i + 1,
+      pointIds: [`existing_${i + 1}`],
+      vehicleStop: { lat: 0, lng: 0 },
+      radiusMeters: 30,
+    }));
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={existingStops} onApplyStops={onApply} onClose={onClose} subMode="rail" />);
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // Avança o trilho puxando ao longo da aresta A -> B (lng 0 -> 0.001) capturando ponto
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 100, clientY: 200 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
+
+    // Aplica paradas
+    const applyBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.APPLY);
+    fireEvent.click(applyBtn);
+
+    expect(onApply).toHaveBeenCalledTimes(1);
+    const captured = onApply.mock.calls[0][0];
+    expect(captured.length).toBeGreaterThan(0);
+    // Primeira parada nova recebe order 15 em continuidade às 14 salvas
+    expect(captured[0].order).toBe(15);
+  });
 });
 
 describe("GestureRouteOverlay · navegação de câmera e ferramentas", () => {
@@ -328,5 +383,97 @@ describe("GestureRouteOverlay · badges com ícones", () => {
       expect(calls).toContain("📍 2");
       expect(calls).toContain("📦 5");
     });
+  });
+
+  it("não renderiza badges de paradas P1 no Canvas em modo pan (não concorre com Leaflet)", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    const fillTextMock = vi.fn();
+
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      setLineDash: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillText: fillTextMock,
+      strokeText: vi.fn(),
+      measureText: vi.fn().mockReturnValue({ width: 30 }),
+      roundRect: vi.fn(),
+      rect: vi.fn(),
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="pan" />);
+
+    // No modo pan, nenhum texto no formato P1, P2 ou badges de laço (📍/📦) deve ser desenhado no canvas
+    const drawnTexts = fillTextMock.mock.calls.map((c) => String(c[0]));
+    const hasPBadge = drawnTexts.some((t) => /^P\d+$/.test(t));
+    expect(hasPBadge).toBe(false);
+    const hasLassoBadge = drawnTexts.some((t) => t.includes("📍") || t.includes("📦"));
+    expect(hasLassoBadge).toBe(false);
+  });
+
+  it("restaura trilho inicial a partir de initialRailPath", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    const initialRailPath = [{ from: "A", to: "B", wayName: "Rua Principal", distanceMeters: 111 }];
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} initialRailPath={initialRailPath} onApplyStops={onApply} onClose={onClose} subMode="rail" />);
+
+    // O botão Aplicar deve estar habilitado porque há trilho inicial
+    const applyBtn = screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY });
+    expect(applyBtn).toBeInTheDocument();
+    expect(applyBtn).not.toBeDisabled();
+  });
+
+  it("desenha âncoras fictícias na via no Canvas para endereços livres no modo trilho", async () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    const arcMock = vi.fn();
+
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: arcMock,
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      setLineDash: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillText: vi.fn(),
+      strokeText: vi.fn(),
+      measureText: vi.fn().mockReturnValue({ width: 30 }),
+      roundRect: vi.fn(),
+      rect: vi.fn(),
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="rail" />);
+
+    // No modo trilho, arcMock é chamado com raio 4 para as âncoras fictícias dos pontos livres
+    await vi.waitFor(() => {
+      const arcRadii = arcMock.mock.calls.map((c) => c[2]);
+      expect(arcRadii).toContain(4);
+    });
+  });
+
+  it("posiciona o badge de instrução contextual abaixo do MapModeToggle com top-16", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="lasso" />);
+
+    const instructionEl = screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_LASSO);
+    expect(instructionEl).toBeInTheDocument();
+    expect(instructionEl).toHaveClass("top-16");
+    expect(instructionEl).not.toHaveClass("top-4");
   });
 });

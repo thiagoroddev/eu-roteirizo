@@ -95,6 +95,8 @@ export interface RouteStop {
   colorIndex?: number;
   /** True when the stop is a neutral group waiting to be sequenced by the vehicle rail. */
   pendingSequence?: boolean;
+  /** Preserved polygon geometry for neutral groups created via gesture lasso. */
+  polygon?: LatLng[];
 }
 
 /** User-configurable speeds/times used for the estimates (fluxo §6/§8). */
@@ -139,6 +141,17 @@ export interface PlannedRoute {
    * written by `migrateAddressRoute`.
    */
   addressIdentityVersion?: number;
+  /** Traçado de arestas viárias percorrido no modo de roteirização por gestos. */
+  /** Trilha de arestas percorridas no modo gesto pelo cursor viário (TASK-RF-124). */
+  gestureRailPath?: GestureRailSegment[];
+}
+
+/** Segmento viário gravado pela rota em gestos (TASK-RF-124). */
+export interface GestureRailSegment {
+  from: string | number;
+  to: string | number;
+  wayName?: string;
+  distanceMeters?: number;
 }
 
 /** Resumo calculado do roteiro quando processado com malha viária (RF-61 / TASK-RF-047). */

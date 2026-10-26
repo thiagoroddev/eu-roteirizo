@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Captura magnética de endereços avulsos pelo trilho e integridade de grupos neutros",
   "fatia_de": "TASK-RF-121",
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,7 +17,7 @@
     "TASK-RF-123"
   ],
   "ordem_motivo": "A persistência de modo e remoção do toggle estabelecem a arquitetura estável da tela; a navegação de câmera e badges ricos consolidam a usabilidade visual; a captura de endereços avulsos e integridade de grupos no redutor fecham a lógica de roteirização sem regressões.",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "RF-80",
   "requisitos": [
@@ -25,22 +25,209 @@
   ],
   "sem_requisito_motivo": null,
   "criada_em": "25/10/26 18:16",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "25/10/26 20:45",
+  "commit_base": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "src/utils/routing/gestureCapture.ts",
+      "src/utils/routing/builder.ts",
+      "src/utils/markers/roteiroModels.ts",
+      "src/components/map/panel/PanelTitle.tsx",
+      "src/components/map/panel/RoteiroOverviewSection.tsx",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/pages/MapPage.tsx",
+      "src/__tests__/utils/routing/gestureCapture.test.ts",
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Trilho viário captura endereços avulsos não agrupados no raio de captura, criando paradas unitárias sequenciadas na ordem do percurso.",
+        "teste": "src/__tests__/utils/routing/gestureCapture.test.ts > gestureCapture · captura de endereços avulsos > captura endereços isolados livres ao longo do trilho viário",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/gestureCapture.test.ts -t 'captura endereços isolados livres ao longo do trilho viário'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-124\n\n ✓ src/__tests__/utils/routing/gestureCapture.test.ts (6 tests | 5 skipped) 6ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  23:01:54\n   Duration  658ms (transform 74ms, setup 116ms, import 50ms, tests 6ms, environment 365ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-124-criterio-0-1792980114856.log",
+          "executado_em": "25/10/26 23:01"
+        }
+      },
+      {
+        "texto": "Preservação íntegra de múltiplos grupos neutros e paradas sequenciadas ao aplicar no redutor sem descarte de grupos anteriores.",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > routeBuilderReducer · integridade de grupos gestuais > preserva múltiplos grupos neutros e paradas sequenciadas sem descarte",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/routing/builder.test.ts -t 'preserva múltiplos grupos neutros e paradas sequenciadas sem descarte'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-124\n\n ✓ src/__tests__/utils/routing/builder.test.ts (60 tests | 59 skipped) 6ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 59 skipped (60)\n   Start at  23:01:59\n   Duration  701ms (transform 105ms, setup 124ms, import 82ms, tests 6ms, environment 369ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-124-criterio-1-1792980120451.log",
+          "executado_em": "25/10/26 23:02"
+        }
+      },
+      {
+        "texto": "Eliminação total da notação 'P0': grupos neutros não sequenciados são identificados visualmente sem ordinal zero no mapa e no painel.",
+        "teste": "src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx > RoteiroOverviewSection · neutral groups without P0 > renderiza grupos neutros com identificador visual e sem notação P0",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx -t 'renderiza grupos neutros com identificador visual e sem notação P0'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-124\n\n ✓ src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx (10 tests | 9 skipped) 250ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 9 skipped (10)\n   Start at  23:02:05\n   Duration  1.28s (transform 291ms, setup 119ms, import 417ms, tests 250ms, environment 376ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-124-criterio-2-1792980127059.log",
+          "executado_em": "25/10/26 23:02"
+        }
+      }
+    ],
+    "impacto": "O modo de roteirização por gestos atinge completude funcional: o entregador pode sequenciar entregas livres diretamente pelo traçado do trilho nas ruas, agrupar múltiplos bolsões neutros sem perda de grupos entre rodadas e nunca mais visualiza a notação corrompida 'P0'.",
+    "riscos": [
+      "Garantir que a captura de pontos avulsos não capture pontos já agrupados no laço nem duplique paradas ao retrair o trilho."
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Resolve os defeitos apontados no algoritmo de captura e no redutor existente, sem criação de bibliotecas externas ou estruturas de dados redundantes.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Captura magnética de pontos órfãos pelo trilho viário, preservação íntegra de múltiplos grupos neutros em SET_NEUTRAL_GESTURE_GROUPS / APPLY_GESTURE_STOPS e eliminação da notação 'P0'.",
+      "porque": "Fecha o Épico TASK-RF-121 entregando a experiência completa e confiável de roteirização por gestos solicitada pelo operador."
+    },
+    "decisoes_aplicaveis": [
+      "ADR-002 (roteirização e algoritmos locais determinísticos)",
+      "ADR-009 (modelo de dados unificado DeliveryPoint/RouteStop)",
+      "ADR-013 (testes em isolamento no Vitest sem rede real)"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/utils/routing/gestureCapture.ts",
+        "src/utils/routing/builder.ts",
+        "src/utils/markers/roteiroModels.ts",
+        "src/components/map/panel/PanelTitle.tsx",
+        "src/components/map/panel/RoteiroOverviewSection.tsx",
+        "src/components/map/GestureRouteOverlay.tsx",
+        "src/pages/MapPage.tsx"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação em ondas e formalização do plano técnico.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Modelagem de projeção de pontos no grafo viário e captura de órfãos.",
+          "origem": ".mentor/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Geometria de projeção de pontos na rua mais próxima e ordenação por caminhada.",
+          "origem": ".mentor/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "data-modeling",
+          "motivo": "Integridade de estado do redutor de rotas e preservação de paradas sequenciadas e neutras.",
+          "origem": ".mentor/skills/data-modeling/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Testes de caracterização e regressão cobrindo captura, retração e renderização de grupos.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Lógica geométrica de projeção de pontos avulsos no grafo viário e invariantes de integridade do redutor de rotas."
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Extensão do algoritmo de captura, retração e normalização de ordens com cobertura TDD."
+      }
+    }
   },
-  "gates": {},
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/10/26 15:15",
+      "commit_execucao": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
+      "arvore_hash": "4329ff771d73562c00e333910a45526be8a81ffa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-124-tipos-1793038527493.log",
+      "chave_cache": "858a9bc9fa3ee3a10e513164178d1f55d9471fbeb0436a9257c76769c29a67e7",
+      "digest_insumos": "4329ff771d73562c00e333910a45526be8a81ffa",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/10/26 15:16",
+      "commit_execucao": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
+      "arvore_hash": "4329ff771d73562c00e333910a45526be8a81ffa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-124-lint-1793038569119.log",
+      "chave_cache": "d5ee61dd2c33dbe7e8143f8e1c48c3409ba6087641345a16ef4d3407ddd128e7",
+      "digest_insumos": "4329ff771d73562c00e333910a45526be8a81ffa",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "26/10/26 15:16",
+      "commit_execucao": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
+      "arvore_hash": "4329ff771d73562c00e333910a45526be8a81ffa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-124-build-1793038602225.log",
+      "chave_cache": "fa282ed2a953d1d3cd867de8610519c595b89e8d34a6f6bcc54683e58274a11d",
+      "digest_insumos": "4329ff771d73562c00e333910a45526be8a81ffa",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo operador e suíte automatizada: captura magnética de endereços avulsos no trilho, integridade de múltiplos grupos neutros e ausência de 'P0' comprovados.",
+      "executado_em": "25/10/26 21:21",
+      "commit_execucao": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
+      "arvore_hash": "e74947395a8c0995ad6ba78b2f120c4eaca7faf6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "25/10/26 21:21",
+  "validacao_motivo": "Validado pelo operador e suíte automatizada: captura magnética de endereços avulsos no trilho, integridade de múltiplos grupos neutros e ausência de 'P0' comprovados.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
@@ -56,5 +243,47 @@
       "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5"
     }
   },
-  "plano_do_epico": null
+  "plano_do_epico": null,
+  "revisao_de_task": {
+    "em": "26/10/26 15:17",
+    "commit_base": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
+    "digest_do_codigo": "4852d865ee43b145751b4b1c81bb60f55445e86ce39f6a4c5ffb519dfbd9f6fd",
+    "duracao_ms": 3677,
+    "linhas_adicionadas": 1274,
+    "arquivos": [
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx",
+      "src/__tests__/utils/markers/roteiroModels.test.ts",
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/__tests__/utils/routing/gestureCapture.test.ts",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/components/map/panel/PanelTitle.tsx",
+      "src/components/map/panel/RoteiroOverviewSection.tsx",
+      "src/pages/MapPage.tsx",
+      "src/types/routing.ts",
+      "src/utils/markers/roteiroModels.ts",
+      "src/utils/routing/builder.ts",
+      "src/utils/routing/gestureCapture.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:data-modeling",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Supressão definitiva dos badges de laço (📍/📦) e âncoras do Canvas 2D fora do desenho (subMode === 'pan') em GestureRouteOverlay.tsx, descarte de grupos já capturados na renderização e sincronização reativa de lassoGroups com as paradas de stops após aplicar.",
+    "achados": []
+  }
 }

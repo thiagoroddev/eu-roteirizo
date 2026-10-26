@@ -16,7 +16,7 @@
  *   draft (single editing path); commit puts it back in place, preserving `order`.
  */
 
-import type { DeliveryPoint, LatLng, PlannedRoute, RouteStop, RoutingConfig } from "../../types/routing";
+import type { DeliveryPoint, GestureRailSegment, LatLng, PlannedRoute, RouteStop, RoutingConfig } from "../../types/routing";
 import { DEFAULT_ROUTING_CONFIG } from "../../types/routing";
 import { haversine } from "./geo";
 import { nearestFirstOrder } from "./walkOrder";
@@ -56,6 +56,8 @@ export interface RouteBuilderState {
   config: RoutingConfig;
   /** Endereços ignorados pelo usuário (não contam para a conclusão do roteiro). */
   ignoredPointIds: string[];
+  /** Traçado de arestas viárias percorrido no modo de roteirização por gestos. */
+  gestureRailPath?: GestureRailSegment[];
 }
 
 export type RouteBuilderAction =
@@ -84,13 +86,25 @@ export type RouteBuilderAction =
       type: "APPLY_GESTURE_STOPS";
       capturedGroups: Array<{
         groupId?: string;
+        order?: number;
         seedPointId?: string;
         pointIds: string[];
         vehicleStop: LatLng;
         radiusMeters?: number;
         colorIndex?: number;
         pendingSequence?: boolean;
+        polygon?: LatLng[];
       }>;
+      neutralGroups?: Array<{
+        groupId?: string;
+        seedPointId?: string;
+        pointIds: string[];
+        vehicleStop: LatLng;
+        radiusMeters?: number;
+        colorIndex?: number;
+        polygon?: LatLng[];
+      }>;
+      railPath?: GestureRailSegment[];
     }
   | {
       type: "SET_NEUTRAL_GESTURE_GROUPS";
@@ -101,6 +115,7 @@ export type RouteBuilderAction =
         vehicleStop: LatLng;
         radiusMeters?: number;
         colorIndex?: number;
+        polygon?: LatLng[];
       }>;
     }
   | {
@@ -489,21 +504,59 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         nextSuggestionOverride: null,
         config: action.route.config,
         ignoredPointIds: action.route.ignoredPointIds?.filter((id) => byId.has(id)) ?? [],
+        gestureRailPath: action.route.gestureRailPath,
       };
     }
 
     case "CLEAR_STOPS":
       /** Clears all stops, active draft and suggestion override, but keeps startPoint,
        *  routeId, points and config intact. */
-      return { ...state, stops: [], draft: null, nextSuggestionOverride: null };
+      return { ...state, stops: [], draft: null, nextSuggestionOverride: null, gestureRailPath: undefined };
 
     case "APPLY_GESTURE_STOPS": {
       const byId = indexPointsById(state.points);
       const ignored = new Set(state.ignoredPointIds);
       const assignedIds = new Set<string>();
 
-      const newStops: RouteStop[] = [];
+      // Track incoming captured points and IDs
+      const capturedPointIds = new Set<string>();
+      const capturedStopIds = new Set<string>();
+      for (const group of action.capturedGroups) {
+        if (group.groupId) {
+          capturedStopIds.add(group.groupId);
+          capturedStopIds.add(group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`);
+        }
+        for (const id of group.pointIds) {
+          capturedPointIds.add(id);
+        }
+      }
 
+      // Track incoming neutral points and IDs if any
+      const incomingNeutralPointIds = new Set<string>();
+      const incomingNeutralGroupIds = new Set<string>();
+      for (const group of action.neutralGroups ?? []) {
+        if (group.groupId) {
+          incomingNeutralGroupIds.add(group.groupId);
+          incomingNeutralGroupIds.add(group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`);
+        }
+        for (const id of group.pointIds) {
+          incomingNeutralPointIds.add(id);
+        }
+      }
+
+      // 1. Preserve existing sequenced stops that were NOT captured or modified
+      const preservedSequencedStops: RouteStop[] = [];
+      for (const s of state.stops) {
+        if (s.pendingSequence || s.order <= 0) continue;
+        if (capturedStopIds.has(s.id)) continue;
+        if (s.pointIds.some((id) => capturedPointIds.has(id) || incomingNeutralPointIds.has(id))) continue;
+        preservedSequencedStops.push(s);
+        for (const id of s.pointIds) assignedIds.add(id);
+      }
+      preservedSequencedStops.sort((a, b) => a.order - b.order);
+
+      // 2. Build new sequenced stops from action.capturedGroups
+      const newSequencedStops: RouteStop[] = [];
       for (let i = 0; i < action.capturedGroups.length; i++) {
         const group = action.capturedGroups[i]!;
         const validPointIds: string[] = [];
@@ -520,9 +573,9 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         const stopId = group.groupId ? (group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`) : `stop_${seedId}`;
         const isPending = group.pendingSequence === true;
 
-        newStops.push({
+        newSequencedStops.push({
           id: stopId,
-          order: isPending ? 0 : newStops.filter((s) => !s.pendingSequence).length + 1,
+          order: isPending ? 0 : preservedSequencedStops.length + newSequencedStops.filter((s) => !s.pendingSequence).length + 1,
           vehicleStop: group.vehicleStop,
           pointIds: validPointIds,
           radiusMeters: Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
@@ -530,14 +583,60 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
           vehicleStopIsDefault: true,
           colorIndex: group.colorIndex,
           pendingSequence: isPending || undefined,
+          polygon: group.polygon,
         });
       }
 
+      // 3. Preserve existing neutral stops that were not captured and not replaced
+      const preservedNeutralStops: RouteStop[] = [];
+      for (const s of state.stops) {
+        if (!s.pendingSequence) continue;
+        if (capturedStopIds.has(s.id) || incomingNeutralGroupIds.has(s.id)) continue;
+        if (s.pointIds.some((id) => capturedPointIds.has(id) || incomingNeutralPointIds.has(id))) continue;
+        preservedNeutralStops.push(s);
+        for (const id of s.pointIds) assignedIds.add(id);
+      }
+
+      // 4. Build new neutral stops from action.neutralGroups (if supplied)
+      const newNeutralStops: RouteStop[] = [];
+      for (let i = 0; i < (action.neutralGroups ?? []).length; i++) {
+        const group = action.neutralGroups![i]!;
+        const validPointIds: string[] = [];
+        for (const id of group.pointIds) {
+          if (byId.has(id) && !ignored.has(id) && !assignedIds.has(id)) {
+            validPointIds.push(id);
+            assignedIds.add(id);
+          }
+        }
+        if (validPointIds.length === 0) continue;
+
+        const seedId = group.seedPointId && byId.has(group.seedPointId) ? group.seedPointId : validPointIds[0]!;
+        const stopId = group.groupId ? (group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`) : `stop_${seedId}`;
+        const pointIds = sweepWithSense(group.vehicleStop, draftPoints(state, validPointIds), false, seedId);
+
+        newNeutralStops.push({
+          id: stopId,
+          order: 0,
+          pendingSequence: true,
+          colorIndex: group.colorIndex ?? (preservedNeutralStops.length + i) % 6,
+          vehicleStop: group.vehicleStop,
+          pointIds,
+          radiusMeters: Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
+          reversed: false,
+          vehicleStopIsDefault: true,
+          polygon: group.polygon,
+        });
+      }
+
+      const allSequenced = normalizeOrders([...preservedSequencedStops, ...newSequencedStops.filter((s) => !s.pendingSequence)]);
+      const allNeutral = [...newSequencedStops.filter((s) => s.pendingSequence), ...preservedNeutralStops, ...newNeutralStops];
+
       return {
         ...state,
-        stops: normalizeOrders(newStops),
+        stops: [...allSequenced, ...allNeutral],
         draft: null,
         nextSuggestionOverride: null,
+        gestureRailPath: action.railPath ?? state.gestureRailPath,
       };
     }
 
@@ -552,7 +651,30 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         for (const id of s.pointIds) assignedIds.add(id);
       }
 
-      const neutralStops: RouteStop[] = [];
+      // Collect points and stop IDs in the incoming action.groups
+      const incomingPointIds = new Set<string>();
+      const incomingGroupIds = new Set<string>();
+      for (const group of action.groups) {
+        if (group.groupId) {
+          incomingGroupIds.add(group.groupId);
+          incomingGroupIds.add(group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`);
+        }
+        for (const id of group.pointIds) incomingPointIds.add(id);
+      }
+
+      // Preserve existing neutral stops that do not overlap with incoming groups
+      const preservedNeutralStops: RouteStop[] = [];
+      for (const existingStop of state.stops) {
+        if (!existingStop.pendingSequence) continue;
+        if (incomingGroupIds.has(existingStop.id)) continue;
+        const hasOverlap = existingStop.pointIds.some((id) => incomingPointIds.has(id));
+        if (hasOverlap) continue;
+
+        preservedNeutralStops.push(existingStop);
+        for (const id of existingStop.pointIds) assignedIds.add(id);
+      }
+
+      const newNeutralStops: RouteStop[] = [];
 
       for (let i = 0; i < action.groups.length; i++) {
         const group = action.groups[i]!;
@@ -572,22 +694,23 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         // Walk order around the vehicleStop anchor
         const pointIds = sweepWithSense(group.vehicleStop, draftPoints(state, validPointIds), false, seedId);
 
-        neutralStops.push({
+        newNeutralStops.push({
           id: stopId,
           order: 0,
           pendingSequence: true,
-          colorIndex: group.colorIndex ?? i % 6,
+          colorIndex: group.colorIndex ?? (preservedNeutralStops.length + i) % 6,
           vehicleStop: group.vehicleStop,
           pointIds,
           radiusMeters: Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
           reversed: false,
           vehicleStopIsDefault: true,
+          polygon: group.polygon,
         });
       }
 
       return {
         ...state,
-        stops: [...sequencedStops, ...neutralStops],
+        stops: [...sequencedStops, ...preservedNeutralStops, ...newNeutralStops],
         draft: null,
         nextSuggestionOverride: null,
       };
@@ -828,4 +951,5 @@ export const toPlannedRoute = (state: RouteBuilderState): PlannedRoute => ({
   config: state.config,
   createdAt: state.createdAt,
   ignoredPointIds: state.ignoredPointIds,
+  gestureRailPath: state.gestureRailPath,
 });

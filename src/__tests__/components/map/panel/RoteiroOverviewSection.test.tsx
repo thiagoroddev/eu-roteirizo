@@ -213,3 +213,27 @@ describe("RoteiroOverviewSection (TASK-RF-013 Exportar Roteiro)", () => {
     expect(onShowPointOnMap).toHaveBeenCalledWith("pt_ignored");
   });
 });
+
+describe("RoteiroOverviewSection · neutral groups without P0", () => {
+  it("renderiza grupos neutros com identificador visual e sem notação P0", () => {
+    const neutralStop: OverviewStopView = {
+      id: "stop_neutral",
+      order: 0,
+      pendingSequence: true,
+      neighborhoods: ["Copacabana"],
+      zipcodes: ["22000-000"],
+      metrics: [{ label: "2 entregas" }],
+      items: [],
+      vehicleStopKey: null,
+    };
+
+    render(<RoteiroOverviewSection {...defaultProps} stops={[neutralStop]} />);
+
+    // Não deve conter 'P0' no timeline node
+    expect(screen.queryByText("P0")).not.toBeInTheDocument();
+    // Timeline node deve ter '•'
+    expect(screen.getByText("•")).toBeInTheDocument();
+    // O botão deve ter aria-label acessível de grupo neutro
+    expect(screen.getByRole("button", { name: "Grupo neutro" })).toBeInTheDocument();
+  });
+});

@@ -203,4 +203,291 @@ describe("gestureCapture · captureGroupsAlongRail", () => {
     expect(capturesStage3[0]!.groupId).toBe("g1");
     expect(capturesStage3[0]!.order).toBe(1);
   });
+
+  it("sincroniza numeração de paradas com orderOffset respeitando paradas já aplicadas no avanço e retração", () => {
+    const railState: RailCursorState = {
+      committedPath: [
+        {
+          from: "A",
+          to: "B",
+          wayName: "Rua Teste",
+          distanceMeters: 100,
+        },
+      ],
+      activeEdge: {
+        from: "B",
+        to: "C",
+        t: 0.8,
+        point: { lat: 0, lng: 0.0018 },
+        wayName: "Rua Teste 2",
+      },
+      status: "ADVANCING",
+      blockedAttemptVector: null,
+    };
+
+    // Supondo 14 paradas já existentes no roteiro (orderOffset: 14)
+    const captures = captureGroupsAlongRail([group1, group2], railState, graph, pointsById, [], {
+      orderOffset: 14,
+    });
+
+    expect(captures).toHaveLength(2);
+    expect(captures[0]!.groupId).toBe("g1");
+    expect(captures[0]!.order).toBe(15);
+    expect(captures[1]!.groupId).toBe("g2");
+    expect(captures[1]!.order).toBe(16);
+
+    // Retração: cursor recua para antes do grupo 2
+    const retractingState: RailCursorState = {
+      committedPath: [
+        {
+          from: "A",
+          to: "B",
+          wayName: "Rua Teste",
+          distanceMeters: 100,
+        },
+      ],
+      activeEdge: {
+        from: "B",
+        to: "C",
+        t: 0.1,
+        point: { lat: 0, lng: 0.0011 },
+        wayName: "Rua Teste 2",
+      },
+      status: "RETRACTING",
+      blockedAttemptVector: null,
+    };
+
+    const surviving = captureGroupsAlongRail([group1, group2], retractingState, graph, pointsById, captures, {
+      orderOffset: 14,
+    });
+
+    expect(surviving).toHaveLength(1);
+    expect(surviving[0]!.groupId).toBe("g1");
+    expect(surviving[0]!.order).toBe(15);
+  });
+});
+
+describe("gestureCapture · captura de endereços avulsos", () => {
+  const graph: RoadGraph = {
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: 0.001 }],
+      ["C", { lat: 0, lng: 0.002 }],
+      ["D", { lat: 0, lng: 0.003 }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 111, wayName: "Rua Teste", wayId: 1 }]],
+      ["B", [{ to: "C", weight: 111, wayName: "Rua Teste", wayId: 1 }]],
+      ["C", [{ to: "D", weight: 111, wayName: "Rua Teste", wayId: 1 }]],
+      ["D", []],
+    ]),
+  };
+
+  const p1: DeliveryPoint = { id: "p1", lat: 0.0001, lng: 0.0005, address: "P1", packageCount: 1, packages: [] };
+  const p3: DeliveryPoint = { id: "p3", lat: 0.0001, lng: 0.0025, address: "P3", packageCount: 1, packages: [] };
+
+  const group1: LassoGroup = {
+    id: "g1",
+    pointIds: ["p1"],
+    polygon: [
+      { lat: 0, lng: 0.0004 },
+      { lat: 0.0002, lng: 0.0004 },
+      { lat: 0.0002, lng: 0.0006 },
+      { lat: 0, lng: 0.0006 },
+    ],
+    center: { lat: 0.0001, lng: 0.0005 },
+    colorIndex: 0,
+  };
+
+  const group3: LassoGroup = {
+    id: "g3",
+    pointIds: ["p3"],
+    polygon: [
+      { lat: 0, lng: 0.0024 },
+      { lat: 0.0002, lng: 0.0024 },
+      { lat: 0.0002, lng: 0.0026 },
+      { lat: 0, lng: 0.0026 },
+    ],
+    center: { lat: 0.0001, lng: 0.0025 },
+    colorIndex: 1,
+  };
+
+  it("captura endereços isolados livres ao longo do trilho viário", () => {
+    const orphanPoint: DeliveryPoint = {
+      id: "orphan1",
+      lat: 0.0001,
+      lng: 0.0018, // Perto de B -> C
+      address: "Avulso 1",
+      packageCount: 2,
+      packages: [],
+    };
+
+    const localPointsById = new Map<string, DeliveryPoint>([
+      ["p1", p1],
+      ["p3", p3],
+      ["orphan1", orphanPoint],
+    ]);
+
+    // Trilho avançando até C -> D (passa por group1 em A->B, orphan1 em B->C e group3 em C->D)
+    const railState: RailCursorState = {
+      committedPath: [
+        { from: "A", to: "B", wayName: "Rua Teste", distanceMeters: 111 },
+        { from: "B", to: "C", wayName: "Rua Teste", distanceMeters: 111 },
+      ],
+      activeEdge: {
+        from: "C",
+        to: "D",
+        t: 0.5,
+        point: { lat: 0, lng: 0.0025 },
+        wayName: "Rua Teste",
+      },
+      status: "ADVANCING",
+      blockedAttemptVector: null,
+    };
+
+    const captures = captureGroupsAlongRail([group1, group3], railState, graph, localPointsById, [], { freePoints: [orphanPoint] });
+
+    expect(captures).toHaveLength(3);
+    expect(captures[0]!.groupId).toBe("g1");
+    expect(captures[0]!.order).toBe(1);
+
+    expect(captures[1]!.groupId).toBe("point_orphan1");
+    expect(captures[1]!.pointIds).toEqual(["orphan1"]);
+    expect(captures[1]!.order).toBe(2);
+
+    expect(captures[2]!.groupId).toBe("g3");
+    expect(captures[2]!.order).toBe(3);
+  });
+
+  it("não captura endereço avulso em rua paralela a 45m de distância", () => {
+    // Grafo com duas ruas paralelas: Rua Nascimento Silva (lat: 0) e Rua Redentor (lat: 0.00041 ~45m)
+    const blockGraph: RoadGraph = {
+      coords: new Map([
+        ["NS_A", { lat: 0, lng: 0 }],
+        ["NS_B", { lat: 0, lng: 0.001 }],
+        ["RED_A", { lat: 0.00041, lng: 0 }],
+        ["RED_B", { lat: 0.00041, lng: 0.001 }],
+      ]),
+      adj: new Map([
+        ["NS_A", [{ to: "NS_B", weight: 111, wayName: "Rua Nascimento Silva", wayId: 10 }]],
+        ["NS_B", []],
+        ["RED_A", [{ to: "RED_B", weight: 111, wayName: "Rua Redentor", wayId: 20 }]],
+        ["RED_B", []],
+      ]),
+    };
+
+    // Entrega na Rua Redentor
+    const redentorDelivery: DeliveryPoint = {
+      id: "deliv_redentor",
+      lat: 0.00041,
+      lng: 0.0005,
+      address: "Rua Redentor 150",
+      packageCount: 1,
+      packages: [],
+    };
+
+    const redMap = new Map<string, DeliveryPoint>([["deliv_redentor", redentorDelivery]]);
+
+    // Usuário desenha trilho apenas na Rua Nascimento Silva (NS_A -> NS_B)
+    const railState: RailCursorState = {
+      committedPath: [],
+      activeEdge: {
+        from: "NS_A",
+        to: "NS_B",
+        t: 0.8,
+        point: { lat: 0, lng: 0.0008 },
+        wayName: "Rua Nascimento Silva",
+      },
+      status: "ADVANCING",
+      blockedAttemptVector: null,
+    };
+
+    const captures = captureGroupsAlongRail([], railState, blockGraph, redMap, [], {
+      freePoints: [redentorDelivery],
+    });
+
+    // Não pode capturar entregas da outra rua do quarteirão!
+    expect(captures).toHaveLength(0);
+  });
+
+  it("preserva estritamente group.vehicleStop pré-existente sem sobrescrever para o trilho", () => {
+    const customAnchorGroup: LassoGroup = {
+      id: "gCustom",
+      pointIds: ["p1"],
+      polygon: [],
+      center: { lat: 0.0001, lng: 0.0005 },
+      vehicleStop: { lat: 0.00008, lng: 0.00052 }, // Posição customizada pelo operador
+      colorIndex: 2,
+    };
+
+    const localMap = new Map<string, DeliveryPoint>([["p1", p1]]);
+
+    const railState: RailCursorState = {
+      committedPath: [],
+      activeEdge: {
+        from: "A",
+        to: "B",
+        t: 0.9,
+        point: { lat: 0, lng: 0.0009 },
+        wayName: "Rua Teste",
+      },
+      status: "ADVANCING",
+      blockedAttemptVector: null,
+    };
+
+    const captures = captureGroupsAlongRail([customAnchorGroup], railState, graph, localMap);
+
+    expect(captures).toHaveLength(1);
+    // vehicleStop deve ser rigorosamente o mesmo do grupo pré-existente
+    expect(captures[0]!.vehicleStop).toEqual({ lat: 0.00008, lng: 0.00052 });
+  });
+
+  it("captura endereço avulso recuado a 25m do lote através de sua âncora fictícia na via", () => {
+    const streetGraph: RoadGraph = {
+      coords: new Map([
+        ["RUA_A", { lat: 0, lng: 0 }],
+        ["RUA_B", { lat: 0, lng: 0.001 }],
+      ]),
+      adj: new Map([
+        ["RUA_A", [{ to: "RUA_B", weight: 111, wayName: "Rua Nascimento Silva", wayId: 10 }]],
+        ["RUA_B", []],
+      ]),
+    };
+
+    // Imóvel recuado 25m dentro do lote (lat = 0.00023 ~ 25m do eixo lat = 0)
+    const recuadoDelivery: DeliveryPoint = {
+      id: "deliv_recuado",
+      lat: 0.00023,
+      lng: 0.0005,
+      address: "Rua Nascimento Silva 100",
+      packageCount: 1,
+      packages: [],
+    };
+
+    const mapPoints = new Map<string, DeliveryPoint>([["deliv_recuado", recuadoDelivery]]);
+
+    // Rail passando na rua (lat = 0)
+    const railState: RailCursorState = {
+      committedPath: [],
+      activeEdge: {
+        from: "RUA_A",
+        to: "RUA_B",
+        t: 0.8,
+        point: { lat: 0, lng: 0.0008 },
+        wayName: "Rua Nascimento Silva",
+      },
+      status: "ADVANCING",
+      blockedAttemptVector: null,
+    };
+
+    const captures = captureGroupsAlongRail([], railState, streetGraph, mapPoints, [], {
+      freePoints: [recuadoDelivery],
+    });
+
+    // Deve capturar com sucesso via âncora fictícia na via (lat = 0)
+    expect(captures).toHaveLength(1);
+    expect(captures[0]!.groupId).toBe("point_deliv_recuado");
+    expect(captures[0]!.vehicleStop.lat).toBeCloseTo(0, 5);
+    expect(captures[0]!.vehicleStop.lng).toBeCloseTo(0.0005, 5);
+  });
 });

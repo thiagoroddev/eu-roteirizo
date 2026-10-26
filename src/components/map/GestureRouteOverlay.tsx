@@ -13,12 +13,13 @@ import React, { useEffect, useRef, useState, useCallback, useMemo } from "react"
 import L from "leaflet";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
-import type { DeliveryPoint, RouteStop, LatLng } from "../../types/routing";
+import type { DeliveryPoint, RouteStop, LatLng, GestureRailSegment } from "../../types/routing";
 import type { RoadGraph } from "../../utils/routing/graph";
 import { type LassoGroup, type ScreenPoint, simplifyLassoPolygon, isLassoClosed, isPointInPolygon } from "../../utils/routing/gestureLasso";
-import { type RailCursorState, createRailGraphIndex, initRailCursor, stepRailCursor, evaluateIntersectionCandidates } from "../../utils/routing/gestureRail";
-import { type CapturedGroup, captureGroupsAlongRail } from "../../utils/routing/gestureCapture";
+import { type RailCursorState, type RailSegment, createRailGraphIndex, initRailCursor, stepRailCursor, evaluateIntersectionCandidates } from "../../utils/routing/gestureRail";
+import { type CapturedGroup, type CaptureRailOptions, captureGroupsAlongRail } from "../../utils/routing/gestureCapture";
 import { nearestEdge } from "../../utils/routing/match";
+import { addressFront } from "../../utils/routing/vehicleStop";
 import { UI_LABELS } from "../../constants/uiLabels";
 import { assignedPointIds, indexPointsById } from "../../utils/routing/selectors";
 import { Hand, Lasso, Route, Undo2, RotateCcw, Check, X, AlertTriangle } from "lucide-react";
@@ -39,13 +40,42 @@ export interface GestureRouteOverlayProps {
   roadGraph: RoadGraph;
   points: DeliveryPoint[];
   stops: RouteStop[];
-  onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[]) => void;
+  initialRailPath?: GestureRailSegment[];
+  onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[], railPath?: GestureRailSegment[]) => void;
   onClose: () => void;
   subMode?: GestureSubMode;
   onSubModeChange?: (mode: GestureSubMode) => void;
 }
 
-export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, roadGraph, points, stops, onApplyStops, onClose, subMode: subModeProp, onSubModeChange }) => {
+function buildInitialLassoGroups(stops: RouteStop[], pointsById: Map<string, DeliveryPoint>): LassoGroup[] {
+  return stops
+    .filter((s) => s.pendingSequence)
+    .map((s, index) => {
+      const stopPoints = s.pointIds.map((id) => pointsById.get(id)).filter(Boolean) as DeliveryPoint[];
+      const center = s.vehicleStop;
+      let polygon = s.polygon ?? [];
+      if (polygon.length === 0 && stopPoints.length > 0) {
+        const radius = (s.radiusMeters || 30) / 111320;
+        polygon = Array.from({ length: 12 }, (_, i) => {
+          const angle = (i * 2 * Math.PI) / 12;
+          return {
+            lat: center.lat + radius * Math.cos(angle),
+            lng: center.lng + (radius * Math.sin(angle)) / Math.cos((center.lat * Math.PI) / 180),
+          };
+        });
+      }
+      return {
+        id: s.id.startsWith("stop_") ? s.id.slice(5) : s.id,
+        pointIds: s.pointIds,
+        polygon,
+        center,
+        colorIndex: s.colorIndex ?? index % GROUP_COLORS.length,
+        vehicleStop: s.vehicleStop,
+      };
+    });
+}
+
+export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, roadGraph, points, stops, initialRailPath, onApplyStops, onClose, subMode: subModeProp, onSubModeChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [internalSubMode, setInternalSubMode] = useState<GestureSubMode>(subModeProp ?? "lasso");
@@ -59,20 +89,48 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
     [onSubModeChange]
   );
 
-  const [lassoGroups, setLassoGroups] = useState<LassoGroup[]>([]);
-  const [railState, setRailState] = useState<RailCursorState | null>(null);
+  const railGraphIndex = useMemo(() => createRailGraphIndex(roadGraph), [roadGraph]);
+  const pointsById = useMemo(() => indexPointsById(points), [points]);
+
+  const [lassoGroups, setLassoGroups] = useState<LassoGroup[]>(() => buildInitialLassoGroups(stops, pointsById));
+  const [railState, setRailState] = useState<RailCursorState | null>(() => {
+    if (!initialRailPath || initialRailPath.length === 0) return null;
+    const lastEdge = initialRailPath[initialRailPath.length - 1]!;
+    const lastCoord = roadGraph.coords.get(lastEdge.to);
+    const committedPath: RailSegment[] = initialRailPath.map((s) => ({
+      from: s.from,
+      to: s.to,
+      wayName: s.wayName ?? "",
+      distanceMeters: s.distanceMeters ?? 0,
+    }));
+    return {
+      committedPath,
+      activeEdge: lastCoord
+        ? {
+            from: lastEdge.from,
+            to: lastEdge.to,
+            t: 1,
+            point: lastCoord,
+            wayName: lastEdge.wayName ?? "",
+          }
+        : null,
+      status: "IDLE",
+      blockedAttemptVector: null,
+    };
+  });
   const [capturedGroups, setCapturedGroups] = useState<CapturedGroup[]>([]);
   const [blockingBanner, setBlockingBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLassoGroups(buildInitialLassoGroups(stops, pointsById));
+  }, [stops, pointsById]);
 
   const activePointersRef = useRef<Map<number, ScreenPoint>>(new Map());
   const activeLassoStrokeRef = useRef<ScreenPoint[]>([]);
   const lastPointerLatLngRef = useRef<LatLng | null>(null);
   const lastVibrateTimeRef = useRef<number>(0);
 
-  const railGraphIndex = useMemo(() => createRailGraphIndex(roadGraph), [roadGraph]);
-  const pointsById = useMemo(() => indexPointsById(points), [points]);
-
-  // Points that have not been assigned to existing stops or lasso groups
+  // Points that have not been assigned to confirmed stops or lasso groups
   const assignedToLasso = useMemo(() => {
     const ids = new Set<string>();
     for (const g of lassoGroups) {
@@ -81,13 +139,35 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
     return ids;
   }, [lassoGroups]);
 
-  const assignedInStops = useMemo(() => assignedPointIds(stops), [stops]);
+  const assignedInSequencedStops = useMemo(() => assignedPointIds(stops.filter((s) => !s.pendingSequence && s.order > 0)), [stops]);
 
   const freePoints = useMemo(() => {
-    return points.filter((p) => !assignedInStops.has(p.id) && !assignedToLasso.has(p.id));
-  }, [points, assignedInStops, assignedToLasso]);
+    return points.filter((p) => !assignedInSequencedStops.has(p.id) && !assignedToLasso.has(p.id));
+  }, [points, assignedInSequencedStops, assignedToLasso]);
 
   const remainingCount = freePoints.length;
+
+  const virtualAnchors = useMemo(() => {
+    const anchors = new Map<string, LatLng>();
+    for (const p of points) {
+      anchors.set(p.id, addressFront(roadGraph, p));
+    }
+    return anchors;
+  }, [points, roadGraph]);
+
+  const existingMaxOrder = useMemo(() => {
+    const sequenced = stops.filter((s) => !s.pendingSequence && s.order > 0);
+    return sequenced.length > 0 ? Math.max(...sequenced.map((s) => s.order)) : 0;
+  }, [stops]);
+
+  const captureOptions = useMemo<CaptureRailOptions>(
+    () => ({
+      freePoints,
+      virtualAnchors,
+      orderOffset: existingMaxOrder,
+    }),
+    [freePoints, virtualAnchors, existingMaxOrder]
+  );
 
   // Converts LatLng to canvas pixel coordinates
   const latLngToScreen = useCallback(
@@ -230,7 +310,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         } else {
           const next = stepRailCursor(railState, latLng, roadGraph, railGraphIndex);
           setRailState(next);
-          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups);
+          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
           setCapturedGroups(newCaptures);
         }
       }
@@ -259,7 +339,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         const next = stepRailCursor(railState, latLng, roadGraph, railGraphIndex);
         setRailState(next);
 
-        const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups);
+        const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
         setCapturedGroups(newCaptures);
       }
     }
@@ -342,7 +422,10 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
   const handleApply = () => {
     const capturedIds = new Set(capturedGroups.map((c) => c.groupId));
     const neutralGroups = lassoGroups.filter((g) => !capturedIds.has(g.id));
-    onApplyStops(capturedGroups, neutralGroups);
+    const committedPath = railState?.committedPath;
+    onApplyStops(capturedGroups, neutralGroups, committedPath);
+    setCapturedGroups([]);
+    setLassoGroups(neutralGroups);
   };
 
   // 60fps canvas render loop
@@ -399,7 +482,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
             lastPointerLatLngRef.current = currentLatLng;
             const next = stepRailCursor(railState, currentLatLng, roadGraph, railGraphIndex);
             setRailState(next);
-            const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups);
+            const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
             setCapturedGroups(newCaptures);
           } else if (subMode === "lasso") {
             activeLassoStrokeRef.current.push(pt);
@@ -407,104 +490,141 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         }
       }
 
-      // 1. Draw lasso groups
-      lassoGroups.forEach((group, index) => {
-        const color = GROUP_COLORS[(group.colorIndex ?? index) % GROUP_COLORS.length]!;
+      // 1. Draw lasso groups (somente nos submodos de desenho: laço ou trilho)
+      if (subMode !== "pan") {
+        const capturedIds = new Set(capturedGroups.map((c) => c.groupId));
+        lassoGroups.forEach((group, index) => {
+          // Se o grupo já foi capturado pelo trilho ou sequenciado, seus badges do canvas não competem com as paradas oficiais
+          if (capturedIds.has(group.id)) return;
 
-        if (group.polygon.length >= 3) {
-          ctx.beginPath();
-          const p0 = latLngToScreen(group.polygon[0]!);
-          ctx.moveTo(p0.x, p0.y);
-          for (let i = 1; i < group.polygon.length; i++) {
-            const pi = latLngToScreen(group.polygon[i]!);
-            ctx.lineTo(pi.x, pi.y);
+          const color = GROUP_COLORS[(group.colorIndex ?? index) % GROUP_COLORS.length]!;
+
+          if (group.polygon.length >= 3) {
+            ctx.beginPath();
+            const p0 = latLngToScreen(group.polygon[0]!);
+            ctx.moveTo(p0.x, p0.y);
+            for (let i = 1; i < group.polygon.length; i++) {
+              const pi = latLngToScreen(group.polygon[i]!);
+              ctx.lineTo(pi.x, pi.y);
+            }
+            ctx.closePath();
+
+            ctx.fillStyle = color.fill;
+            ctx.fill();
+
+            ctx.strokeStyle = color.stroke;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
           }
-          ctx.closePath();
 
-          ctx.fillStyle = color.fill;
-          ctx.fill();
+          const centerPt = latLngToScreen(group.center);
+          const anchorPt = latLngToScreen(group.vehicleStop ?? group.center);
 
-          ctx.strokeStyle = color.stroke;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([4, 4]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
+          // Dashed line from centroid to street anchor
+          if (group.vehicleStop) {
+            ctx.beginPath();
+            ctx.moveTo(centerPt.x, centerPt.y);
+            ctx.lineTo(anchorPt.x, anchorPt.y);
+            ctx.strokeStyle = color.stroke;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
 
-        const centerPt = latLngToScreen(group.center);
-        const anchorPt = latLngToScreen(group.vehicleStop ?? group.center);
+            // Street anchor dot
+            ctx.fillStyle = color.dot;
+            ctx.beginPath();
+            ctx.arc(anchorPt.x, anchorPt.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
 
-        // Dashed line from centroid to street anchor
-        if (group.vehicleStop) {
+          // Center centroid badge: capsule with addresses (📍) and packages (📦)
+          const addressCount = group.pointIds.length;
+          let packageCount = 0;
+          for (const pid of group.pointIds) {
+            packageCount += pointsById.get(pid)?.packageCount ?? 1;
+          }
+
+          const addrLabel = `📍 ${addressCount}`;
+          const pkgLabel = `📦 ${packageCount}`;
+
+          ctx.font = "bold 11px sans-serif";
+          const addrWidth = ctx.measureText(addrLabel).width;
+          const pkgWidth = ctx.measureText(pkgLabel).width;
+          const badgeWidth = Math.max(76, addrWidth + pkgWidth + 24);
+          const badgeHeight = 24;
+          const bx = centerPt.x - badgeWidth / 2;
+          const by = centerPt.y - badgeHeight / 2;
+
           ctx.beginPath();
-          ctx.moveTo(centerPt.x, centerPt.y);
-          ctx.lineTo(anchorPt.x, anchorPt.y);
-          ctx.strokeStyle = color.stroke;
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([3, 3]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Street anchor dot
-          ctx.fillStyle = color.dot;
-          ctx.beginPath();
-          ctx.arc(anchorPt.x, anchorPt.y, 6, 0, Math.PI * 2);
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(bx, by, badgeWidth, badgeHeight, 12);
+          } else {
+            ctx.rect(bx, by, badgeWidth, badgeHeight);
+          }
+          ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
           ctx.fill();
-          ctx.strokeStyle = "#FFFFFF";
+          ctx.strokeStyle = color.stroke;
           ctx.lineWidth = 2;
           ctx.stroke();
+
+          // Divider
+          ctx.beginPath();
+          ctx.moveTo(centerPt.x, by + 4);
+          ctx.lineTo(centerPt.x, by + badgeHeight - 4);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Address count
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const leftCenterX = bx + badgeWidth / 2 / 2;
+          ctx.fillText(addrLabel, leftCenterX, centerPt.y);
+
+          // Package count
+          const rightCenterX = centerPt.x + badgeWidth / 2 / 2;
+          ctx.fillText(pkgLabel, rightCenterX, centerPt.y);
+        });
+      }
+
+      // 1b. Desenha âncoras fictícias na via para endereços avulsos livres no modo trilho
+      if (subMode === "rail") {
+        const capturedPids = new Set(capturedGroups.flatMap((c) => c.pointIds));
+        for (const freePt of freePoints) {
+          if (capturedPids.has(freePt.id)) continue;
+          const vAnchor = virtualAnchors.get(freePt.id);
+          if (!vAnchor) continue;
+          const ptScreen = latLngToScreen(freePt);
+          const anchorScreen = latLngToScreen(vAnchor);
+
+          // Linha guia tracejada sutil do pino para sua âncora fictícia na via
+          ctx.beginPath();
+          ctx.moveTo(ptScreen.x, ptScreen.y);
+          ctx.lineTo(anchorScreen.x, anchorScreen.y);
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Ponto discreto da âncora fictícia no leito da via
+          ctx.fillStyle = "#10B981";
+          ctx.beginPath();
+          ctx.arc(anchorScreen.x, anchorScreen.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
         }
-
-        // Center centroid badge: capsule with addresses (📍) and packages (📦)
-        const addressCount = group.pointIds.length;
-        let packageCount = 0;
-        for (const pid of group.pointIds) {
-          packageCount += pointsById.get(pid)?.packageCount ?? 1;
-        }
-
-        const addrLabel = `📍 ${addressCount}`;
-        const pkgLabel = `📦 ${packageCount}`;
-
-        ctx.font = "bold 11px sans-serif";
-        const addrWidth = ctx.measureText(addrLabel).width;
-        const pkgWidth = ctx.measureText(pkgLabel).width;
-        const badgeWidth = Math.max(76, addrWidth + pkgWidth + 24);
-        const badgeHeight = 24;
-        const bx = centerPt.x - badgeWidth / 2;
-        const by = centerPt.y - badgeHeight / 2;
-
-        ctx.beginPath();
-        if (typeof ctx.roundRect === "function") {
-          ctx.roundRect(bx, by, badgeWidth, badgeHeight, 12);
-        } else {
-          ctx.rect(bx, by, badgeWidth, badgeHeight);
-        }
-        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
-        ctx.fill();
-        ctx.strokeStyle = color.stroke;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Divider
-        ctx.beginPath();
-        ctx.moveTo(centerPt.x, by + 4);
-        ctx.lineTo(centerPt.x, by + badgeHeight - 4);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Address count
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const leftCenterX = bx + badgeWidth / 2 / 2;
-        ctx.fillText(addrLabel, leftCenterX, centerPt.y);
-
-        // Package count
-        const rightCenterX = centerPt.x + badgeWidth / 2 / 2;
-        ctx.fillText(pkgLabel, rightCenterX, centerPt.y);
-      });
+      }
 
       // 2. Draw active lasso stroke in progress
       if (activeLassoStrokeRef.current.length >= 2) {
@@ -715,30 +835,32 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         }
       }
 
-      // 4. Draw captured group vehicle stops
-      capturedGroups.forEach((cap) => {
-        const stopPt = latLngToScreen(cap.vehicleStop);
+      // 4. Draw captured group vehicle stops (feedback temporário exclusivo durante o traçado do trilho)
+      if (subMode === "rail") {
+        capturedGroups.forEach((cap) => {
+          const stopPt = latLngToScreen(cap.vehicleStop);
 
-        // Vehicle Stop square marker
-        ctx.fillStyle = "#F59E0B"; // Amber
-        ctx.fillRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
+          // Vehicle Stop square marker
+          ctx.fillStyle = "#F59E0B"; // Amber
+          ctx.fillRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
 
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(`P${cap.order}`, stopPt.x, stopPt.y);
-      });
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`P${cap.order}`, stopPt.x, stopPt.y);
+        });
+      }
 
       animId = requestAnimationFrame(renderCanvas);
     };
 
     animId = requestAnimationFrame(renderCanvas);
     return () => cancelAnimationFrame(animId);
-  }, [map, lassoGroups, railState, capturedGroups, roadGraph, railGraphIndex, latLngToScreen, screenToLatLng, subMode, pointsById]);
+  }, [map, lassoGroups, railState, capturedGroups, roadGraph, railGraphIndex, latLngToScreen, screenToLatLng, subMode, pointsById, freePoints, virtualAnchors, captureOptions]);
 
   return (
     <div className="absolute inset-0 z-1200 overflow-hidden pointer-events-none">
@@ -886,8 +1008,8 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         </div>
       </div>
 
-      {/* Contextual instruction hint at top */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-1300 flex items-center gap-2 rounded-full bg-card/90 border border-border px-4 py-1.5 text-xs font-medium shadow-md backdrop-blur pointer-events-none text-foreground/85">
+      {/* Contextual instruction hint at top, positioned below MapModeToggle (top-3) without overlapping */}
+      <div className="absolute top-16 left-1/2 -translate-x-1/2 z-1300 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-card/90 border border-border px-4 py-1.5 text-xs font-medium shadow-md backdrop-blur pointer-events-none text-foreground/85 text-center">
         {subMode === "pan" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PAN}
         {subMode === "lasso" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_LASSO}
         {subMode === "rail" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_RAIL}
@@ -897,7 +1019,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
       {blockingBanner && (
         <div
           role="alert"
-          className="absolute top-14 left-1/2 -translate-x-1/2 z-1300 flex items-center gap-2 rounded-xl bg-destructive text-destructive-foreground px-4 py-2 text-sm font-semibold shadow-xl animate-bounce pointer-events-auto"
+          className="absolute top-28 left-1/2 -translate-x-1/2 z-1300 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-xl bg-destructive text-destructive-foreground px-4 py-2 text-sm font-semibold shadow-xl animate-bounce pointer-events-auto"
         >
           <AlertTriangle className="h-4 w-4" />
           {blockingBanner}
