@@ -215,3 +215,20 @@ export function captureAlongRail(
 Rascunho de planejamento pronto para cadastro do novo Requisito Funcional (`RF-80`) e Épico Coordenador quando autorizado pelo operador humano.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Real Observado e Resumo das Fatias
+O Épico TASK-RF-121 consolidou com sucesso a experiência completa de roteirização manual por gestos através de 3 fatias integradas:
+1. **Fatia 1 (`TASK-RF-122`):** Persistência perene do método de roteirização em `deliverySettings` e diálogo de onboarding para novos usuários, permitindo que o entregador permaneça no modo de gestos entre rodadas sem regressão ao clássico.
+2. **Fatia 2 (`TASK-RF-123`):** Ferramenta de navegação de câmera (Mãozinha / `pan`) com Leaflet liberado para pan/zoom e edição tátil de âncoras na via, além de badges ricos de centroide exibindo contagem discriminada de endereços (`📍`) e pacotes (`📦`).
+3. **Fatia 3 (`TASK-RF-124`):** Captura magnética de endereços avulsos através de âncoras fictícias na via (`addressFront`), sincronização ordinal contínua mantendo a sequência de paradas já existentes (`existingMaxOrder + 1`), integridade de múltiplos grupos neutros e eliminação completa da notação corrompida "P0".
+
+### 2. Armadilhas Técnicas e Aprendizados
+- A separação de modos tátil (desenho rígido com câmera congelada vs. pan livre com Leaflet interativo) eliminou falsos toques e permitiu manipulação precisa de âncoras.
+- O uso de âncoras fictícias no leito da via resolveu a captura de imóveis recuados no lote sem capturar indevidamente vias paralelas além do quarteirão.
+- A sincronização ordinal contínua assegura consistência absoluta entre a renderização tátil no Canvas 2D e o redutor persistido da rota.
+
+### 3. Conclusão das Fatias e Gates
+- Todas as 3 fatias (`TASK-RF-122`, `TASK-RF-123`, `TASK-RF-124`) foram concluídas, validadas pelo operador em ambiente real, cobertas por suítes de testes automatizados e integradas na `main`. O Épico cumpre integralmente os objetivos estabelecidos no `RF-80`.
+
