@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### O fechamento valida o tipo do catálogo de casos e identifica chaves ausentes da discordância (TASK-DOC-006)
+
+- **Estado:** aplicada aqui em 26/10/26 na TASK-DOC-006, sobre o pacote v0.17.0.
+- **Caso real:** em 26/10/26, ao finalizar a TASK-DOC-006, `meio_de_validacao.casos` continha uma lista de cenários em vez do caminho textual de um catálogo definido por `MeioDeValidacao`. Também faltava no plano a chave canônica `o_que_existe_pronto_80_porcento`: havia sido escrita como `o_que_existe_pronto_80_por_cento`, e o diagnóstico original apenas dizia que a seção estava incompleta.
+- **O que mudou:** antes de resolver o caminho, o fechamento confirma que `casos` é texto; valores de outro tipo viram um impedimento específico, e caminhos textuais continuam sujeitos à verificação de existência. A validação da discordância agora é aplicada mesmo quando a seção inteira está ausente e lista as chaves canônicas ausentes ou vazias. O plano da tarefa foi corrigido para usar `o_que_existe_pronto_80_porcento`.
+- **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`, `docs-mentor/melhorias-do-pacote.test.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** D006-1 reproduz a lista no campo e espera o impedimento legível; D006-2 confirma que um caminho relativo continua sendo resolvido a partir da raiz do projeto e aceito quando existe; D006-3 aceita valores válidos; D006-4 identifica a variante de chave como ausente; D006-5 cobre seção ausente e dispensa do perfil compacto.
+- **No pacote:** levar as validações de `casos` e `discordancia` em `cmd-tarefa.ts` e os testes D006-1 a D006-5.
+
 ### Pre-push barrava planilhas e dados como arquivos de código não commitados (TASK-BG-097)
 
 - **Estado:** aplicada aqui em 22/10/26 na TASK-BG-097, sobre o pacote v0.17.0.

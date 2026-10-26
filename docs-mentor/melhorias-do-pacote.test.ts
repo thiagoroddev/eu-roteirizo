@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { digestDoCodigo, escopoDaTarefa, estadoDaRevisao, selecionarCarga } from "../.mentor/scripts/cmd-revisar.ts";
-import { baseDoEscopoDaTarefa } from "../.mentor/scripts/cmd-tarefa.ts";
+import { baseDoEscopoDaTarefa, problemasDaDiscordancia, problemasDoCatalogoDeCasos } from "../.mentor/scripts/cmd-tarefa.ts";
 import { escopoExclusivoDoMentor, nomesAlteradosLocais } from "../.mentor/scripts/cobertura-incremental.ts";
 import type { Tarefa } from "../.mentor/scripts/tipos.ts";
 import { tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
@@ -75,6 +75,55 @@ describe("configuracao de habilidades do projeto (TASK-CHORE-059/060)", () => {
     expect(nomes("src/__tests__/utils/routing/minHeap.test.ts")).toContain("avaliacao-algoritmos-de-rota");
     expect(nomes("src/components/RouteTable.tsx")).not.toEqual(expect.arrayContaining(["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]));
     expect(ler(".mentor/processos/revisao.md")).toContain(tabelaDasAreasDeRevisao());
+  });
+});
+
+describe("TASK-DOC-006: validacao do catalogo de casos no fechamento", () => {
+  it("D006-1: lista no campo casos produz impedimento legivel, sem falha de path.resolve", () => {
+    const problemas = problemasDoCatalogoDeCasos(
+      ["cenário A", "cenário B"],
+      "/projeto",
+    );
+    expect(problemas).toEqual([
+      "meio_de_validacao.casos invalido: esperado caminho textual do catalogo; recebido lista de cenarios",
+    ]);
+  });
+
+  it("D006-2: caminho textual relativo continua validado contra a raiz do projeto", () => {
+    const caminhos: string[] = [];
+    const problemas = problemasDoCatalogoDeCasos("docs/casos.json", "/projeto", (caminho) => {
+      caminhos.push(caminho);
+      return true;
+    });
+    expect(caminhos).toEqual(["/projeto/docs/casos.json"]);
+    expect(problemas).toEqual([]);
+  });
+});
+
+describe("TASK-DOC-006: validacao das chaves da discordancia", () => {
+  it("D006-3: aceita as tres chaves canonicas e 'Nada a objetar'", () => {
+    expect(problemasDaDiscordancia("completo", {
+      o_que_faria_diferente: "Nada a objetar",
+      o_que_preocupa: "Nada a objetar",
+      o_que_existe_pronto_80_porcento: "Nada conhecido",
+    })).toEqual([]);
+  });
+
+  it("D006-4: identifica a chave canonica quando a variante com underscore e enviada", () => {
+    expect(problemasDaDiscordancia("completo", {
+      o_que_faria_diferente: "Diferente",
+      o_que_preocupa: "Preocupa",
+      o_que_existe_pronto_80_por_cento: "Existe algo pronto",
+    })).toEqual([
+      'plano sem secao "discordancia" completa; campos ausentes ou vazios: o_que_existe_pronto_80_porcento',
+    ]);
+  });
+
+  it("D006-5: trata uma secao ausente como incompleta e preserva a dispensa do perfil compacto", () => {
+    expect(problemasDaDiscordancia("completo", undefined)).toEqual([
+      'plano sem secao "discordancia" completa; campos ausentes ou vazios: o_que_faria_diferente, o_que_preocupa, o_que_existe_pronto_80_porcento',
+    ]);
+    expect(problemasDaDiscordancia("compacto", undefined)).toEqual([]);
   });
 });
 

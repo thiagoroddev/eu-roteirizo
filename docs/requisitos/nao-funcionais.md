@@ -9,7 +9,7 @@
 | ID | Requisito | Categoria | Métrica / Alvo | Status | Origem | Tarefas / ADR |
 |---|---|:---:|---|:---:|---|---|
 | RNF-01 | O app é instalável e o **shell** carrega offline | PWA/Offline | service worker `autoUpdate`; precache de `**/*.{js,css,html,png,svg,ico,json}` | ✅ | `vite.config.ts`, `public/manifest.json` | - |
-| RNF-02 | O app é 100% client-side: sem backend, banco ou autenticação | Arquitetura | zero servidor próprio | ✅ | `App.tsx`; decisão inegociável (`contexto-projeto-ai.md`) | - |
+| RNF-02 | Cálculo e dados de roteiro são locais; não há backend de cálculo, banco remoto ou autenticação no produto atual. O proxy de tiles é um Worker separado (RNF-12). | Arquitetura | cálculo no dispositivo; sem endpoint próprio de roteirização | ✅ | ADR-002; `infra/cloudflare-tile-worker/worker.js` | - |
 | RNF-03 | Nenhuma API paga em produção (roteamento local sobre OSM) | Custo | sem serviço de roteirização pago | ✅ | ADR-002 | - |
 | RNF-04 | Texto de usuário é localizável: código em inglês, UI em português via `UI_LABELS` | i18n | nenhuma string de UI hardcoded em componente | ✅ | `constants/uiLabels.ts`, ADR-001 | TASK-REF-001, TASK-REF-004 |
 | RNF-05 | Privacidade: diagnóstico só em DEV e sem PII; orientação de não compartilhar dados | Privacidade | console nunca registra valores de célula | ✅ | `utils/excelProcessor.ts`, `constants` (`UPLOAD_INSTRUCTIONS`) | TASK-BG-002 |
@@ -21,6 +21,8 @@
 | RNF-11 | Build com code splitting (chunk `vendor`) para conter o tamanho | Desempenho | `chunkSizeWarningLimit` 500 kB | ✅ | `vite.config.ts` | - |
 | RNF-12 | Os tiles do mapa vêm de um proxy **Cloudflare Worker** com cache e economia de zoom | Desempenho/Custo | cache 7 dias (Cache API `tile-cache-v1` + edge CF `cacheTtl`); **zoom < 14 bloqueado** (403); CORS | ✅ | `infra/cloudflare-tile-worker/worker.js`; consumido por `components/RouteMap.tsx` | - |
 | RNF-22 | Em tela larga o app é uma **coluna centralizada** de largura máxima, não a UI de celular esticada | Usabilidade | quadro de 900px centrado em 1900px: shell, bottom-nav e painel do mapa alinhados no mesmo eixo; abaixo da largura do quadro o layout de celular é idêntico ao anterior | ✅ | `styles/components.css` (`.app-frame`, knob `--app-frame-max-w`); aplicado em `shell/AppShell.tsx`, `shell/BottomNav.tsx`, `map/panel/MapPanel.tsx` | TASK-REF-019 |
+
+> **Hipótese em análise (25/10/2026):** o mantenedor prefere estudar motor e receita em backend privado para reduzir exposição direta do código. Isso não significa que o backend exista nem que a ADR-002 tenha sido substituída. Custos e impactos estão em `docs-mentor/rascunhos/analises/2026-10-25--custos-backend-e-tiles-por-escala.md`; adotar cálculo remoto exige decisão arquitetural explícita e revisão dos requisitos afetados.
 
 ## Pendente de Validação
 

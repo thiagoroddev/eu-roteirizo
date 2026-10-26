@@ -1,0 +1,274 @@
+{
+  "id": "TASK-DOC-006",
+  "tipo": "DOC",
+  "titulo": "Aplicar correcoes de custo e backend do plano de infraestrutura",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem": null,
+  "fila": "ciclo",
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "criada_em": "20/07/26 20:10",
+  "iniciada_em": "25/10/26 22:03",
+  "commit_base": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
+  "concluida_em": "26/10/26 00:44",
+  "plano": {
+    "muda": [
+      "Criar docs-mentor/rascunhos/analises/2026-10-25--custos-backend-e-tiles-por-escala.md com cenarios mensais por MAU para motor/receita no backend e MapLibre/vector tiles.",
+      "Atualizar docs/rascunhos/plano-infraestrutura-e-custos.md com aviso datado e link para a analise atual, preservando os numeros e a recomendacao de 20/07/26 como registro historico.",
+      "Corrigir em docs/rascunhos/analise-comercial-2.0.md as afirmacoes de custo/roteirizacao que a nova perspectiva torne obsoletas, apontando para a analise sem converter preferencia em decisao de arquitetura.",
+      "Atualizar docs/requisitos/nao-funcionais.md para distinguir a arquitetura implementada hoje (Worker de tiles, sem backend de calculo) da hipotese futura de calculo server-side, sem alterar a ADR-002.",
+      "Atualizar docs/dominios/divida-tecnica.md com pendencias confirmadas: medicao CPU/memoria, quota de transferencia do provedor, protecao de dados submetidos e discrepancia ADR-007/ADR-010; manter eCPM de anuncios como desconhecido se nao houver fonte oficial atual.",
+      "Preencher a narrativa e os campos estruturados de TASK-DOC-006 com plano integral, evidencias e desfecho antes de eventual finalizacao.",
+      "Corrigir .mentor/scripts/cmd-tarefa.ts para validar o tipo de meio_de_validacao.casos e apontar as chaves ausentes da discordancia, inclusive quando a secao estiver omitida; registrar regressões em docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A analise mostra total mensal e custo por usuario ativo mensal para 100, 500, 1.000, 2.500, 5.000, 10.000, 25.000, 50.000 e 100.000 MAU, separando compute, mapa e total.",
+        "teste": "Recalcular as tabelas com a formula documentada e comparar com um calculo independente local; registrar comando e resultado no Desfecho.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Relatorio cobre 9 escalas; calculo independente em Python reproduziu VPS, R2 direto, R2 mais Worker e totais nas nove escalas.",
+          "log_ref": null,
+          "executado_em": "25/10/26 22:47"
+        }
+      },
+      {
+        "texto": "As premissas de execucoes por MAU, CPU-segundos por calculo, janela de pico, utilizacao alvo, tamanho/leituras de tiles, cambio e cotacoes estao datadas, classificadas como medidas ou hipoteses e acompanhadas de sensibilidades.",
+        "teste": "Revisao manual da tabela de premissas contra fontes citadas e formula de dimensionamento no novo relatorio.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Premissas estao classificadas como hipoteses ou observacoes; 60 CPU-s nao medidos, sensibilidade 5-120 s, janelas 3/8/24 h, cache e cambio datado.",
+          "log_ref": null,
+          "executado_em": "25/10/26 22:47"
+        }
+      },
+      {
+        "texto": "O relatorio compara entrega de tiles via R2 sem Worker, R2 atraves de Worker e VPS, deixando explicitos egress, faixas gratuitas, custos do Worker e a indicacao publica de ate 30 TB/mês, com confirmacao contratual do plano HostUS.",
+        "teste": "Conferir cada preco em fonte oficial e verificar que a tabela nao soma duas vezes operacoes ou transferencia.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Comparacao cobre R2 direto, R2 via Worker e VPS; inclui faixas gratuitas, 1 ms hipotetico por Worker, 12 TB em 100 mil MAU e confirmacao contratual da franquia HostUS.",
+          "log_ref": null,
+          "executado_em": "25/10/26 22:47"
+        }
+      },
+      {
+        "texto": "O plano de custos de 20/07/26 esta marcado como historico para a nova hipotese, com link para a analise atual e sem apagar memoria de decisoes/precos anteriores.",
+        "teste": "node mentor.mjs verificar e revisao manual do diff do documento historico.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Documento de 20/07 permanece preservado com aviso datado e link; eCPM no documento comercial foi identificado como referencia historica nao verificada.",
+          "log_ref": null,
+          "executado_em": "25/10/26 22:47"
+        }
+      },
+      {
+        "texto": "Os documentos de negocio, nao-funcionais e divida tecnica nao afirmam que o backend de calculo ja existe nem que a ADR-002 foi substituida; discrepancias restantes ficam nomeadas como abertas.",
+        "teste": "node mentor.mjs verificar e revisao manual das afirmacoes contra contexto, ADR-002, ADR-007 e ADR-010.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "RNF e divida tecnica distinguem estado atual de hipotese futura; ADR-002 foi mantida, DT-009 registra benchmark/privacidade e a divergencia ADR-007/010 permanece aberta.",
+          "log_ref": null,
+          "executado_em": "25/10/26 22:47"
+        }
+      }
+    ],
+    "impacto": "Mudanca documental sobre custo, latencia, privacidade, disponibilidade e manutencao, mais uma correção defensiva no próprio Mentor e sua regressão. Nenhum código do produto, dado persistente de usuario ou arquitetura implementada e alterado. A analise nao autoriza migrar calculo para backend nem contratar infraestrutura.",
+    "riscos": [
+      "CPU-segundos por calculo, quantidade de calculos por dia e distribuicao de pedidos nao foram medidos; a tabela permanece cenario.",
+      "A HostUS publica ate 30 TB/mês de trafego incluso, mas a franquia contratual especifica do BR-16G e as regras de excedente devem ser confirmadas antes de atribuir egress zero.",
+      "Custos cloud em USD variam com cambio, impostos, cache, cache miss e forma de acesso do PMTiles.",
+      "Backend aumenta a exposicao de enderecos/coordenadas para fora do dispositivo e cria dependencia de rede; privacidade, autorizacao, rate limit e logs sem PII precisam acompanhar futura implementacao.",
+      "Codigo fora do cliente fica menos exposto, mas consultas black-box ainda permitem inferencia do comportamento do algoritmo.",
+      "Alta disponibilidade, load balancer, banco remoto, autenticacao, geocoding, lojas, operacao humana e custo de desenvolvimento ficam fora da soma-base."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram analise documentada por MAU para a hipotese server-side e MapLibre/vector tiles; proponho relatorio datado e referencias pontuais nos documentos financeiros existentes porque os valores de 20/07/26 partiam de compute local. Y tem o tamanho de X: uma fonte de analise e pequenos links/correcoes nos documentos que repetem premissas, sem dependencia ou decisao de arquitetura. A exceção necessária descoberta no fechamento são validações no script existente do Mentor e cinco casos de regressão locais, sem novo módulo nem dependência.",
+    "pedido_original": "faça a analise agora, pra deixar os docs salvo com as analises, quanto cada usuario geraria de custo, e por 100, 1000, 5000, 10000, 50000 ativos, etc",
+    "solucao_sugerida": "Salvar uma analise atualizada, com custo por usuario e por escala, assumindo motor e receita executados no backend e MapLibre com vector tiles.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Modelo de unit economics com custos fixos por degrau e custos variaveis por uso, usando MAU, carga de pico e sensibilidades",
+        "pegaria_o_caso": "Sim: separa dimensionamento de CPU dos custos de tiles e mostra por que o custo unitario varia entre degraus de capacidade.",
+        "custo": "Um relatorio com premissas e cenarios, sem dependencia nova."
+      },
+      {
+        "pratica": "Dividir o gasto total mensal pelo numero de MAU e publicar um custo medio",
+        "pegaria_o_caso": "Parcialmente: mascara degraus de VPS, pico concorrente, egress e diferenca entre R2 e VPS.",
+        "custo": "Pouco trabalho inicial, mas pode induzir decisao de preco ou dimensionamento errada."
+      },
+      {
+        "pratica": "Calculadora mantida em planilha com entradas variaveis",
+        "pegaria_o_caso": "Sim para recalcular depois de obter medições estáveis.",
+        "custo": "Novo artefato e formulas duplicadas; desproporcional antes de medir CPU real."
+      }
+    ],
+    "problema_canonico": "Unit economics e capacity planning orientados por demanda de pico (FinOps): separar custo fixo de compute, custos variaveis de armazenamento/operacoes/transferencia e custo unitario por MAU.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nao migraria o calculo agora: manteria o cliente local ate medir a carga real e aprovar uma ADR para backend.",
+      "o_que_preocupa": "MAU nao determina simultaneidade nem CPU real; custo de tiles e quota contratual seguem incertos, e coordenadas de entrega sao dados pessoais.",
+      "o_que_existe_pronto_80_porcento": "Os documentos de infraestrutura e as ADR-002, ADR-007 e ADR-010 ja descrevem solver local, camada de tiles, grafo roteavel e caminhos futuros de backend."
+    },
+    "estado_da_arte": null,
+    "custo_de_oportunidade": null,
+    "reguas_de_medicao": null,
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "manual",
+      "porque_nao_automatizado": "A entrega e documental; gates do produto nao validam premissas financeiras. As formulas serao conferidas numericamente e precos/fontes manualmente.",
+      "roteiro": "Recalcular cenarios com script local sem salvar ferramenta nova; conferir: VPS inicial e degraus por ceil(MAU vezes CPU-s por calculo dividido pela capacidade na janela de pico); R2 abaixo, no entorno e acima dos free tiers de armazenamento e Class B; Worker gratuito versus pago quando o pico diario ultrapassar 100.000 requests; tiles na VPS sob quota contratual ainda desconhecida; e dados pessoais sem persistencia ou payload em logs no cenario-base. Abrir fontes oficiais; executar node mentor.mjs verificar; revisar o diff pelos documentos declarados.",
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "A decisao aceita atual e calculo local no cliente; esta analise estima hipotese futura sem alterar ADR, codigo ou contexto.",
+        "excecoes": "Adocao server-side requer decisao arquitetural e atualizacao explicita antes da implementacao."
+      },
+      {
+        "adr": "ADR-007",
+        "aplicacao": "Worker/cache e direcao de entrega de basemap; provedor e modo raster/vector especificos continuam em aberto no texto da ADR.",
+        "excecoes": "PMTiles/R2 e destino preferido em rascunhos, nao preco garantido nem escolha concluida pela ADR-007."
+      },
+      {
+        "adr": "ADR-010",
+        "aplicacao": "Malha roteavel tem dados distintos do basemap e preserva IDs/conexoes para construir o grafo.",
+        "excecoes": "Custo do motor e custo da entrega do grafo nao se misturam ao do basemap."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "docs/rascunhos/plano-infraestrutura-e-custos.md: premissas e comparativo historicos.",
+        "docs-mentor/rascunhos/analises/2026-09-14--ferramentas-app-mobile-roteirizacao.md: backend Node, solver, VPS, carga e custos.",
+        "docs-mentor/rascunhos/planejamentos/2026-09-14--base-final-motor-e-app-mobile.md: preferencias de stack e arquitetura futura.",
+        "docs/arquitetura/ADR/ADR-002.md, ADR-007.md e ADR-010.md: fronteiras entre calculo, tiles e grafo."
+      ],
+      "novos": [
+        {
+          "artefato": "Relatorio datado de custos por MAU para backend e mapas vetoriais",
+          "local": "docs-mentor/rascunhos/analises/2026-10-25--custos-backend-e-tiles-por-escala.md",
+          "motivo": "Manter analise atualizada separada do rascunho de 20/07/26, cuja recomendacao assumia A* local."
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Obrigatoria no planejamento individual e revisao de escopo.",
+          "origem": ".mentor/processos/planejamento.md e .mentor/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "Separar custo CPU do solver, janela de pico, tempo decorrido e qualidade; nao tratar benchmark sintetico como capacidade de producao.",
+          "origem": ".mentor/skills/solvers-de-roteirizacao/SKILL.md"
+        },
+        {
+          "nome": "seguranca-privacidade",
+          "motivo": "Backend receberia enderecos/coordenadas de romaneio; documentar exposicao, minimizacao, logs, retencao e abuso.",
+          "origem": ".mentor/skills/seguranca-privacidade/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Comparar hipotese server-side com ADR-002/007/010 e contexto sem sobrescrever decisoes.",
+          "origem": ".mentor/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "media",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "O relatório reutiliza documentos e ADRs existentes; carga real, CPU por cálculo e preços externos são as principais incertezas, com fórmulas e sensibilidades documentadas.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "media",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "A análise não altera o produto. Os ajustes locais do Mentor são defensivos e pequenos; a regressão cobre tipo de catálogo, chaves canônicas, chave divergente, seção ausente e perfil compacto.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "documentos_herdados": [
+      "docs/rascunhos/plano-infraestrutura-e-custos.md",
+      "docs-mentor/rascunhos/analises/2026-09-14--ferramentas-app-mobile-roteirizacao.md",
+      "docs-mentor/rascunhos/planejamentos/2026-09-14--base-final-motor-e-app-mobile.md",
+      "docs/arquitetura/ADR/ADR-002.md",
+      "docs/arquitetura/ADR/ADR-007.md",
+      "docs/arquitetura/ADR/ADR-010.md",
+      "docs-mentor/contexto.json"
+    ],
+    "versao": 2
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "25/10/26 22:47",
+      "commit_execucao": "8d009cec4090c0c0bc06e11123e9135d3fb0fdab",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Tarefa documental pura: nenhuma UI, persistência, fórmula de produto, algoritmo ou infraestrutura foi alterada. O relatório e os links foram revisados, as tabelas recalculadas em Python e o gate Mentor passou.",
+      "ressalva": null,
+      "vermelho_em": null
+    },
+    "testes": {
+      "rotulo": "INVÁLIDO como gate",
+      "vermelho_em": "26/10/26 00:27",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "26/10/26 00:29",
+      "evidencia_url": null,
+      "motivo": "A tarefa altera documentação e o Mentor, sem código do produto. A regressão específica do Mentor passou 9/9 e o typecheck de .mentor passou. O gate npm run test completo foi executado, mas falhou em 13 testes do laboratório por dependências Python ausentes (osmium e OR-Tools), fora do escopo da entrega; não representa falha da análise documental nem da correção do Mentor.",
+      "ressalva": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "25/10/26 22:47",
+  "validacao_motivo": "Tarefa documental pura: nenhuma UI, persistência, fórmula de produto, algoritmo ou infraestrutura foi alterada. O relatório e os links foram revisados, as tabelas recalculadas em Python e o gate Mentor passou.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-26--00h44--TASK-DOC-006--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Análise de custo por MAU documentada como cenário condicionado, documentos relacionados atualizados e bug de tipo no fechamento do Mentor corrigido com regressão local.",
+    "aprendizados": [
+      "A capacidade por MAU depende de CPU-segundos por cálculo e distribuição do pico; MAU sozinho não determina quantas VPS são necessárias.",
+      "O campo meio_de_validacao.casos é caminho textual para catálogo; listas de cenários pertencem ao roteiro.",
+      "A instalação local de dependências no worktree não estava disponível; a suíte Mentor pôde usar temporariamente o node_modules do checkout principal sem alterar esse checkout."
+    ],
+    "limites_conhecidos": [
+      "CPU/RAM do solver em servidor e franquia/excedente contratual do plano HostUS ainda precisam de medição/confirmação.",
+      "A análise é financeira e não decide migrar o cálculo ao backend, escolher PMTiles/R2 nem substituir ADR-002.",
+      "O gate completo de testes do produto depende dos módulos Python opcionais osmium e OR-Tools; a regressão específica do Mentor passou e o gate foi marcado inválido para este escopo."
+    ]
+  }
+}
