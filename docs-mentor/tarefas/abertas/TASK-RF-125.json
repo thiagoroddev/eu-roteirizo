@@ -1,0 +1,49 @@
+{
+  "id": "TASK-RF-125",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Início obrigatório do traçado de gestos pelo ponto de partida",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-80",
+  "requisitos": [
+    "RF-80"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "26/10/26 16:11",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}

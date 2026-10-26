@@ -40,4 +40,4 @@
 | `RF-77` | RF | Copiar comando CLI de malha local na interface do laboratório | desejavel | TASK-RF-112, TASK-BG-096, TASK-BG-097 |
 | `RF-78` | RF | Roteirização manual por gestos no Meu roteiro: laço livre para agrupar e cursor em trilho rígido na via | importante | TASK-RF-114, TASK-RF-115, TASK-RF-116, TASK-RF-113 |
 | `RF-79` | RF | Modo exclusivo de roteirização por gestos, grupos cromáticos neutros e fluidez em cruzamentos | importante | TASK-RF-118, TASK-RF-119, TASK-RF-120, TASK-RF-117 |
-| `RF-80` | RF | Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos | importante | TASK-RF-122, TASK-RF-123, TASK-RF-124, TASK-RF-121 |
+| `RF-80` | RF | Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos | importante | TASK-RF-122, TASK-RF-123, TASK-RF-124, TASK-RF-121, TASK-RF-125 |
