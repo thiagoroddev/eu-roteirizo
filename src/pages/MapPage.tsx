@@ -231,6 +231,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const [migrationReport, setMigrationReport] = useState<AddressRouteMigrationReport | null>(null);
   /** The saved roteiro could not be converted: nothing hydrated, auto-save stays OFF (TASK-BG-054). */
   const [openFailed, setOpenFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveAttempt, setSaveAttempt] = useState(0);
   const [unlocatedDismissed, setUnlocatedDismissed] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -267,17 +269,22 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   useEffect(() => {
     if (!persistReady || builderState.draft !== null) return;
     const meaningful = builderState.startPoint !== null || builderState.stops.length > 0 || builderState.ignoredPointIds.length > 0;
+    let cancelled = false;
     const timer = setTimeout(() => {
       if (meaningful) {
         void saveRoteiro(manifestId, routeName, canonicalPlannedRoute(builderState)).then((result) => {
+          if (!cancelled) setSaveFailed(result.status === "error");
           if (result.status === "error" && import.meta.env.DEV) console.warn(`routeStorage: auto-save falhou — ${result.reason}`);
         });
       } else {
         void deleteRoteiro(manifestId, routeName);
       }
     }, AUTOSAVE_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [persistReady, builderState, manifestId, routeName]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [persistReady, builderState, manifestId, routeName, saveAttempt]);
 
   /**
    * Panel UI kept PER MODE (RF-006.4.18). Each mode looks at a different thing —
@@ -314,8 +321,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   /** The selected member of the expanded stop (RF-006.4.16) — tapping a member
       picks it; null = the anchor (1st). Cleared with the expansion. */
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
-  /** "Paradas reordenadas" toast when a vehicle move re-sweeps the order (RF-006.17). */
-  const [reorderNotice, showReorderNotice] = useTransientMessage();
+  /** Brief feedback for group creation, walking reorder and editing guidance. */
+  const [mapNotice, showMapNotice] = useTransientMessage();
   /** Zoom the edit (draft) opens at (RF-006.18 smoke): captured from the stop's
       view on "Editar parada", so entering the edit doesn't jump the zoom. */
   const [draftEntryMaxZoom, setDraftEntryMaxZoom] = useState<number>(FOCUS_MAX_ZOOM);
@@ -686,6 +693,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         type: "SET_NEUTRAL_GESTURE_GROUPS",
         groups: [{ groupId: stopId, seedPointId: selectedPoint.id, pointIds: [selectedPoint.id, ...previewCandidateIds], vehicleStop: suggestedAnchor, radiusMeters: previewRadiusMeters }],
       });
+      showMapNotice(UI_LABELS.GESTURE_ROUTING.GROUP_CREATED);
     } else {
       dispatch({
         type: "CREATE_STOP",
@@ -962,7 +970,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       const reordered = nearestFirstOrder(position, members, draft.reversed);
       dispatch({ type: "MOVE_VEHICLE_STOP", position });
       if (draft.pointIds.length === reordered.length && draft.pointIds.some((id, i) => id !== reordered[i])) {
-        showReorderNotice(UI_LABELS.MAP_PANEL.REORDERED_NOTICE);
+        showMapNotice(UI_LABELS.MAP_PANEL.REORDERED_NOTICE);
       }
     } else if (selectedStop) {
       dispatch({ type: "REOPEN_STOP", stopId: selectedStop.id });
@@ -1589,6 +1597,27 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                 railPath,
               });
             }}
+            onCreateGroup={(group) => {
+              if (draft) {
+                showMapNotice(UI_LABELS.GESTURE_ROUTING.FINISH_EDIT);
+                return;
+              }
+              dispatch({
+                type: "SET_NEUTRAL_GESTURE_GROUPS",
+                groups: [{ groupId: group.id, pointIds: group.pointIds, vehicleStop: group.vehicleStop ?? group.center, colorIndex: group.colorIndex, polygon: group.polygon }],
+              });
+              showMapNotice(UI_LABELS.GESTURE_ROUTING.GROUP_CREATED);
+            }}
+            onRemoveGroups={(groupIds) => {
+              if (draft) {
+                showMapNotice(UI_LABELS.GESTURE_ROUTING.FINISH_EDIT);
+                return;
+              }
+              const ids = new Set(groupIds.flatMap((id) => [id, `stop_${id}`]));
+              for (const stop of builderState.stops) {
+                if (stop.pendingSequence && ids.has(stop.id)) dispatch({ type: "DISSOLVE_STOP", stopId: stop.id });
+              }
+            }}
             onClose={() => {}}
           />
         )}
@@ -1600,8 +1629,17 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         <MapModeToggle mode={mode} onModeChange={handleModeChange} roteiroEnabled={roteiroAvailable} originalEnabled={rows.length > 0} />
       </div>
 
-      {/* Reorder aviso (RF-006.17): floats under the toggle, auto-dismisses. */}
-      {reorderNotice && <MapToast message={reorderNotice} />}
+      {saveFailed && (
+        <div role="alert" className="absolute top-28 left-1/2 z-1300 w-[min(28rem,90%)] -translate-x-1/2 rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-foreground">
+          <p>{UI_LABELS.MAP_PANEL.SAVE_FAILED}</p>
+          <Button type="button" variant="outline" size="sm" className="mt-2" disabled={draft !== null} onClick={() => setSaveAttempt((attempt) => attempt + 1)}>
+            {UI_LABELS.ROUTING.RETRY}
+          </Button>
+        </div>
+      )}
+
+      {/* Transient feedback below gesture instructions; storage failures take priority. */}
+      {mapNotice && !saveFailed && <MapToast message={mapNotice} className={gestureModeActive ? "top-28 z-1400" : undefined} />}
 
       {/* Address identity notices (TASK-BG-054): they stay until dismissed — a conversion of the
           saved roteiro and packages left out of it must not pass unnoticed. */}

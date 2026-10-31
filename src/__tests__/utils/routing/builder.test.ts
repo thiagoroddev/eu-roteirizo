@@ -53,6 +53,14 @@ it("preserves neutral group metadata when editing and moving anchor", () => {
   expect(after.gestureRailPath).toEqual(before.gestureRailPath);
 });
 
+it("dissolving neutral groups preserves sequenced stops and rail", () => {
+  const sequenced = withStopAB(initial());
+  const before = run({ ...sequenced, gestureRailPath: [{ from: 1, to: 2 }] }, { type: "SET_NEUTRAL_GESTURE_GROUPS", groups: [{ groupId: "neutral", pointIds: [c.id], vehicleStop: c }] });
+  const after = run(before, { type: "DISSOLVE_STOP", stopId: "stop_neutral" });
+  expect(after.stops).toEqual(sequenced.stops);
+  expect(after.gestureRailPath).toEqual(before.gestureRailPath);
+});
+
 describe("createInitialBuilderState", () => {
   it("pins identity from init and starts empty with the default config", () => {
     const state = initial();

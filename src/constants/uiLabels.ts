@@ -211,6 +211,7 @@ export const UI_LABELS = {
     // FICARIA a partir do endereço que o usuário tocou — qualquer endereço
     // tocado vira a prévia; "sugerida" prometia uma escolha do app.
     SECTION_SUGGESTED: "Prévia de parada",
+    SAVE_FAILED: "Não foi possível salvar as alterações neste aparelho. Elas continuam disponíveis nesta sessão.",
     GROUP_LABEL: "Grupo",
     PREV_GROUP_STOP: "Grupo ou parada anterior",
     NEXT_GROUP_STOP: "Próximo grupo ou parada",
@@ -627,6 +628,10 @@ export const UI_LABELS = {
     SUBMODE_LASSO: "1. Laço (Agrupar)",
     SUBMODE_RAIL: "2. Trilho (Traçar rota)",
     REMAINING_POINTS: (count: number) => `Faltam ${count} endereços`,
+    GROUP_CREATED: "Grupo criado",
+    FINISH_EDIT: "Salve ou cancele a edição atual antes de alterar outros grupos.",
+    UNDO_GROUP: "Remover último grupo",
+    CLEAR_GROUPS: "Limpar grupos neutros",
     UNDO: "Desfazer",
     APPLY: "Aplicar ao roteiro",
     CLEAR: "Limpar",
@@ -635,7 +640,7 @@ export const UI_LABELS = {
     BLOCKED_NO_MOTOR_VEHICLE: "Acesso fechado a veículos",
     BLOCKED_CURB: "Fora da via / calçada",
     INSTRUCTION_PAN: "Mova o mapa, aproxime o zoom e toque ou arraste âncoras na via",
-    INSTRUCTION_LASSO: "Circule os endereços com o dedo para formar grupos",
+    INSTRUCTION_LASSO: "Circule os endereços: o grupo é confirmado ao terminar o desenho",
     INSTRUCTION_RAIL: "Puxe a linha pelas ruas para conectar os grupos",
     INSTRUCTION_SET_START: "Toque no mapa para definir o ponto de partida do veículo",
     INSTRUCTION_START_TAP: "Toque no ponto de partida (carro azul) para iniciar o traçado",

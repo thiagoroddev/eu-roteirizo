@@ -1,0 +1,347 @@
+{
+  "id": "TASK-BG-099",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Aplicar e salvar automaticamente grupos neutros ao concluir laco, sem exigir Aplicar e sem alterar sequencia ou tracado",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "31/10/26 17:59",
+  "iniciada_em": "31/10/26 18:04",
+  "commit_base": "684daad01a755735844bb2fb8b7c6d2816daa1a0",
+  "concluida_em": "31/10/26 19:44",
+  "plano": {
+    "muda": [
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/pages/MapPage.tsx",
+      "src/constants/uiLabels.ts",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/__tests__/pages/MapPage.test.tsx",
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/components/map/MapToast.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Concluir laco valido cria exatamente um grupo neutro no roteiro e dispara autosave existente sem Aplicar; nao atribui Pn nem altera caminho.",
+        "teste": "GestureRouteOverlay.test.tsx > confirms a neutral group on completed lasso; MapPage.test.tsx > saves lasso group without Apply"
+      },
+      {
+        "texto": "Dois lacos consecutivos e grupos ja criados pelo painel sao preservados; alternar ferramentas ou reabrir roteiro nao perde grupo.",
+        "teste": "MapPage.test.tsx > preserves consecutive lasso and panel groups"
+      },
+      {
+        "texto": "Gesto cancelado, interrompido por multiplos ponteiros ou sem enderecos livres nao confirma grupo.",
+        "teste": "GestureRouteOverlay.test.tsx > cancelled or empty lasso does not confirm"
+      },
+      {
+        "texto": "Desfazer e Limpar em Agrupar removem os grupos neutros correspondentes do roteiro; nao removem paradas sequenciadas nem trilho aplicado.",
+        "teste": "MapPage.test.tsx > lasso undo and clear update neutral groups only; builder.test.ts > dissolving neutral groups preserves rail"
+      },
+      {
+        "texto": "Aplicar em Tracar reaproveita grupos neutros confirmados sem duplicar identidades ou membros. Ferramenta Agrupar nao oferece Aplicar.",
+        "teste": "GestureRouteOverlay.test.tsx > Apply belongs to rail; MapPage.test.tsx > applied rail reuses saved groups"
+      },
+      {
+        "texto": "Falha do autosave mostra aviso visivel sem apagar grupos; tentar novamente usa o mesmo roteiro e remove aviso apenas apos sucesso. Edicao aberta nao pode ser descartada por criar/limpar grupos.",
+        "teste": "MapPage.test.tsx > saves lasso group without Apply and preserves route (retry); preserves lasso and panel groups after reopening the saved route"
+      },
+      {
+        "texto": "Grupos confirmados sao representados apenas pelos hexagonos do mapa; canvas desenha somente laco ativo e nao mantem poligonos, capsulas ou lista Grupo 1/2. Terminar/cancelar/trocar ferramenta apaga o feedback, inclusive gesto curto.",
+        "teste": "GestureRouteOverlay.test.tsx > draws only the active lasso and leaves no persistent group decorations"
+      },
+      {
+        "texto": "Criar grupo por laco ou pelo painel mostra Grupo criado em aviso temporario acessivel, sem afirmar persistencia; aviso fica visivel sobre as ferramentas de gestos e falha de gravacao tem prioridade.",
+        "teste": "MapPage.test.tsx > saves lasso group without Apply and preserves route; gestos: agrupar pelo painel preserva grupos e tracado; useTransientMessage.test.ts > timeout existente"
+      }
+    ],
+    "impacto": "Grupos neutros desenhados sao confirmados no roteiro ao fechar o laco. Aplicar permanece restrito ao tracado nesta etapa. Sem schema novo ou alteracao da sequencia/caminho veicular. Ajuste visual explicitamente solicitado: retirar representacoes persistentes redundantes do overlay e codigo exclusivo delas, mantendo feedback do laco em andamento e hexagonos canonicos.",
+    "riscos": [
+      "Efeito de sincronizacao de stops sobrescrever criacao local ou restaurar grupo desfeito.",
+      "Aplicar trilho duplicar grupo que o laco ja confirmou.",
+      "Desfazer/limpar em Agrupar atuarem apenas na previa e divergirem do roteiro salvo.",
+      "Falha de autosave nao pode ser apresentada como salvamento confirmado."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Proxima fatia ampla foi dividida por entregas verificaveis: esta tarefa trata apenas laço confirmado e sua coerencia com desfazer/limpar em Agrupar. Sete arquivos mantidos G; reutiliza acoes neutras e autosave, sem novo historico, schema ou dependencia. Tracado ainda exige Aplicar; remover essa etapa, desordenar e implementar historico completo pertencem aos recortes seguintes. Novo risco nomeado para suite completa: mudanca no autosave compartilhado (aviso/retry aprovado pelo mantenedor) e em eventos de overlay usados pelo tracado. Rodar tipos, lint, testes globais e build pelo Mentor antes da entrega.",
+    "versao": 2,
+    "pedido_original": "prossiga para a proxima",
+    "solucao_sugerida": null,
+    "problema_canonico": "Manipulacao direta com fonte unica de verdade e confirmacao transacional por gesto.",
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Dividir fatia ampla em entregas de laco e edicao de trilho/checkpoints."
+      },
+      {
+        "adr": "ADR-013",
+        "aplicacao": "Mocks/fixtures sem rede externa."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "SET_NEUTRAL_GESTURE_GROUPS e DISSOLVE_STOP em builder.ts",
+        "LassoGroup, gestureLasso e projection nearestEdge",
+        "autosave e avisos de persistencia de MapPage",
+        "mocks de GestureRouteOverlay/MapPage e testes do builder",
+        "docs-mentor/padroes-de-stack/react.md",
+        "docs-mentor/padroes-de-stack/leaflet.md",
+        "docs-mentor/padroes-de-stack/vitest.md"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Ondas e plano individual",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Estados e ciclo de ferramentas",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "ADRs e reuso",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Manipulacao direta acessivel",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Eventos de gesto e regressao de estado",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "M: incerteza moderada, raciocinio moderado, acoplamento alto entre overlay/reducer/autosave e validacao moderada.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "G (7 arquivos): incerteza moderada, raciocinio moderado, acoplamento alto e validacao alta por cancelamento e persistencia.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "testes_automatizados",
+      "o_teste_cobre": "Gates finais tipos/lint/testes/build APROVADOS apos limpeza visual. Overlay cobre confirmacao/cancelamento/ponteiros/IDs e feedback temporal por frame sem decoracao persistente; pagina cobre autosave/remocao/reabertura/erro e retry; builder cobre preservacao de sequenciados/trilho. Aviso Grupo criado comprovado apos laco e painel; hook existente cobre autodismiss e erro de armazenamento tem prioridade visual.",
+      "por_que_nao_basta": "Mocks nao atestam gesto fisico/Leaflet no aparelho; smoke consultivo sera apresentado com prefix do worktree real.",
+      "roteiro": "npm --prefix /home/thiagorod/repositorios/meus/eu-roteirizo-wt/codex/bg-099 run dev. Desenhar dois grupos sem Aplicar; alternar para Mover; aguardar autosave e reabrir; remover ultimo/limpar neutros sem tocar paradas/trilho. Edicao aberta deve ser preservada."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "React/reducer (MIT): estado canonico e eventos discretos.",
+        "Leaflet (BSD-2-Clause): mapa/projecao ja adotados."
+      ],
+      "motivo_descarte": "Nao descartados, reutilizados. Nova biblioteca de estado nao elimina necessidade de contrato entre gesto e roteiro.",
+      "o_que_resta_construir": "Callbacks transacionais por laço e remocao neutra na integracao existente, com regressao de persistencia."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Laco, acoes neutras, dissolucao e autosave ja implementados.",
+      "custo_estimado": "G pela integracao e validacao, sem servicos pagos ou nova dependencia.",
+      "dependencias_ou_infra": "React, Leaflet, Vitest existentes.",
+      "tempo_substituido": "Sem motor proprio proposto ou semanas de infraestrutura novas: reaproveitar o fluxo atual."
+    },
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manter confirmacao explicita por Aplicar",
+        "pegaria_o_caso": "Nao elimina o atrito relatado.",
+        "custo": "Baixo, mas conserva o defeito de experiencia."
+      },
+      {
+        "pratica": "Confirmacao transacional por gesto com estado canonico",
+        "pegaria_o_caso": "Sim: laço valido confirma grupo e autosave reutiliza roteiro.",
+        "custo": "Integracao e regressao dos eventos e controles existentes."
+      }
+    ]
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "31/10/26 18:06",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [14 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:878950) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "31/10/26 19:38",
+      "commit_execucao": "684daad01a755735844bb2fb8b7c6d2816daa1a0",
+      "arvore_hash": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-099-testes-1793486312231.log",
+      "chave_cache": "562fd9f1b1485bd4a963233925b6be15c8243e589de3215a78b075b43a0dcbcd",
+      "digest_insumos": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "31/10/26 19:37",
+      "commit_execucao": "684daad01a755735844bb2fb8b7c6d2816daa1a0",
+      "arvore_hash": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-099-tipos-1793486227303.log",
+      "chave_cache": "68d42fa5f66b801ac77801c424fe934dcf9a6bc272a0b3b8179c65a8c27bdfda",
+      "digest_insumos": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "31/10/26 19:37",
+      "commit_execucao": "684daad01a755735844bb2fb8b7c6d2816daa1a0",
+      "arvore_hash": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-099-lint-1793486258523.log",
+      "chave_cache": "03cc5adb4a73724f9dfd8a53dc7ea195cb1e5b387470eafd7d98dc2429149cb9",
+      "digest_insumos": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "31/10/26 19:38",
+      "commit_execucao": "684daad01a755735844bb2fb8b7c6d2816daa1a0",
+      "arvore_hash": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-099-build-1793486332200.log",
+      "chave_cache": "fd97d438bce6dfb5c92450b6b798db102baba781cf741a4ea39cd17377276261",
+      "digest_insumos": "f63d32c5156ec056d23bb95774c4edc56e5abad3",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "O mantenedor respondeu validado apos a entrega atualizada: agrupamento imediato, retirada das decoracoes persistentes e card temporario Grupo criado. Confirmacao geral no chat, sem detalhamento de aparelho ou passos adicionais.",
+      "executado_em": "31/10/26 19:40",
+      "commit_execucao": "684daad01a755735844bb2fb8b7c6d2816daa1a0",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "classe": 4,
+      "descricao": "Laco exigia Aplicar e controles removiam apenas estado local; resolvido pela fonte canonica. Premissa de aviso de autosave existente refutada; aviso/retry incluidos com aprovacao explicita.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-099"
+    },
+    {
+      "classe": 1,
+      "descricao": "npm ci reportou 34 vulnerabilidades (3 baixas, 25 moderadas, 6 altas), mesmas ja informadas na tarefa anterior; sem alteracao de dependencias.",
+      "destino": "descartado",
+      "ref": "Correcao de dependencias fora do recorte aprovado de agrupamento; aviso mantido, sem declarar vulnerabilidades corrigidas."
+    }
+  ],
+  "validacao": "aprovado",
+  "validado_em": "31/10/26 19:40",
+  "validacao_motivo": "O mantenedor respondeu validado apos a entrega atualizada: agrupamento imediato, retirada das decoracoes persistentes e card temporario Grupo criado. Confirmacao geral no chat, sem detalhamento de aparelho ou passos adicionais.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-31--19h44--TASK-BG-099--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "31/10/26 19:39",
+    "commit_base": "684daad01a755735844bb2fb8b7c6d2816daa1a0",
+    "digest_do_codigo": "51f26bf055f5912a9298233eea3e23b1417d9b73a2f9029443f45ce05698539b",
+    "duracao_ms": 4040,
+    "linhas_adicionadas": 533,
+    "arquivos": [
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/__tests__/pages/MapPage.test.tsx",
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/components/map/MapToast.tsx",
+      "src/constants/uiLabels.ts",
+      "src/pages/MapPage.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Revisao leve da mesma sessao dos sete arquivos do plano da TASK-BG-099. Mantida revisao de callbacks/estado canonico/autosave e controles de neutros. Pedido adicional conferido: removidos ramo de pintura persistente de poligonos/capsulas/linhas de centroides, lista inferior Grupo N, paleta exclusiva e reconstrucao sintetica de poligonos; nao foram apenas ocultados por flag. ColorIndex passa a ser atribuido pelo reducer existente. Dados reais de polygon/center/ancora/ID preservados no contrato usado por captura e persistencia; Badge permanece usado pelo contador lateral de enderecos restantes. Eliminados harness de teste e mocks de canvas sem consumidores, assertions visuais antigas substituidas por regressao por frame. Stroke existe somente durante lasso e limpa ao concluir (inclusive curto), cancelar ou mudar ferramenta; teste tambem confere modo rail sem decoracoes persistentes. Prova por mutacao de badge persistente detectada pelos dois casos. Reuso de acoes e renderer canonico sem esquema, dependencia ou geometria nova; tipagem e bordas de eventos/cancelamento verificadas. Sem nova rede, dados pessoais ou logs com dados brutos (RNF20/21); erro de autosave usa aviso generico. React Router tem dispensa registrada, sem alteracao de navegacao. Sem achados concretos remanescentes; limites: Leaflet/canvas simulados nos testes e smoke humano atualizado pendente; nao e REV independente. Acrescentado MapToast.tsx ao escopo: className opcional via cn reaproveita componente e preserva posicao classica; em gestos fica abaixo da instrucao e acima do canvas. Feedback Grupo criado reutiliza o mesmo hook de 2600 ms e aparece no laco e painel, sem afirmar persistencia. Falha de save tem prioridade visual, conferida na integracao; timeout reutiliza testes existentes de useTransientMessage. Estado local renomeado mapNotice para refletir seus consumidores, sem copia ou codigo morto. Nenhum achado adicional concreto.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Agrupamento por laco confirma grupo neutro sem Aplicar; remocao e limpeza de neutros atualizam roteiro; aviso de autosave com retry aprovado. Todos os gates finais passaram e revisao leve registrada.",
+    "aprendizados": [
+      "Grupos confirmados podem derivar do roteiro sem estado local concorrente no overlay.",
+      "Autosave anterior tinha apenas console DEV: aviso visivel foi incluido com aprovacao explicita.",
+      "Crypto.randomUUID introduziria requisito de contexto seguro em teste por HTTP local; timestamp+contador evita essa dependencia."
+    ],
+    "limites_conhecidos": [
+      "Validacao humana atualizada pendente; canvas/mapa simulados nos testes.",
+      "Tracar ainda exige Aplicar; zoom, cruzamentos, retirada de sequencia e historico completo ficam em recortes posteriores.",
+      "Autosave continua usando debounce existente; encerramento imediato antes da gravacao nao foi alterado."
+    ]
+  }
+}

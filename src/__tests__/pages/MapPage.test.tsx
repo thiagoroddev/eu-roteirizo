@@ -9,10 +9,58 @@ import type { InteractionState, MarkerModel } from "../../utils/markers/markerMo
 import { driveLegLabel } from "../../utils/markers/roteiroModels";
 import { haversine } from "../../utils/routing/geo";
 import { DeliverySettingsProvider, useDeliverySettings } from "../../contexts/DeliverySettingsContext";
+import type { GestureRouteOverlayProps } from "../../components/map/GestureRouteOverlay";
 import { squareGraph } from "../utils/routing/__fixtures__/syntheticGraph";
 
 vi.mock("../../components/map/GestureRouteOverlay", () => ({
-  GestureRouteOverlay: ({ onSubModeChange }: { onSubModeChange: (mode: string) => void }) => <button onClick={() => onSubModeChange("pan")}>stub-gesture-pan</button>,
+  GestureRouteOverlay: ({ onSubModeChange, onCreateGroup, onRemoveGroups, onApplyStops, points, stops }: GestureRouteOverlayProps) => {
+    const create = (index: number) => {
+      const point = points[index]!;
+      onCreateGroup({
+        id: `lasso_${index}`,
+        pointIds: [point.id],
+        center: point,
+        vehicleStop: point,
+        colorIndex: index,
+        polygon: [
+          { lat: point.lat, lng: point.lng },
+          { lat: point.lat + 0.0001, lng: point.lng },
+          { lat: point.lat, lng: point.lng + 0.0001 },
+        ],
+      });
+    };
+    return (
+      <>
+        <button onClick={() => onSubModeChange?.("pan")}>stub-gesture-pan</button>
+        <button onClick={() => create(0)}>stub-lasso-first</button>
+        <button onClick={() => create(1)}>stub-lasso-second</button>
+        <button onClick={() => onRemoveGroups([stops.at(-1)!.id])}>stub-lasso-undo</button>
+        <button onClick={() => onRemoveGroups(stops.map((stop) => stop.id))}>stub-lasso-clear</button>
+        <button
+          onClick={() => {
+            const group = stops.find((stop) => stop.id === "stop_lasso_0")!;
+            onApplyStops(
+              [
+                {
+                  groupId: "lasso_0",
+                  pointIds: group.pointIds,
+                  seedPointId: group.pointIds[0],
+                  vehicleStop: group.vehicleStop,
+                  order: 1,
+                  radiusMeters: group.radiusMeters,
+                  capturedAtEdge: { from: 1, to: 2, segmentIndex: 0 },
+                },
+              ],
+              [],
+              [{ from: 1, to: 2 }]
+            );
+          }}
+        >
+          stub-apply-rail
+        </button>
+      </>
+    );
+  },
 }));
 
 // routeStorage (RF-008) is mocked so the tests CONTROL what is persisted:
@@ -23,13 +71,14 @@ const { routeStorageState } = vi.hoisted(() => ({
     saveCalls: [] as PlannedRoute[],
     saveSummaryCalls: [] as { manifestId: string; routeName: string; summary: import("../../types/routing").RoteiroSummary }[],
     deleteCalls: 0,
+    failSave: false,
   },
 }));
 vi.mock("../../services/routeStorage", () => ({
   getRoteiro: vi.fn(() => Promise.resolve(routeStorageState.saved)),
   saveRoteiro: vi.fn((_manifestId: string, _routeName: string, route: PlannedRoute) => {
     routeStorageState.saveCalls.push(route);
-    return Promise.resolve({ status: "saved" as const });
+    return Promise.resolve(routeStorageState.failSave ? { status: "error" as const, reason: "storage-unavailable" as const } : { status: "saved" as const });
   }),
   saveRoteiroSummary: vi.fn((manifestId: string, routeName: string, summary: import("../../types/routing").RoteiroSummary) => {
     routeStorageState.saveSummaryCalls.push({ manifestId, routeName, summary });
@@ -303,6 +352,7 @@ describe("MapPage (focus screen)", () => {
     routeStorageState.saveCalls = [];
     routeStorageState.saveSummaryCalls = [];
     routeStorageState.deleteCalls = 0;
+    routeStorageState.failSave = false;
   });
 
   it("loads the manifest from the URL and renders the CONTROLLED map", () => {
@@ -1010,6 +1060,7 @@ describe("MapPage (focus screen)", () => {
       fireEvent.click(screen.getByRole("button", { name: "stub-gesture-pan" }));
       fireEvent.click(screen.getByRole("button", { name: "stub-second-point-tap" }));
       fireEvent.click(screen.getByRole("button", { name: "Agrupar" }));
+      expect(screen.getByText("Grupo criado")).toBeInTheDocument();
       await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(2));
       const saved = routeStorageState.saveCalls.at(-1)!;
       expect(saved.gestureRailPath).toEqual(railPath);
@@ -1027,6 +1078,103 @@ describe("MapPage (focus screen)", () => {
       await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops.every((stop) => stop.pendingSequence && stop.order === 0)).toBe(true));
       expect(routeStorageState.saveCalls.at(-1)?.gestureRailPath).toEqual(railPath);
       expect(screen.getByRole("button", { name: "Editar grupo" })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["clear", "apply", "retry"])("saves lasso group without Apply and preserves route (%s)", async (action) => {
+    uploaderState.routes = { "A-1": rowsThreePoints };
+    roadGraphState.graph = squareGraph;
+    routeStorageState.saved = { ...savedRoute([{ ...P2, pointIds: ["addr:gama|30"] }]), gestureRailPath: [{ from: 1, to: 2 }] };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ routingMethod: "gestures" }), setItem: vi.fn() });
+    try {
+      render(
+        <DeliverySettingsProvider>
+          <MemoryRouter initialEntries={["/mapa?romaneio=hash-1&rota=A-1&modo=roteiro"]}>
+            <Routes>
+              <Route path="/mapa" element={<MapPage />} />
+            </Routes>
+          </MemoryRouter>
+        </DeliverySettingsProvider>
+      );
+      await waitFor(() => expect(screen.getByTestId("route-map-stub").getAttribute("data-models-summary")).toContain("stop"));
+      fireEvent.click(screen.getByRole("button", { name: "stub-map-ready" }));
+      routeStorageState.failSave = action === "retry";
+      fireEvent.click(screen.getByRole("button", { name: "stub-lasso-first" }));
+      expect(screen.getByText("Grupo criado")).toBeInTheDocument();
+      await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(2));
+      expect(routeStorageState.saveCalls.at(-1)?.stops.find((stop) => stop.id === "stop_lasso_0")).toMatchObject({ pendingSequence: true, order: 0, colorIndex: 0 });
+      if (action === "retry") {
+        expect(await screen.findByText(UI_LABELS.MAP_PANEL.SAVE_FAILED)).toBeInTheDocument();
+        expect(screen.queryByText(UI_LABELS.GESTURE_ROUTING.GROUP_CREATED)).not.toBeInTheDocument();
+        routeStorageState.failSave = false;
+        fireEvent.click(screen.getByRole("button", { name: UI_LABELS.ROUTING.RETRY }));
+        await waitFor(() => expect(screen.queryByText(UI_LABELS.MAP_PANEL.SAVE_FAILED)).not.toBeInTheDocument());
+      } else if (action === "apply") {
+        fireEvent.click(screen.getByRole("button", { name: "stub-apply-rail" }));
+        await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops.find((stop) => stop.id === "stop_lasso_0")?.pendingSequence).not.toBe(true));
+        expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(2);
+      } else {
+        fireEvent.click(screen.getByRole("button", { name: "stub-lasso-second" }));
+        await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(3));
+        fireEvent.click(screen.getByRole("button", { name: "stub-lasso-undo" }));
+        await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(2));
+        fireEvent.click(screen.getByRole("button", { name: "stub-lasso-clear" }));
+        await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(1));
+        expect(routeStorageState.saveCalls.at(-1)?.stops[0]).toMatchObject({ id: P2.id, order: 1 });
+        expect(routeStorageState.saveCalls.at(-1)?.gestureRailPath).toEqual([{ from: 1, to: 2 }]);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("preserves lasso and panel groups after reopening the saved route", async () => {
+    uploaderState.routes = { "A-1": rowsThreePoints };
+    roadGraphState.graph = squareGraph;
+    routeStorageState.saved = savedRoute([{ ...P2, order: 0, pendingSequence: true }]);
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ routingMethod: "gestures" }), setItem: vi.fn() });
+    const page = () => (
+      <DeliverySettingsProvider>
+        <MemoryRouter initialEntries={["/mapa?romaneio=hash-1&rota=A-1&modo=roteiro"]}>
+          <Routes>
+            <Route path="/mapa" element={<MapPage />} />
+          </Routes>
+        </MemoryRouter>
+      </DeliverySettingsProvider>
+    );
+    try {
+      const first = render(page());
+      await waitFor(() => expect(screen.getByTestId("route-map-stub").getAttribute("data-models-summary")).toContain("stop"));
+      fireEvent.click(screen.getByRole("button", { name: "stub-map-ready" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-lasso-first" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-lasso-second" }));
+      await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(3));
+      const saved = routeStorageState.saveCalls.at(-1)!;
+      expect(saved.stops.map((stop) => stop.id)).toEqual(expect.arrayContaining([P2.id, "stop_lasso_0", "stop_lasso_1"]));
+      expect(saved.stops.every((stop) => stop.pendingSequence && stop.order === 0)).toBe(true);
+      routeStorageState.saved = saved;
+      first.unmount();
+      render(page());
+      await waitFor(() =>
+        expect(
+          screen
+            .getByTestId("route-map-stub")
+            .getAttribute("data-models-summary")
+            ?.split(",")
+            .filter((model) => model.startsWith("stop"))
+        ).toHaveLength(3)
+      );
+      expect(screen.getByTestId("route-map-stub")).toHaveAttribute("data-vehicle-route", "none");
+      fireEvent.click(screen.getByRole("button", { name: "stub-map-ready" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-gesture-pan" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-first-point-tap" }));
+      fireEvent.click(screen.getByRole("button", { name: "Editar grupo" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-lasso-first" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-lasso-clear" }));
+      expect(screen.getByText("Grupo (rascunho)")).toBeInTheDocument();
+      expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.FINISH_EDIT)).toBeInTheDocument();
     } finally {
       vi.unstubAllGlobals();
     }
