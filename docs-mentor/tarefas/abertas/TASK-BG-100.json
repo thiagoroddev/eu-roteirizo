@@ -1,0 +1,160 @@
+{
+  "id": "TASK-BG-100",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Permitir zoom em Agrupar e Tracar por roda, controles e pinca, com arraste do botao direito para mover mapa sem desenhar",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "31/10/26 19:55",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/constants/uiLabels.ts",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Em Agrupar e Tracar, roda e controles +/− mudam zoom sem trocar ferramenta e sem alterar grupos, inicio ou caminho aplicado.",
+        "teste": "GestureRouteOverlay.test.tsx > drawing modes keep zoom controls active; prova local real de roda e controles alterando getZoom"
+      },
+      {
+        "texto": "Pinça altera zoom sem confirmar laço, definir inicio ou capturar parada acidental; ao terminar a navegacao um dedo sozinho nao retoma desenho sem novo gesto.",
+        "teste": "GestureRouteOverlay.test.tsx > pinch suspends drawing until all pointers end; prova local real de touchZoom com dois pontos"
+      },
+      {
+        "texto": "Botao direito pressionado permite arrastar mapa, com roda de zoom disponivel, sem desenhar; soltar ou cancelar encerra; esquerda continua desenhando e Mover continua navegando.",
+        "teste": "GestureRouteOverlay.test.tsx > right-button drag pans without drawing; prova local real de getCenter e getZoom"
+      },
+      {
+        "texto": "Mudanca de zoom/pan interrompe feedback de laco incompleto e preserva roteiro ja confirmado e estado estavel do trilho; sem segmentos ligando coordenadas de escalas diferentes.",
+        "teste": "GestureRouteOverlay.test.tsx > viewport navigation cannot commit or extend a stroke"
+      },
+      {
+        "texto": "Desmontar/restaurar ferramenta respeita estados originais dos handlers (inclusive doubleClickZoom falso), sem listeners ou captura presos.",
+        "teste": "GestureRouteOverlay.test.tsx > restores original Leaflet handler state on cleanup"
+      }
+    ],
+    "impacto": "No metodo gestos, Agrupar/Tracar permitem zoom por roda/controles/pinca e deslocamento com botao direito pressionado, sem criar grupos/ordem/tracado por navegacao. Classico, persistencia e algoritmo de rotas preservados.",
+    "riscos": [
+      "Canvas irmao do container Leaflet nao entrega eventos nativos ao mapa.",
+      "Pinça pode confirmar laço ou avancar trilho ao voltar a um dedo.",
+      "Primeiro toque de uma pinça pode definir inicio indevidamente.",
+      "Zoom muda a projecao e pode ligar pontos de tela de escalas diferentes.",
+      "Restauracao cega de handlers reativa doubleClickZoom originalmente desabilitado.",
+      "Botao direito pode abrir menu contextual, iniciar desenho ou ficar preso apos pointercancel."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pedido especifico de zoom e arraste direito, tres arquivos mantidos previstos; M/alta pela arbitragem e prova real de eventos. Reutilizar Leaflet e ReactDOM existentes, sem nova biblioteca ou script permanente de testes. Nao incluir esquinas, historico, retirada de sequencia ou schema. Se descoberta exigir novo modulo ou modificar o contrato de RouteMap, reapresentar escopo antes de ampliar.",
+    "versao": 2,
+    "pedido_original": "prossiga pra proxima, a de zomm não possível; o botão direito deve permidir mover a tela se pressionado, alé de permitir zoom.",
+    "solucao_sugerida": null,
+    "problema_canonico": "Arbitragem de gestos de desenho e navegacao (pointer capture, propagacao DOM e handlers Leaflet).",
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-013",
+        "aplicacao": "Testes locais sem tiles/rede externos; fixture e browser harness local."
+      },
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Entrega coesa de navegacao dentro das ferramentas; nao agrupar com solver ou outras fatias."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "Leaflet scrollWheelZoom/touchZoom, zoomControl e panBy",
+        "ReactDOM createPortal ja disponivel",
+        "GestureRouteOverlay activePointers/stroke/cursor e cancelamento",
+        "Testes e mocks de canvas existentes",
+        "docs-mentor/padroes-de-stack/leaflet.md",
+        "docs-mentor/padroes-de-stack/react.md",
+        "docs-mentor/padroes-de-stack/vitest.md",
+        "Puppeteer/Chrome ja instalados para prova local sem pacote novo"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano individual e criterio discriminatorio",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Interacoes e preservacao dos controles",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "ADRs e padroes",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Arbitragem e acessibilidade",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Eventos reais e regressao deterministica",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "M: incerteza moderada sobre eventos nativos, raciocinio moderado, acoplamento moderado, validacao alta (dominante).",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "M (3 arquivos previstos): incerteza moderada, raciocinio moderado, acoplamento moderado, validacao alta por pinça/roda/captura no browser e celular.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "testes_automatizados",
+      "o_teste_cobre": "Unitarios de estados de handlers, cancelamento/suspensao e retorno de ponteiros; prova em browser real de getZoom/getCenter com roda, controles, dois toques e botao direito, sem mutar roteiro.",
+      "por_que_nao_basta": "Emulacao Chromium nao certifica todos os navegadores/aparelhos; orientar smoke em Samsung M35. Mocks enable() isolados nao provam encaminhamento DOM.",
+      "roteiro": "Agrupar e Tracar: roda e +/− mudam zoom; pinça aproxima/afasta sem criar grupo/inicio/ordem; direito pressionado move mapa, inclusive com roda, e soltar/cancelar encerra navegacao. Preservar grupos/tracado aplicado e retomar desenho com novo gesto."
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "pendente",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
