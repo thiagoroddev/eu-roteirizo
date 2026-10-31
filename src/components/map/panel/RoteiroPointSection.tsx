@@ -41,6 +41,8 @@ export interface StopOption {
  * pattern — no state-syncing effect).
  */
 interface Props {
+  /** Group without assigning a vehicle visit order (gesture method). */
+  groupOnly?: boolean;
   /** The point, adapted to the Original panel vocabulary (pointToStopItemData). */
   item: StopItemData;
   /** Whether the card's detail is open in the panel body. */
@@ -77,6 +79,7 @@ interface Props {
 
 export const RoteiroPointSection = ({
   item,
+  groupOnly = false,
   expanded,
   onTapCard,
   suggestedOrder,
@@ -127,7 +130,7 @@ export const RoteiroPointSection = ({
       >
         {/* No local pt: the label's breathing room is PanelSection's pb-1 now
             (REF-016) — per-component compensations are exactly what drifted. */}
-        <p className="px-4 text-xs text-muted-foreground">{UI_LABELS.MAP_PANEL.ROTEIRO_NO_STOP_YET}</p>
+        <p className="px-4 text-xs text-muted-foreground">{groupOnly ? POINT.NO_GROUP_YET : UI_LABELS.MAP_PANEL.ROTEIRO_NO_STOP_YET}</p>
         {/* Highlighted by default — it IS the selected address (RF-006.4.13).
             pb-2 like every other section's last block: without it the highlighted
             row sat flush on the next section's divider. */}
@@ -167,17 +170,17 @@ export const RoteiroPointSection = ({
           line (smoke 15/07 — beside the label it truncated with the
           "(linha reta)" suffix). */}
       <PanelSection
-        label={UI_LABELS.MAP_PANEL.SECTION_SUGGESTED}
+        label={groupOnly ? POINT.GROUP_PREVIEW : UI_LABELS.MAP_PANEL.SECTION_SUGGESTED}
         actions={
           <>
             {/* Beside the section label (smoke 15/07) — opens the target POPUP. */}
             {stopOptions.length > 0 && (
               <Button type="button" variant="outline" size="sm" data-vaul-no-drag onClick={() => setIncorporating(true)}>
-                {POINT.INCORPORATE_OTHER}
+                {groupOnly ? POINT.GROUP_INCORPORATE : POINT.INCORPORATE_OTHER}
               </Button>
             )}
-            <Button type="button" size="sm" data-vaul-no-drag onClick={() => onCreateStop(chosenOrder)}>
-              {POINT.CREATE_STOP}
+            <Button type="button" size="sm" data-vaul-no-drag onClick={() => onCreateStop(groupOnly ? undefined : chosenOrder)}>
+              {groupOnly ? POINT.GROUP : POINT.CREATE_STOP}
             </Button>
           </>
         }
@@ -189,10 +192,10 @@ export const RoteiroPointSection = ({
             <span className="sr-only">{POINT.VEHICLE_QUALIFIER}</span>
           </p>
         )}
-        <PanelTitle stopNumber={String(chosenOrder)} neighborhoods={suggestedPlace.neighborhoods} zipcodes={suggestedPlace.zipcodes} metrics={suggestedMetrics} />
+        <PanelTitle stopNumber={groupOnly ? "Grupo" : String(chosenOrder)} neighborhoods={suggestedPlace.neighborhoods} zipcodes={suggestedPlace.zipcodes} metrics={suggestedMetrics} />
 
         {/* Position picker when there are previous stops (TASK-RF-035) */}
-        {stopsCount > 0 && (
+        {!groupOnly && stopsCount > 0 && (
           <div className="flex items-center justify-between gap-2 px-4 pb-2">
             <label htmlFor="insert-position-select" className="text-xs text-muted-foreground whitespace-nowrap">
               {POINT.INSERT_POSITION_LABEL}
@@ -226,12 +229,12 @@ export const RoteiroPointSection = ({
       <Dialog open={incorporating} onOpenChange={setIncorporating}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>{POINT.INCORPORATE_OTHER}</DialogTitle>
-            <DialogDescription>{POINT.INCORPORATE_HINT}</DialogDescription>
+            <DialogTitle>{groupOnly ? POINT.GROUP_INCORPORATE : POINT.INCORPORATE_OTHER}</DialogTitle>
+            <DialogDescription>{groupOnly ? POINT.GROUP_INCORPORATE_HINT : POINT.INCORPORATE_HINT}</DialogDescription>
           </DialogHeader>
           {targetStopId !== null && (
             <select
-              aria-label={POINT.TARGET_STOP_ARIA}
+              aria-label={groupOnly ? POINT.GROUP_TARGET_ARIA : POINT.TARGET_STOP_ARIA}
               className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={targetStopId}
               onChange={(event) => setTargetStopId(event.target.value)}
@@ -243,7 +246,7 @@ export const RoteiroPointSection = ({
               ))}
             </select>
           )}
-          {target?.far && <p className="text-xs font-medium text-destructive">{POINT.FAR_FROM_STOP}</p>}
+          {target?.far && <p className="text-xs font-medium text-destructive">{groupOnly ? POINT.GROUP_FAR : POINT.FAR_FROM_STOP}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setIncorporating(false)}>
               {POINT.CANCEL}

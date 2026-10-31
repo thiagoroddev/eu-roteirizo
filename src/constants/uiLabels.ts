@@ -211,6 +211,9 @@ export const UI_LABELS = {
     // FICARIA a partir do endereço que o usuário tocou — qualquer endereço
     // tocado vira a prévia; "sugerida" prometia uma escolha do app.
     SECTION_SUGGESTED: "Prévia de parada",
+    GROUP_LABEL: "Grupo",
+    PREV_GROUP_STOP: "Grupo ou parada anterior",
+    NEXT_GROUP_STOP: "Próximo grupo ou parada",
     VIEW_FULL_LIST: "Ver parada", // rev. 15/07 (era "Ver lista completa")
     HIDE_FULL_LIST: "Esconder lista",
     VIEW_ON_MAP: "Ver no mapa",
@@ -236,6 +239,8 @@ export const UI_LABELS = {
       EXPORT_ROUTE_ARIA: "Exportar roteiro em arquivo JSON",
       STAT_ADDRESSES: "Endereços",
       STAT_PACKAGES: "Pacotes",
+      STAT_GROUPS_STOPS: "Grupos / paradas",
+      SECTION_GROUPS_STOPS: (count: number) => `${count} ${count === 1 ? "grupo ou parada" : "grupos / paradas"}`,
       STAT_STOPS: "Paradas",
       /** "29/76" — atribuídos/total. */
       STAT_COUNT: (done: number, total: number) => `${done}/${total}`,
@@ -275,6 +280,8 @@ export const UI_LABELS = {
       /** Ícone que marca o endereço que É o início (fluxo "Partir deste endereço"). */
       START_BADGE_ARIA: "Ponto inicial da rota",
       RESET_ROUTE: "Recomeçar",
+      RESET_GROUPS_ARIA: "Recomeçar construção do roteiro e apagar todos os grupos e paradas",
+      RESET_GROUPS_DESC: "Todos os grupos e paradas criados serão apagados do rascunho. O ponto de partida será mantido.",
       RESET_ROUTE_ARIA: "Recomeçar construção do roteiro e apagar todas as paradas",
       RESET_ROUTE_DIALOG_TITLE: "Recomeçar roteiro?",
       RESET_ROUTE_DIALOG_DESC: "Todas as paradas criadas serão apagadas do rascunho. O ponto de partida será mantido.",
@@ -282,6 +289,7 @@ export const UI_LABELS = {
       RESET_ROUTE_CANCEL: "Cancelar",
     },
     // Linha de estado do rascunho: sempre diz O QUE FAZER agora (feedback 08/07).
+    ROTEIRO_STATE_GROUPING: "Toque num endereço no mapa para agrupar ou use o desenho.",
     ROTEIRO_STATE_BUILDING: "Toque num endereço no mapa para criar uma parada.",
     ROTEIRO_STATE_COMPLETE: "Todos os endereços atribuídos.",
     // Aviso do endereço livre — vive na seção "Endereço selecionado" (rev. 08/07).
@@ -290,6 +298,10 @@ export const UI_LABELS = {
     ORDINAL: (n: number) => `${n}º`,
     // Parada firmada selecionada (RF-006.4.2 — antecipação parcial da .6, fluxo §9).
     ROTEIRO_STOP: {
+      GROUP_SUMMARY: "Resumo do grupo",
+      GROUP_EDIT: "Editar grupo",
+      GROUP_DELETE: "Deletar grupo",
+      GROUP_VIEW: "Ver grupo",
       EDIT: "Editar parada",
       /** Atalho na row da parada do veículo (RF-006.18): reabre a parada como
           rascunho (mesmo destino do "Editar parada"), já pronto p/ mover o carro. */
@@ -331,6 +343,13 @@ export const UI_LABELS = {
     // Ponto livre selecionado (tela 8 — TASK-RF-006.4/.4.1, fluxo §9).
     ROTEIRO_POINT: {
       CREATE_STOP: "Criar parada",
+      GROUP: "Agrupar",
+      GROUP_PREVIEW: "Prévia de grupo",
+      GROUP_INCORPORATE: "Incorporar em grupo ou parada",
+      GROUP_INCORPORATE_HINT: "Escolha o grupo ou a parada que receberá este endereço.",
+      GROUP_TARGET_ARIA: "Grupo ou parada de destino",
+      GROUP_FAR: "Este endereço fica longe da âncora escolhida. Pode incorporar mesmo assim — só confira a caminhada.",
+      NO_GROUP_YET: "Este endereço ainda não pertence a nenhum grupo ou parada.",
       INSERT_POSITION_LABEL: "Posição da parada",
       INSERT_POSITION_OPTION: (order: number, isLast: boolean) => (order === 1 ? "1 — No início" : isLast ? `${order} — Ao final` : `${order} — Após Parada ${order - 1}`),
       // O destino é escolhido num POPUP aberto pelo botão (rev. 15/07 — era select inline).
@@ -348,8 +367,15 @@ export const UI_LABELS = {
       FAR_FROM_STOP: "Este endereço fica longe da âncora da parada escolhida. Pode incorporar mesmo assim — só confira a caminhada.",
     },
     // Edição de parada (tela 9 — TASK-RF-006.4/.4.1, fluxo §4/§8).
+    MODE_GROUP_DRAFT: "Edição de grupo",
     MODE_DRAFT: "Edição de parada",
     ROTEIRO_DRAFT: {
+      GROUP_TITLE: "Grupo (rascunho)",
+      GROUP_SAVE: "Salvar grupo",
+      GROUP_CHOSEN: "Endereços do grupo",
+      GROUP_FAR_WARNING: "Há endereço escolhido longe da âncora — a caminhada deste grupo pode ser maior.",
+      GROUP_EMPTY_HINT: "Escolha ao menos um endereço para salvar o grupo.",
+      ADD_TO_GROUP: "Adicionar a este grupo",
       TITLE: (n: number) => `Parada ${n} (rascunho)`,
       // O toque no mapa NÃO adiciona/remove mais (RF-006.4.9): raio + lista ±.
       TAP_HINT: "Ajuste o raio ou use os botões +/− da lista para escolher os endereços.",

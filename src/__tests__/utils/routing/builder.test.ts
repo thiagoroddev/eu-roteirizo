@@ -44,6 +44,15 @@ const openDraftOnA = (state: RouteBuilderState): RouteBuilderState => run(state,
 /** Builds a committed stop over a+b, leaving c/d/e free. */
 const withStopAB = (state: RouteBuilderState): RouteBuilderState => run(openDraftOnA(state), { type: "TOGGLE_DRAFT_POINT", pointId: "b" }, { type: "COMMIT_STOP" });
 
+it("preserves neutral group metadata when editing and moving anchor", () => {
+  const polygon = [a, b, c].map(({ lat, lng }) => ({ lat, lng }));
+  const group: RouteStop = { id: "group_a", pointIds: [a.id, b.id], vehicleStop: a, radiusMeters: 30, pendingSequence: true, order: 0, colorIndex: 4, polygon };
+  const before = { ...initial(), stops: [group], gestureRailPath: [{ from: 1, to: 2 }] };
+  const after = run(before, { type: "REOPEN_STOP", stopId: group.id }, { type: "REVERSE_DRAFT_ORDER" }, { type: "MOVE_VEHICLE_STOP", position: c }, { type: "COMMIT_STOP" });
+  expect(after.stops[0]).toMatchObject({ id: group.id, pendingSequence: true, order: 0, colorIndex: 4, polygon, vehicleStop: { lat: c.lat, lng: c.lng }, reversed: true });
+  expect(after.gestureRailPath).toEqual(before.gestureRailPath);
+});
+
 describe("createInitialBuilderState", () => {
   it("pins identity from init and starts empty with the default config", () => {
     const state = initial();

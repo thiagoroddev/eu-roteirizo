@@ -1,0 +1,390 @@
+{
+  "id": "TASK-BG-098",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "No modo gestos, desenhar percurso veicular nas ruas somente com tracado verde aplicado, sem gerar caminho ao agrupar",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "XG"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "31/10/26 14:37",
+  "iniciada_em": "31/10/26 14:59",
+  "commit_base": "60e4c1c603bc5acf14cda3eb714c70ceb78db81d",
+  "concluida_em": "31/10/26 17:55",
+  "plano": {
+    "muda": [
+      "src/pages/MapPage.tsx",
+      "src/components/map/panel/RoteiroPointSection.tsx",
+      "src/constants/uiLabels.ts",
+      "src/__tests__/pages/MapPage.test.tsx",
+      "src/__tests__/components/map/panel/RoteiroPointSection.test.tsx",
+      "src/utils/markers/markerSvg.ts",
+      "src/utils/markers/roteiroModels.ts",
+      "src/__tests__/utils/markers/markerSvg.test.ts",
+      "src/__tests__/utils/markers/roteiroModels.test.ts",
+      "src/utils/routing/builder.ts",
+      "src/components/map/panel/RoteiroStopSection.tsx",
+      "src/components/map/panel/RoteiroDraftSection.tsx",
+      "src/components/map/panel/RoteiroOverviewSection.tsx",
+      "src/components/map/panel/RouteProgressCard.tsx",
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/__tests__/components/map/panel/RoteiroStopSection.test.tsx",
+      "src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx",
+      "src/components/map/panel/PanelModeBar.tsx",
+      "src/components/map/panel/RoteiroPanelHeader.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Grupos neutros com gestureRailPath ausente ou vazio nao exibem percurso veicular no modo gestos.",
+        "teste": "src/__tests__/pages/MapPage.test.tsx > gestos: grupos sem tracado aplicado nao exibem percurso veicular ($railPath)"
+      },
+      {
+        "texto": "Com tracado aplicado e grafo disponivel, exibir exatamente sua geometria sem substituir por caminho entre ancoras.",
+        "teste": "src/__tests__/pages/MapPage.test.tsx > gestos: exibe a geometria do tracado aplicado sem substituir pelas ancoras"
+      },
+      {
+        "texto": "O modo classico preserva as pernas calculadas e seu destaque; modo gestos nao destaca perna inferida ao selecionar parada.",
+        "teste": "src/__tests__/pages/MapPage.test.tsx > gestos: selecionar parada nao reintroduz destaque de perna inferida; Meu roteiro: a parada selecionada destaca a perna que sai dela; a última fica sem destaque (RF-043)"
+      },
+      {
+        "texto": "Em gestos/Mover, painel oferece Agrupar sem posicao ordinal; cria grupo neutro preservando grupos e trajeto anteriores. Classico mantem Criar parada.",
+        "teste": "RoteiroPointSection: group-only preview; MapPage: gestos: agrupar pelo painel preserva grupos e tracado"
+      },
+      {
+        "texto": "Grupo neutro usa hexagono sem Pn, parada sequenciada usa quadrado Pn e endereco conserva circulo; badge e selecao preservados.",
+        "teste": "markerSvg.test.ts > renders a hexagonal group body with badge and selection; roteiroModels.test.ts > uses hexagons for neutral groups and numbered squares for sequenced stops"
+      },
+      {
+        "texto": "Editar, inverter ordem interna, mover ancora e salvar grupo neutro preserva pendingSequence, cor, poligono e ordem veicular zero. Parada sequenciada conserva numero real.",
+        "teste": "builder.test.ts > preserves neutral group metadata when editing and moving anchor; MapPage.test.tsx > gestos: agrupar pelo painel preserva grupos e tracado"
+      },
+      {
+        "texto": "Resumo e edicao de grupo nao exibem P0 ou Parada N e usam acoes de grupo. Incorporacao/lista/contagem distinguem grupos de paradas; Inverter ordem permanece inalterado.",
+        "teste": "RoteiroStopSection.test.tsx > neutral group summary; RoteiroDraftSection.test.tsx > neutral group editing; RoteiroPointSection.test.tsx > group-only preview"
+      }
+    ],
+    "impacto": "Coerencia de grupo neutro em criacao, resumo, edicao, incorporacao e lista; preservacao de metadados ao confirmar rascunho, sem mudar ordem interna nem numeracao pelo trilho.",
+    "riscos": [
+      "Nao confundir malha viaria de fundo ou circuito a pe com linha de percurso veicular.",
+      "MapPage calcula vehicleLegs com todas as ancoras e usa essas pernas como fallback quando nao ha gestureRailPath; impedir esse fallback apenas no modo gestos.",
+      "Vinculo tematico ao epico PLAN-ROTEIRIZACAO-MANUAL-FLUIDA; esta tarefa nao incorpora o restante da fatia 1 nem as demais fatias."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Escopo ampliado explicitamente pelo usuario para coerencia do fluxo neutro. XG acumulado, dividido em ondas de execucao sequenciais: invariantes do reducer, rotulos de resumo/edicao e integracao/listas. Manter uma tarefa coesa conforme ADR-012 porque os prints revelam o mesmo defeito de identidade em camadas; cada onda tem testes proprios, sem criar tarefas administrativas ou alterar algoritmos. Inverter ordem e semantica da ancora preservados. Ampliar gate de testes completo e build porque COMMIT_STOP e compartilhado por todos os fluxos de edicao e o renderer SVG atende varios modos, alem dos componentes de navegacao/resumo compartilhados.",
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-013",
+        "aplicacao": "Fixtures e mocks locais, sem rede externa nos testes."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "gestureRailPath aplicado",
+        "vehicleLegs para modo classico",
+        "testes e mocks existentes de MapPage",
+        "docs-mentor/padroes-de-stack/react.md",
+        "docs-mentor/padroes-de-stack/vitest.md",
+        "src/__tests__/utils/routing/__fixtures__/syntheticGraph.ts",
+        "SET_NEUTRAL_GESTURE_GROUPS (builder.ts)",
+        "PanelTitle neutro e variante RoteiroPointSection",
+        "buildMarkerSvg e computeRoteiroMarkerModels"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano individual e proporcionalidade",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "ADRs aplicaveis",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Preservar comportamento dos modos",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Renderizacao condicional existente",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Regressoes discriminatorias",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "versao": 2,
+    "pedido_original": "Cria a tarefa pra só criar a malha na rua com o traçado verde aplicado, nada mais.",
+    "solucao_sugerida": "Exibir o percurso veicular no modo gestos somente quando existir tracado verde aplicado.",
+    "problema_canonico": "Renderizacao condicional de estado derivado: fallback automatico contradiz a escolha explicita de percurso.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Corrigir a selecao da fonte geometrica na apresentacao (recomendada).",
+        "pegaria_o_caso": "Sim: sem tracado aplicado, o modo gestos apresenta percurso ausente e nao utiliza pernas inferidas entre ancoras.",
+        "custo": "Uma pagina e testes existentes, sem novos contratos."
+      },
+      {
+        "pratica": "Filtrar apenas grupos neutros nas pernas calculadas.",
+        "pegaria_o_caso": "Parcial: elimina o caso dos grupos neutros, mas ainda permite inferir caminhos de paradas numeradas sem tracado aplicado.",
+        "custo": "Mudanca pequena, mas insuficiente para a regra solicitada."
+      }
+    ],
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "media",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Carga P; incerteza baixa, raciocinio baixo, acoplamento baixo, validacao moderada: distinguir previa, percurso aplicado e modo classico.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "media",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Carga G (9 arquivos); incerteza baixa, raciocinio moderado, acoplamento moderado e validacao moderada dominante pela integracao de painel e forma compartilhada.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "meio_de_validacao": {
+      "meio": "testes_automatizados",
+      "o_teste_cobre": "Gates completos tipos, lint, build e testes APROVADOS pelo Mentor. Suite global repetida com ROUTING_LAB_PYTHON=/tmp/TASK-BG-098-python/bin/python e dependencias declaradas pelo projeto; falha anterior de ambiente resolvida sem alterar produto. Validacao humana aprovada.",
+      "por_que_nao_basta": "Mocks nao reproduzem os gestos reais nem atestam o aspecto visual no Leaflet.",
+      "roteiro": "npm --prefix /home/thiagorod/repositorios/meus/eu-roteirizo-wt/codex/bg-098 run dev. Agrupar, abrir resumo, editar, inverter ordem interna, mover ancora e salvar: manter hexagono sem Pn. Conferir rotulos e modo classico.",
+      "tipo": "testes_automatizados"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "React 18 (MIT), reducer/contexto existentes para derivar variantes de apresentacao.",
+        "Leaflet 1.9 (BSD-2-Clause), camadas/DivIcon existentes para desenhar SVG."
+      ],
+      "motivo_descarte": "Nao descartados: ambos ja adotados e reutilizados. Trocar bibliotecas nao resolve a perda de metadados ou os rotulos de dominio; nenhuma nova alternativa estrutural e necessaria.",
+      "o_que_resta_construir": "Somente invariantes de grupo/parada no reducer e variantes de apresentacao/testes, conforme recortes aprovados."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Reducer, acao de agrupamento neutro, componentes de painel, renderizador SVG e suite Vitest existentes.",
+      "custo_estimado": "Correcao localizada em ondas, com reaproveitamento da infraestrutura; sem custo de servico ou licenca nova.",
+      "dependencias_ou_infra": "Nenhuma dependencia de produto nova. Ambiente Python temporario apenas para executar o gate ja existente do laboratorio.",
+      "tempo_substituido": "Nenhuma semana de novo motor ou infraestrutura proposta; a tarefa reutiliza o que ja existe. Nao se aplica comparacao de desenvolvimento de motor proprio."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "31/10/26 16:47",
+      "commit_execucao": "60e4c1c603bc5acf14cda3eb714c70ceb78db81d",
+      "arvore_hash": "fdf329a8974ff050388e663620db31a3c86e9a08",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-098-tipos-1793476032895.log",
+      "chave_cache": "f33ed981a8db4db1b087857bdf4299f78f441b7fe4b340e1e416e3d964665f31",
+      "digest_insumos": "fdf329a8974ff050388e663620db31a3c86e9a08",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [14 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:803255) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "31/10/26 17:55",
+      "commit_execucao": "60e4c1c603bc5acf14cda3eb714c70ceb78db81d",
+      "arvore_hash": "7fcd7b9cff94303ca3c7d94ab105e9aa8b656de4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-098-testes-1793480118904.log",
+      "chave_cache": "13f4efaeb9961153194a2a129e1952e36eaee4d77763f575f1ff87907d83f714",
+      "digest_insumos": "7fcd7b9cff94303ca3c7d94ab105e9aa8b656de4",
+      "vermelho_dispensado": {
+        "dispensado_em": "31/10/26 17:54",
+        "motivo": "Prova por mutacao documentada: retirada temporaria da guarda gestureModeActive do destaque em MapPage fez o teste gestos: selecionar parada nao reintroduz destaque falhar, recebendo trecho entre ancoras em vez de none. Codigo restaurado; log docs-mentor/.evidencias/logs/TASK-BG-098-mutacao-destaque.log. Regressoes de COMMIT_STOP/rotulos tambem falharam antes de corrigir, conforme narrativa."
+      }
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "31/10/26 16:47",
+      "commit_execucao": "60e4c1c603bc5acf14cda3eb714c70ceb78db81d",
+      "arvore_hash": "fdf329a8974ff050388e663620db31a3c86e9a08",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-098-lint-1793476061363.log",
+      "chave_cache": "51d544962a263db821b6deb5c221554668c03dd996d2575acaefe2e5f12e71be",
+      "digest_insumos": "fdf329a8974ff050388e663620db31a3c86e9a08",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "31/10/26 16:47",
+      "commit_execucao": "60e4c1c603bc5acf14cda3eb714c70ceb78db81d",
+      "arvore_hash": "fdf329a8974ff050388e663620db31a3c86e9a08",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-098-build-1793476079752.log",
+      "chave_cache": "feec4c8cac157071f2b66424dce51b686672de8d2a81266ef1f993a1aeea3645",
+      "digest_insumos": "fdf329a8974ff050388e663620db31a3c86e9a08",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "O mantenedor confirmou validado apos a entrega da coerencia de grupos: resumo e edicao sem P0, agrupamento neutro e preservacao da ordem interna ao editar e mover a ancora, conforme roteiro apresentado no chat.",
+      "executado_em": "31/10/26 17:50",
+      "commit_execucao": "60e4c1c603bc5acf14cda3eb714c70ceb78db81d",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "classe": 1,
+      "descricao": "npm ci reportou 34 vulnerabilidades: 3 baixas, 25 moderadas e 6 altas. Sem atualizacao de dependencias por estar fora do escopo.",
+      "destino": "descartado",
+      "ref": "Correcao de dependencias excluida desta tarefa pelo escopo restrito do mantenedor; aviso preservado no registro, sem declarar vulnerabilidades corrigidas."
+    },
+    {
+      "classe": 4,
+      "descricao": "Desvio de processo: implementacao e testes foram executados antes da apresentacao formal do Portao 1. Trabalho preservado sem commit; execucao interrompida aguardando aprovacao do plano. Resultados anteriores nao constituem aprovacao retroativa.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-098"
+    },
+    {
+      "classe": 4,
+      "descricao": "Verificacao de coerencia solicitada: RoteiroStopSection exibe Resumo da parada, P0 e Editar parada para grupo neutro; RoteiroDraftSection exibe Edicao de parada/Parada N/Salvar parada/Enderecos da parada sem contexto de grupo.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-098"
+    },
+    {
+      "classe": 4,
+      "descricao": "Bloqueante: COMMIT_STOP recria RouteStop sem pendingSequence, colorIndex ou polygon; salvar edicao de grupo neutro pode converte-lo em parada numerada e perder metadados. Requer ampliacao aprovada antes de corrigir reducer.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-098"
+    },
+    {
+      "classe": 4,
+      "descricao": "Verificar coerencia de incorporacao (Incorporar em outra parada, Parada de destino), acoes acessiveis, navegacao anterior/proxima, estatistica e listas; nao substituir parada globalmente, pois parada sequenciada e parada do veiculo continuam conceitos validos.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-098"
+    },
+    {
+      "classe": 4,
+      "descricao": "Gate global testes FALHOU por ambiente: Python sem ortools/osmium nas integracoes do laboratorio (12 testes e 1 suite); 2341 testes passaram. Evidencia TASK-BG-098-testes-1793475996899.log. Sem instalacao de dependencias Python fora do escopo.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-098"
+    }
+  ],
+  "validacao": "aprovado",
+  "validado_em": "31/10/26 17:50",
+  "validacao_motivo": "O mantenedor confirmou validado apos a entrega da coerencia de grupos: resumo e edicao sem P0, agrupamento neutro e preservacao da ordem interna ao editar e mover a ancora, conforme roteiro apresentado no chat.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-31--17h55--TASK-BG-098--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "31/10/26 16:48",
+    "commit_base": "60e4c1c603bc5acf14cda3eb714c70ceb78db81d",
+    "digest_do_codigo": "7f1cb9f56cc2a3c9b56bd38c3b0c881d26db57113d1feb6e2a2c628617750dc7",
+    "duracao_ms": 3988,
+    "linhas_adicionadas": 381,
+    "arquivos": [
+      "src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx",
+      "src/__tests__/components/map/panel/RoteiroPointSection.test.tsx",
+      "src/__tests__/components/map/panel/RoteiroStopSection.test.tsx",
+      "src/__tests__/pages/MapPage.test.tsx",
+      "src/__tests__/utils/markers/markerSvg.test.ts",
+      "src/__tests__/utils/markers/roteiroModels.test.ts",
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/components/map/panel/PanelModeBar.tsx",
+      "src/components/map/panel/RoteiroDraftSection.tsx",
+      "src/components/map/panel/RoteiroOverviewSection.tsx",
+      "src/components/map/panel/RoteiroPanelHeader.tsx",
+      "src/components/map/panel/RoteiroPointSection.tsx",
+      "src/components/map/panel/RoteiroStopSection.tsx",
+      "src/components/map/panel/RouteProgressCard.tsx",
+      "src/constants/uiLabels.ts",
+      "src/pages/MapPage.tsx",
+      "src/utils/markers/markerSvg.ts",
+      "src/utils/markers/roteiroModels.ts",
+      "src/utils/routing/builder.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Revisao leve da mesma sessao dos 19 arquivos do plano. Reuso: SET_NEUTRAL_GESTURE_GROUPS, COMMIT_STOP e renderer SVG existentes, sem nova dependencia nem schema. Coesao: variantes groupOnly/hasGroups apenas na apresentacao, derivadas de pendingSequence/order; reducer preserva original e sobrepoe campos editados. Sem alteracao de busca, custo ou restricoes viarias (RNF-15); nenhum I/O/log/dado pessoal novo (RNF-20/21). Erros/vazio: caminho ausente/vazio nao inventa percurso; edicao neutra preserva metadados e cancelamento existente; classico conserva rotulos e ordem. Preservada explicitamente Inverter ordem interna e parada do veiculo. Provas: testes novos falharam antes com order1/perda de metadata e rotulos de parada; testes focados passaram e suite global teve 2341 verdes, falhas restritas ao laboratorio sem ortools/osmium. Alteracoes mantem mocks e fixtures sinteticos; tipos/lint/build conforme gates registrados. React Router possui dispensa de padrao no contexto, sem alteracao de navegacao. Limitacoes: nao e REV independente; smoke humano atualizado ainda nao realizado; preview SVG isolado nao cobre tela ou aparelho; dependencias Python do laboratorio ausentes impedem verde global de testes. Nenhum achado concreto novo no diff.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Patch de apresentacao restrito a gestos: percurso somente por tracado aplicado, sem destaque inferido; 85 testes de pagina e tipos aprovados, revisao leve registrada.",
+    "aprendizados": [
+      "Fallback de vehicleLegs e destaque de perna eram duas origens independentes de geometria inferida.",
+      "Teste de troca de modo com parada selecionada detectou por mutacao a reintroducao do destaque."
+    ],
+    "limites_conhecidos": [
+      "Smoke humano pendente; testes usam mapa simulado.",
+      "Sem alteracoes em totais, persistencia, limpeza ou gestos.",
+      "Desvio inicial de processo preservado no historico; plano depois aprovado explicitamente antes da continuidade."
+    ]
+  }
+}

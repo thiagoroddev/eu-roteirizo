@@ -16,8 +16,8 @@
 
 import { escapeHtml } from "../escapeHtml";
 
-/** Body geometry — "square" = stop · "circle" = address · "diamond" = route start (RF-006.4.2). */
-export type MarkerShape = "square" | "circle" | "diamond";
+/** Body geometry — "square" = stop · "circle" = address · "diamond" = route start; "hexagon" = neutral group. */
+export type MarkerShape = "square" | "circle" | "diamond" | "hexagon";
 
 /** Central glyph replacing the number — the vehicle/anchor marker (RF-006.4.2). */
 export type MarkerGlyph = "car";
@@ -151,14 +151,16 @@ export function buildMarkerSvg(props: MarkerSvgProps): string {
   const tipPath = `M${G.CX - 7},${BODY_BOTTOM - 6} L${G.CX},${BODY_BOTTOM + 30} L${G.CX + 7},${BODY_BOTTOM - 6} Z`;
 
   const body =
-    shape === "square"
-      ? `<rect x="${G.CX - 28}" y="${G.BODY_TOP}" width="56" height="${G.BODY_HEIGHT}" rx="15" fill="url(#${id})" ${stroke}/>`
-      : shape === "diamond"
-        ? // Route-start diamond, inscribed in the same head box (RF-006.4.2).
-          `<path d="M${G.CX},${G.BODY_TOP} L${G.CX + 28},${G.CY_MID} L${G.CX},${BODY_BOTTOM} L${G.CX - 28},${G.CY_MID} Z" fill="url(#${id})" ${stroke} stroke-linejoin="round"/>`
-        : // Circle radius is a touch larger than the square's half-width so the number/badge
-          // get padding from the curved edge (a circle narrows at top/bottom). RF-020.3.
-          `<circle cx="${G.CX}" cy="${G.CY_MID}" r="30" fill="url(#${id})" ${stroke}/>`;
+    shape === "hexagon"
+      ? `<polygon points="${G.CX - 15},${G.BODY_TOP} ${G.CX + 15},${G.BODY_TOP} ${G.CX + 30},${G.CY_MID} ${G.CX + 15},${BODY_BOTTOM} ${G.CX - 15},${BODY_BOTTOM} ${G.CX - 30},${G.CY_MID}" fill="url(#${id})" ${stroke} stroke-linejoin="round"/>`
+      : shape === "square"
+        ? `<rect x="${G.CX - 28}" y="${G.BODY_TOP}" width="56" height="${G.BODY_HEIGHT}" rx="15" fill="url(#${id})" ${stroke}/>`
+        : shape === "diamond"
+          ? // Route-start diamond, inscribed in the same head box (RF-006.4.2).
+            `<path d="M${G.CX},${G.BODY_TOP} L${G.CX + 28},${G.CY_MID} L${G.CX},${BODY_BOTTOM} L${G.CX - 28},${G.CY_MID} Z" fill="url(#${id})" ${stroke} stroke-linejoin="round"/>`
+          : // Circle radius is a touch larger than the square's half-width so the number/badge
+            // get padding from the curved edge (a circle narrows at top/bottom). RF-020.3.
+            `<circle cx="${G.CX}" cy="${G.CY_MID}" r="30" fill="url(#${id})" ${stroke}/>`;
 
   // The label may be the stop number ("18") or a composite "stop-sequence" ("18-49");
   // the font shrinks for longer labels so it fits the head.

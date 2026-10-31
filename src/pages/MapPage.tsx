@@ -343,6 +343,9 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
    */
   const selectedAddressId = pendingPointId ?? selectedPointId;
   const draft = builderState.draft;
+  const editingStop = draft ? builderState.stops.find((stop) => stop.id === draft.stopId) : undefined;
+  const draftIsGroup = !!editingStop && (editingStop.pendingSequence === true || editingStop.order === 0);
+  const hasNeutralGroups = builderState.stops.some((stop) => stop.pendingSequence || stop.order === 0);
   const farIds = farChosenPointIds(builderState);
   const selectedPoint = selectedPointId !== null ? (pointsById.get(selectedPointId) ?? null) : null;
   const draftSelectedPoint = draft && draftSelectedPointId !== null ? (pointsById.get(draftSelectedPointId) ?? null) : null;
@@ -678,15 +681,22 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const handleCreateStop = (targetOrder?: number) => {
     if (!selectedPoint || !suggestedAnchor) return;
     const stopId = `stop_${selectedPoint.id}`;
-    dispatch({
-      type: "CREATE_STOP",
-      seedPointId: selectedPoint.id,
-      memberIds: previewCandidateIds,
-      // The DEFAULT anchor (RF-006.6) — exactly what the preview showed.
-      vehicleStop: suggestedAnchor,
-      radiusMeters: previewRadiusMeters,
-      targetOrder,
-    });
+    if (gestureModeActive) {
+      dispatch({
+        type: "SET_NEUTRAL_GESTURE_GROUPS",
+        groups: [{ groupId: stopId, seedPointId: selectedPoint.id, pointIds: [selectedPoint.id, ...previewCandidateIds], vehicleStop: suggestedAnchor, radiusMeters: previewRadiusMeters }],
+      });
+    } else {
+      dispatch({
+        type: "CREATE_STOP",
+        seedPointId: selectedPoint.id,
+        memberIds: previewCandidateIds,
+        // The DEFAULT anchor (RF-006.6) — exactly what the preview showed.
+        vehicleStop: suggestedAnchor,
+        radiusMeters: previewRadiusMeters,
+        targetOrder,
+      });
+    }
     setSelectedPointId(null);
     setSelectedStopId(stopId); // focus the freshly firmed, grouped stop
     setExpandedRoteiroStopId(null);
@@ -880,10 +890,10 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       (the foot circuit follows the edit) nor on the last stop (no leg leaves it). */
   const vehicleRouteHighlight = useMemo(() => {
     const stop = draft ? null : (selectedStop ?? expandedStop);
-    if (!stop || !vehicleLegs) return null;
+    if (gestureModeActive || !stop || !vehicleLegs) return null;
     const stopIndex = builderState.stops.findIndex((s) => s.id === stop.id);
     return vehicleLegs.find((leg) => leg.fromStopIndex === stopIndex)?.path ?? null;
-  }, [draft, selectedStop, expandedStop, vehicleLegs, builderState.stops]);
+  }, [draft, selectedStop, expandedStop, vehicleLegs, builderState.stops, gestureModeActive]);
 
   const roteiroOverlay = useMemo(
     () => ({
@@ -902,7 +912,9 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                 return idx === 0 ? [cFrom, cTo] : [cTo];
               }),
             ]
-          : (vehicleLegs?.map((leg) => leg.path) ?? null),
+          : gestureModeActive
+            ? null
+            : (vehicleLegs?.map((leg) => leg.path) ?? null),
       vehicleRouteHighlight,
       footCircuit: footCircuit?.path ?? null,
       suggestionFaded: draft !== null,
@@ -1319,7 +1331,13 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   /** Roteiro state header (feedback 08/07: the panel always says the next step). */
   const roteiroComplete = isComplete(builderState);
   const roteiroModeLabel = roteiroComplete ? UI_LABELS.MAP_MODE.MY_ROTEIRO : UI_LABELS.MAP_PANEL.MODE_ROTEIRO_DRAFT;
-  const roteiroStatusHint = roteiroComplete ? UI_LABELS.MAP_PANEL.ROTEIRO_STATE_COMPLETE : hasStart && !redefining ? UI_LABELS.MAP_PANEL.ROTEIRO_STATE_BUILDING : null;
+  const roteiroStatusHint = roteiroComplete
+    ? UI_LABELS.MAP_PANEL.ROTEIRO_STATE_COMPLETE
+    : hasStart && !redefining
+      ? gestureModeActive
+        ? UI_LABELS.MAP_PANEL.ROTEIRO_STATE_GROUPING
+        : UI_LABELS.MAP_PANEL.ROTEIRO_STATE_BUILDING
+      : null;
 
   /** Tela 8 card tap: same sizing rule as the Original's selected-address card. */
   const handleRoteiroCardTap = () => {
@@ -1626,7 +1644,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
               roteiroContext === "drafting" && draft ? (
                 <div>
                   <RoteiroDraftHeader
-                    stopNumber={builderState.stops.length + 1}
+                    groupOnly={draftIsGroup}
+                    stopNumber={editingStop?.order ?? builderState.stops.length + 1}
                     metrics={draftMetrics}
                     addresses={chosenPoints.length}
                     radiusMeters={draft.radiusMeters}
@@ -1647,7 +1666,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                       item={pointToStopItemData(draftSelectedPoint)}
                       actions={
                         <Button type="button" size="sm" className="h-7 px-2 text-xs" data-vaul-no-drag onClick={handleAddSelectedToDraft}>
-                          {UI_LABELS.MAP_PANEL.ROTEIRO_DRAFT.ADD_TO_STOP}
+                          {draftIsGroup ? UI_LABELS.MAP_PANEL.ROTEIRO_DRAFT.ADD_TO_GROUP : UI_LABELS.MAP_PANEL.ROTEIRO_DRAFT.ADD_TO_STOP}
                         </Button>
                       }
                     />
@@ -1664,6 +1683,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                     graphStatus={graphStatus}
                     detailsOpen
                     onToggleDetails={handleHideOverview}
+                    hasGroups={hasNeutralGroups}
                     stopsCount={builderState.stops.length}
                     onResetRoute={handleResetRoute}
                     {...roteiroStepper}
@@ -1678,6 +1698,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                     graphStatus={graphStatus}
                     detailsOpen={false}
                     onToggleDetails={handleShowOverview}
+                    hasGroups={hasNeutralGroups}
                     stopsCount={builderState.stops.length}
                     onResetRoute={handleResetRoute}
                     {...roteiroStepper}
@@ -1696,11 +1717,13 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                     graphStatus={graphStatus}
                     detailsOpen={false}
                     onToggleDetails={handleShowOverview}
+                    hasGroups={hasNeutralGroups}
                     stopsCount={builderState.stops.length}
                     onResetRoute={handleResetRoute}
                     {...roteiroStepper}
                   />
                   <RoteiroStopSection
+                    groupOnly={selectedStop.pendingSequence || selectedStop.order === 0}
                     stopOrder={selectedStop.order}
                     neighborhoods={stopPlace.neighborhoods}
                     zipcodes={stopPlace.zipcodes}
@@ -1729,6 +1752,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                     graphStatus={graphStatus}
                     detailsOpen={false}
                     onToggleDetails={handleShowOverview}
+                    hasGroups={hasNeutralGroups}
                     stopsCount={builderState.stops.length}
                     onResetRoute={handleResetRoute}
                     {...roteiroStepper}
@@ -1738,6 +1762,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                     item={selectedPointItem}
                     expanded={cardExpanded}
                     onTapCard={handleRoteiroCardTap}
+                    groupOnly={gestureModeActive}
                     suggestedOrder={suggestedOrder}
                     totalStops={builderState.stops.length}
                     suggestedPlace={suggestedPlace}
@@ -1765,6 +1790,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                     graphStatus={graphStatus}
                     detailsOpen={false}
                     onToggleDetails={handleShowOverview}
+                    hasGroups={hasNeutralGroups}
                     stopsCount={builderState.stops.length}
                     onResetRoute={handleResetRoute}
                     {...roteiroStepper}
@@ -1797,6 +1823,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
           {mode === "roteiro" ? (
             roteiroContext === "drafting" && draft ? (
               <RoteiroDraftBody
+                groupOnly={draftIsGroup}
                 chosen={chosenItems}
                 candidates={candidateItems}
                 onTogglePoint={(pointId) => dispatch({ type: "TOGGLE_DRAFT_POINT", pointId })}

@@ -22,6 +22,7 @@ const STOP = UI_LABELS.MAP_PANEL.ROTEIRO_STOP;
  *   sem selo de veículo e sem linha de veículo.
  */
 interface Props {
+  groupOnly?: boolean;
   stopOrder: number;
   neighborhoods: string[];
   zipcodes: string[];
@@ -55,6 +56,7 @@ interface Props {
 
 export const RoteiroStopSection = ({
   stopOrder,
+  groupOnly = false,
   neighborhoods,
   zipcodes,
   metrics,
@@ -82,9 +84,9 @@ export const RoteiroStopSection = ({
 
   const sectionLabel = (
     <span className="flex items-center gap-2 text-base font-semibold text-foreground">
-      <span>{UI_LABELS.MAP_PANEL.SECTION_STOP}</span>
+      <span>{groupOnly ? STOP.GROUP_SUMMARY : UI_LABELS.MAP_PANEL.SECTION_STOP}</span>
       <Badge style={badgeStyle} className="px-2 py-0.5 text-xs font-bold shrink-0">
-        P{stopOrder}
+        {groupOnly ? UI_LABELS.MAP_PANEL.GROUP_LABEL : `P${stopOrder}`}
       </Badge>
     </span>
   );
@@ -100,18 +102,34 @@ export const RoteiroStopSection = ({
         actions={
           <>
             <Button type="button" size="sm" className="h-7 px-2 text-xs" data-vaul-no-drag onClick={onEdit}>
-              {STOP.EDIT}
+              {groupOnly ? STOP.GROUP_EDIT : STOP.EDIT}
             </Button>
-            <Button type="button" variant="outline" size="icon" className="h-7 w-7 shrink-0" data-vaul-no-drag onClick={onDissolve} title={STOP.DISSOLVE} aria-label={STOP.DISSOLVE}>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-7 w-7 shrink-0"
+              data-vaul-no-drag
+              onClick={onDissolve}
+              title={groupOnly ? STOP.GROUP_DELETE : STOP.DISSOLVE}
+              aria-label={groupOnly ? STOP.GROUP_DELETE : STOP.DISSOLVE}
+            >
               <Trash2 aria-hidden className="h-4 w-4" />
             </Button>
             <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-xs" data-vaul-no-drag onClick={onToggleList}>
-              {listOpen ? UI_LABELS.MAP_PANEL.HIDE_FULL_LIST : UI_LABELS.MAP_PANEL.VIEW_FULL_LIST}
+              {listOpen ? UI_LABELS.MAP_PANEL.HIDE_FULL_LIST : groupOnly ? STOP.GROUP_VIEW : UI_LABELS.MAP_PANEL.VIEW_FULL_LIST}
             </Button>
           </>
         }
       >
-        <PanelTitle stopNumber={String(stopOrder)} neighborhoods={neighborhoods} zipcodes={zipcodes} metrics={metrics} titleOverride={titleOverride} subtitleOverride={subtitleOverride} />
+        <PanelTitle
+          stopNumber={groupOnly ? "Grupo" : String(stopOrder)}
+          neighborhoods={neighborhoods}
+          zipcodes={zipcodes}
+          metrics={metrics}
+          titleOverride={titleOverride}
+          subtitleOverride={subtitleOverride}
+        />
       </PanelSection>
 
       {/* O card "Endereço selecionado" só aparece quando a parada está desagrupada (isExpanded === true)

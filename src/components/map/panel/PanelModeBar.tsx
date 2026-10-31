@@ -11,6 +11,7 @@ import { UI_LABELS } from "../../../constants/uiLabels";
  * `progress` contract: percent + a thin brand-gradient bar under the row).
  */
 interface Props {
+  hasGroups?: boolean;
   modeLabel: string;
   /** 0..1 — the roteiro's construction progress (base: addresses). Renders the
       percent beside the label and the thin bar under the row (design §3). */
@@ -28,19 +29,35 @@ interface Props {
  * StopStepper - prev/next stop arrows. `data-vaul-no-drag`: the header is the
  * drawer's drag area, so taps on the buttons must not start a drag.
  */
-const StopStepper = ({ onPrevStop, onNextStop, disabled = false }: { onPrevStop: () => void; onNextStop: () => void; disabled?: boolean }) => (
+const StopStepper = ({ onPrevStop, onNextStop, disabled = false, hasGroups = false }: { hasGroups?: boolean; onPrevStop: () => void; onNextStop: () => void; disabled?: boolean }) => (
   <div className="flex items-center gap-1">
-    <Button type="button" variant="ghost" size="icon" data-vaul-no-drag aria-label={UI_LABELS.MAP_PANEL.PREV_STOP} onClick={onPrevStop} disabled={disabled}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      data-vaul-no-drag
+      aria-label={hasGroups ? UI_LABELS.MAP_PANEL.PREV_GROUP_STOP : UI_LABELS.MAP_PANEL.PREV_STOP}
+      onClick={onPrevStop}
+      disabled={disabled}
+    >
       <ChevronLeft aria-hidden />
     </Button>
-    <Button type="button" variant="ghost" size="icon" data-vaul-no-drag aria-label={UI_LABELS.MAP_PANEL.NEXT_STOP} onClick={onNextStop} disabled={disabled}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      data-vaul-no-drag
+      aria-label={hasGroups ? UI_LABELS.MAP_PANEL.NEXT_GROUP_STOP : UI_LABELS.MAP_PANEL.NEXT_STOP}
+      onClick={onNextStop}
+      disabled={disabled}
+    >
       <ChevronRight aria-hidden />
     </Button>
   </div>
 );
 
-export const PanelModeBar = ({ modeLabel, progress, actions, onPrevStop, onNextStop, stepDisabled = false }: Props) => {
-  const stepper = onPrevStop && onNextStop ? <StopStepper onPrevStop={onPrevStop} onNextStop={onNextStop} disabled={stepDisabled} /> : null;
+export const PanelModeBar = ({ modeLabel, hasGroups = false, progress, actions, onPrevStop, onNextStop, stepDisabled = false }: Props) => {
+  const stepper = onPrevStop && onNextStop ? <StopStepper hasGroups={hasGroups} onPrevStop={onPrevStop} onNextStop={onNextStop} disabled={stepDisabled} /> : null;
   const label = (
     <div className="flex min-w-0 items-center gap-1.5 truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">
       <span className="truncate">{modeLabel}</span>

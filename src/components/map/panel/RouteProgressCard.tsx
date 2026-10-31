@@ -48,6 +48,7 @@ const DetailDialogCard = ({ label, value, title, children }: { label: string; va
 );
 
 interface Props {
+  hasGroups?: boolean;
   progress: RouteProgress;
   /** Current sums (RF-006.11); null (no stops yet) hides the summary cards. */
   totals?: PlannedRouteTotals | null;
@@ -57,14 +58,14 @@ interface Props {
   commercialPackages?: number;
 }
 
-export const RouteProgressCard = ({ progress, totals = null, viaStreets = false, commercialPackages = 0 }: Props) => (
+export const RouteProgressCard = ({ progress, hasGroups = false, totals = null, viaStreets = false, commercialPackages = 0 }: Props) => (
   <div className="px-4 pb-2">
     <Card className="shadow-none">
       <CardContent className="p-3">
         <div className="grid grid-cols-3 gap-2">
           <StatTile label={OVERVIEW.STAT_ADDRESSES} value={OVERVIEW.STAT_COUNT(progress.addressesDone, progress.addressesTotal)} />
           <StatTile label={OVERVIEW.STAT_PACKAGES} value={OVERVIEW.STAT_COUNT(progress.packagesDone, progress.packagesTotal)} />
-          <StatTile label={OVERVIEW.STAT_STOPS} value={String(progress.stopsCount)} />
+          <StatTile label={hasGroups ? OVERVIEW.STAT_GROUPS_STOPS : OVERVIEW.STAT_STOPS} value={String(progress.stopsCount)} />
         </div>
         {/* No in-card progress bar: the panel header (PanelModeBar) already shows
             the percent + thin bar; a second one here was redundant (smoke 18/07). */}

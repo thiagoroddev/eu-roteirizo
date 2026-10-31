@@ -48,6 +48,16 @@ const renderSection = (extra: Partial<React.ComponentProps<typeof RoteiroPointSe
 };
 
 describe("RoteiroPointSection (tela 8 — TASK-RF-006.4.1/.4.2/.4.3, Original visual language)", () => {
+  it("group-only preview offers Agrupar without ordinal position", () => {
+    const handlers = renderSection({ groupOnly: true });
+    expect(screen.queryByRole("button", { name: POINT.CREATE_STOP })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(POINT.INSERT_POSITION_LABEL)).not.toBeInTheDocument();
+    expect(screen.getByText("Prévia de grupo")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Incorporar em grupo ou parada" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Agrupar" }));
+    expect(handlers.onCreateStop).toHaveBeenCalledWith(undefined);
+  });
+
   it("shows the selected-address section WITH the no-stop notice (rev. 08/07: no stop summary for an orphan)", () => {
     const handlers = renderSection();
 

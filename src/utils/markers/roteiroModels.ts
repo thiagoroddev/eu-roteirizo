@@ -177,7 +177,7 @@ export const computeRoteiroMarkerModels = (points: DeliveryPoint[], stops: Route
       lng: stop.vehicleStop.lng,
       stopIndex: NO_STOP_INDEX,
       iconProps: {
-        shape: "square",
+        shape: stop.pendingSequence || stop.order === 0 ? "hexagon" : "square",
         color: stopColor(stop, pointsById),
         number: stop.pendingSequence || stop.order === 0 ? "" : `P${stop.order}`,
         badge: stop.pointIds.length > 1 ? { kind: "addresses", count: stop.pointIds.length } : packageTotal > 1 ? { kind: "packages", count: packageTotal } : null,

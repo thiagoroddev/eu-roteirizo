@@ -168,7 +168,13 @@ export const RoteiroOverviewSection = ({
   return (
     <div>
       <PanelSection label={OVERVIEW.SECTION_PROGRESS}>
-        <RouteProgressCard progress={progress} totals={totals} viaStreets={totalsViaStreets} commercialPackages={commercialPackages} />
+        <RouteProgressCard
+          hasGroups={stops.some((stop) => stop.pendingSequence || stop.order === 0)}
+          progress={progress}
+          totals={totals}
+          viaStreets={totalsViaStreets}
+          commercialPackages={commercialPackages}
+        />
         {onExportRoute && stops.length > 0 && (
           <div className="mt-2.5 flex justify-end px-4">
             <Button type="button" variant="outline" size="sm" onClick={onExportRoute} className="gap-1.5 text-xs font-semibold" aria-label={OVERVIEW.EXPORT_ROUTE_ARIA} data-vaul-no-drag>
@@ -179,7 +185,7 @@ export const RoteiroOverviewSection = ({
         )}
       </PanelSection>
 
-      <PanelSection label={OVERVIEW.SECTION_CONFIRMED(stops.length)}>
+      <PanelSection label={stops.some((stop) => stop.pendingSequence || stop.order === 0) ? OVERVIEW.SECTION_GROUPS_STOPS(stops.length) : OVERVIEW.SECTION_CONFIRMED(stops.length)}>
         {/* Itinerary TIMELINE (RF-045): "parada 0" (the start, RF-006.11) then the
             confirmed stops, each node on one rail, with the vehicle leg to the
             next stop read ON the rail — like the walking legs between addresses. */}

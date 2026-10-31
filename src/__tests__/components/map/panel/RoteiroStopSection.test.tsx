@@ -50,6 +50,15 @@ const renderSection = (extra: Partial<React.ComponentProps<typeof RoteiroStopSec
 };
 
 describe("RoteiroStopSection (parada firmada — RF-53 / TASK-RF-038)", () => {
+  it("neutral group summary uses group actions without P0", () => {
+    renderSection({ stopOrder: 0, groupOnly: true });
+    expect(screen.getByText("Resumo do grupo")).toBeInTheDocument();
+    expect(screen.queryByText("P0")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Editar grupo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Deletar grupo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver grupo" })).toBeInTheDocument();
+  });
+
   it("oculta a seção 'Endereço selecionado' quando isExpanded é falso (parada agrupada) e exibe badge P2", () => {
     renderSection({ isExpanded: false, stopColor: { top: "#00E5FF", bottom: "#0088FF", glow: "#00D1FF", numberInk: "#0B1528" } });
 

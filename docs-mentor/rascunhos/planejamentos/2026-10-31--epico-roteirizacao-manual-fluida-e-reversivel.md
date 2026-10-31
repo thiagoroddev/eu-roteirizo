@@ -1,0 +1,126 @@
+# Épico: Roteirização manual fluida, direta e reversível
+
+## Estado e autorização
+
+Planejamento prévio criado por solicitação explícita do mantenedor. Autoriza o registro do épico; não autoriza implementação, fechamento, commit ou publicação. Destino: decompor em tarefas vinculadas após aprovação do plano de execução. Nenhuma tarefa de implementação cadastrada nesta etapa.
+
+## Problema e evidência humana
+
+O usuário relata cinco falhas na experiência de agrupamento e traçado:
+
+1. Não consegue aproximar/distanciar o mapa em Agrupar ou Traçar.
+2. Aplicar somente agrupamentos neutros desenha um caminho cinza pelas ruas, embora nenhuma ordem de visita tenha sido definida.
+3. O traçado verde trava nos cruzamentos, tanto para seguir reto quanto para virar na rua desejada.
+4. O botão Aplicar exige sincronização manual entre o desenho e o roteiro, interrompendo cada alteração.
+5. Não consegue retirar apenas a ordem de uma parada preservando seu agrupamento. Limpar deixa um percurso verde persistente; excluir e reagrupar vira a única saída percebida.
+
+Três prints anexados ao chat documentam o relato: o primeiro mostra grupos sem ordem e caminho cinza; os outros mostram P1 e o caminho residual relatado. São evidência visual e relato do operador, não reprodução automatizada nem prova da causa de cada falha. Não copiar nomes, destinatários ou dados reais para fixtures. Os anexos temporários do chat não constituem dependência do plano.
+
+Esta demanda substitui a proposta preliminar de gamificação decorativa: a prioridade é controle direto, continuidade e reversibilidade. Animações, pontos, rankings e conquistas ficam fora deste épico.
+
+## Relação com os planos anteriores
+
+Continuação corretiva dos planejamentos `2026-10-25--epico-modo-exclusivo-roteirizacao-por-gestos.md` e `2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md`, nesta mesma pasta. Eles já propõem grupos neutros, checkpoints e fluidez; o comportamento atual contradiz parte dessas intenções. Não copiar seus tipos propostos como se fossem os tipos atuais: o código representa grupo neutro com `pendingSequence: true` e `order: 0`.
+
+## Descoberta no código
+
+- `GestureRouteOverlay.tsx`: o efeito de ferramenta desabilita touchZoom, scrollWheelZoom e doubleClickZoom fora de pan. O tratamento de dois ponteiros tenta habilitar zoom, mas isso não prova que Leaflet receba a sequência de eventos capturada pelo canvas. Validar o encadeamento real, não apenas enable/disable em mocks.
+- `MapPage.tsx`: vehicleLegs usa todas as âncoras de builderState.stops, sem filtrar pendingSequence. Sem gestureRailPath não vazio, a renderização recorre a essas pernas calculadas. Isso explica um mecanismo concreto para caminho cinza entre grupos neutros.
+- `GestureRouteOverlay.tsx`: laços, cursor e capturas têm estado local; handleApply transfere para o reducer. handleClear limpa somente esses estados locais. O efeito de retomada pode reinicializar o cursor a partir da última parada confirmada.
+- `builder.ts`: APPLY_GESTURE_STOPS usa action.railPath ?? state.gestureRailPath; ausência de caminho não significa apagar o anterior. Limpeza e retirada de sequência precisam de comandos explícitos, sem depender da ausência de campo.
+- Desfazer em rail zera o cursor local e capturas, sem histórico por gesto. A renderização e o estado persistido podem continuar mostrando o percurso anterior.
+- A causa exata do travamento em interseções ainda requer reprodução: verificar stepRailCursor, seleção angular, limiares, amostragem de ponteiro, leitura de refs e avanço durante auto-pan. Não assumir que aumentar tolerância resolve.
+
+## Resultado e invariantes de produto
+
+1. Fechar um laço válido cria e salva imediatamente um grupo neutro, sem Aplicar. Grupo neutro não recebe Pn, não decide sequência veicular nem cria pernas/caminho veicular.
+2. No modo gestos, somente o trajeto escolhido explicitamente pelo usuário define o percurso veicular. Não substituir o desenho por menor caminho entre âncoras. O modo clássico conserva seu contrato atual.
+3. Agrupar, sequenciar e persistir compartilham uma fonte de verdade do roteiro. Estado efêmero é permitido para ponteiros, prévia e stroke incompleto; não pode existir um segundo roteiro aguardando aplicação.
+4. Zoom por roda, controles e pinça funciona sem trocar ferramenta. Dois dedos suspendem desenho; zoom não agrupa, captura ou ordena acidentalmente, nem retoma um stroke com salto ao levantar um dedo.
+5. Traçar confirma uma alteração completa ao encerrar o gesto; durante o movimento há prévia contínua. Não gravar IndexedDB a cada pointermove. Ao cancelar/interromper o gesto, preservar o último estado confirmado.
+6. Grupo, identidade, membros, cor, polígono e âncora sobrevivem à retirada de sequência. Excluir grupo, retirar sequência e limpar traçado são ações distintas.
+7. Limpar traçado devolve todas as paradas sequenciadas a grupos neutros, remove caminho e checkpoints e preserva início e agrupamentos. Limpar não pode provocar retomada automática do caminho removido.
+8. Retirar sequência a partir de uma parada devolve essa parada e as posteriores ao estado neutro e corta o caminho no checkpoint anterior. Esta política de sufixo evita inventar atalhos e ordens remanescentes. Não preserva silenciosamente um percurso que ainda recapturaria o grupo. A interface deve explicar o alcance antes da ação; desfazer restaura a operação inteira.
+9. Ordem e caminho nunca divergem: percurso vazio é um estado explícito válido; nenhum cache/efeito pode ressuscitar caminho após limpeza, troca de ferramenta ou reabertura.
+10. Mão única e restrições de conversão continuam válidas. Fluidez não permite teleporte, travessia de quadra ou salto para rua paralela.
+
+## Alternativas profissionais e decisão proposta
+
+- Manter desenho em rascunho com Aplicar: barato, mas conserva a burocracia e a divergência relatadas; rejeitado para este fluxo.
+- Sincronizar automaticamente dois roteiros com efeitos bidirecionais: reduz cliques, porém introduz ciclos, sobrescrita de estado e corridas; rejeitado.
+- Manipulação direta com comandos transacionais no reducer e histórico por gesto: recomendada. Reutiliza React/reducer e o autosave existente, sem nova biblioteca de estado. O ponteiro desenha prévia; operações completas alteram o roteiro canônico.
+- Para desordenar, remover só o número mantendo o percurso seria contraditório com captura pela passagem. Cortar o sufixo no checkpoint anterior é a proposta conservadora e reversível. Confirmar esta política no Portão 1 da fatia correspondente.
+- Para zoom, usar a infraestrutura Leaflet e arbitragem explícita entre navegar/desenhar, em vez de implementar um motor de zoom próprio. Uma biblioteca nova não resolve a semântica de ordem e caminho.
+
+## Plano em ondas
+
+Execução sequencial: fatias compartilham MapPage, overlay e reducer. Não distribuir em paralelo sem redefinir fronteiras. O conjunto é XG e fica dividido por entregas verificáveis, conforme ADR-012.
+
+### Fatia 1 — Agrupamento neutro sem caminho inventado
+
+Próxima entrega detalhada:
+- `src/pages/MapPage.tsx`: separar a origem da geometria no modo gestos; impedir fallback de pernas entre grupos neutros; conferir distância veicular apresentada.
+- `src/utils/routing/routePath.ts`: reutilizar construção de pernas para modo clássico, alterando apenas se a investigação demonstrar necessidade.
+- `src/__tests__/pages/MapPage.test.tsx` e `MapPage.integration.test.tsx`: caracterizar grupos neutros sem caminho e modo clássico preservado.
+- `src/__tests__/utils/routing/estimates.test.ts` e consumidor de totais: cobrir distância veicular ausente quando nenhum traçado foi definido; inspecionar `estimates.ts` antes de decidir a mudança.
+
+Aceite: criar/aplicar três grupos neutros não desenha nenhuma conexão veicular cinza ou verde, não atribui Pn e não soma percurso veicular inferido. Ao existir trilho explícito, a geometria exibida corresponde ao desenho, incluindo desvios escolhidos pelo usuário. Caminhada interna de um grupo é distinta de trajeto veicular e não deve ser confundida com a regressão.
+
+### Fatia 2 — Estado único, aplicação direta e edição reversível
+
+Arquivos candidatos: `src/utils/routing/builder.ts`, `src/types/routing.ts`, `src/components/map/GestureRouteOverlay.tsx`, `src/pages/MapPage.tsx`, `src/constants/uiLabels.ts`, componentes de parada em `src/components/map/panel/`, respectivos testes e fronteira de `src/services/routeStorage.ts` se o contrato persistido mudar.
+
+Entregas: comandos explícitos para criar grupo, confirmar gesto, retirar sequência a partir da parada e limpar somente o traçado; eliminar Aplicar; histórico de desfazer/refazer por operação completa; sincronizar cursor efêmero com o estado restaurado. Guardar checkpoints suficientes para corte correto, inclusive grupo capturado no meio de aresta. Especificar versionamento/migração antes de alterar persistência. Registros antigos ambíguos não podem ser reconstruídos por ordem das âncoras silenciosamente.
+
+Aceite: laço terminado aparece e persiste sem clique extra; dois laços preservam ambos os grupos; gesto cancelado não altera roteiro; sequenciar um entre vários, retirar sua sequência e traçar novamente preserva identidades/membros; limpar e reabrir não mostra linha residual; desfazer/refazer restaura grupos, sequência, caminho e checkpoints juntos; trocar ferramenta não perde nem duplica alterações. Falha de gravação mostra estado não salvo e permite tentar novamente.
+
+### Fatia 3 — Zoom e navegação dentro das ferramentas
+
+Arquivos candidatos: `GestureRouteOverlay.tsx`, `RouteMap.tsx`, respectivos testes de componentes e integração.
+
+Entregas: arbitragem de pointer capture, eventos de roda, pinça e controles Leaflet; suspensão/cancelamento seguro de prévia; coordenadas geográficas estáveis ao mudar zoom; restauração das configurações anteriores ao desmontar. Reutilizar auto-pan existente, sem apresentá-lo como recurso novo.
+
+Aceite: roda e botões de zoom no desktop e pinça no celular funcionam em Agrupar e Traçar; iniciar pinça durante laço não cria grupo; pinça durante traçado não altera caminho confirmado; voltar a um dedo exige início de gesto reconhecido e não desenha salto. Validar de verdade no navegador/aparelho, além dos mocks.
+
+### Fatia 4 — Continuidade nos cruzamentos
+
+Arquivos candidatos: `src/utils/routing/gestureRail.ts`, `gestureCapture.ts`, overlay somente para integração e seus testes.
+
+Primeiro reproduzir um cruzamento que trava e discriminar causa geométrica de atraso/evento. Criar fixtures pequenas de cruzamento em cruz, T, curvas, nós curtos consecutivos, via paralela próxima, mão única e restrição de conversão. Comparar intenção permitida com proibida antes de alterar cones/limiares. Não fixar nova tolerância arbitrária no épico.
+
+Aceite: seguir reto e virar em ambas as direções permitidas sem soltar/reiniciar o gesto; eventos esparsos e auto-pan não perdem a esquina; tentativa proibida continua bloqueada com explicação; nenhuma captura duplicada após retração/retomada. Medir duração de processamento e frames no cenário usado, sem declarar 60fps por comentário de código.
+
+### Fatia 5 — Integração e validação da experiência completa
+
+Usar cenários sintéticos equivalentes aos prints: agrupar vários bolsões, conferir ausência de caminho, ampliar/reduzir, traçar apenas P1, retirar sequência, refazer, limpar, trocar ferramenta e recarregar. Conferir mapa, painel, progresso, totais, persistência e exportação/importação quando aplicável. Ajustar conclusão do roteiro para distinguir agrupado de sequenciado: cobertura de grupos não equivale a ordem concluída.
+
+## Estados de interface
+
+- Vazio: Agrupe endereços ou defina o início; sem percurso fantasma.
+- Carregando: malha indisponível/em carga tem indicação clara e impede traçado dependente dela; não finge percurso válido.
+- Erro: gesto inválido orienta sem apagar progresso; falha de persistência informa não salvo e oferece nova tentativa.
+- Sucesso: grupo nasce neutro; parada recebe Pn pela passagem do trilho; indicação discreta de salvamento. Operações acessíveis por botões com rótulos e alternativa ao gesto, sem depender apenas de cor. Respeitar redução de movimento.
+
+## Reuso, competências e decisões
+
+Reutilizar reducer/useRouteBuilder, gestureLasso, gestureRail, gestureCapture, selectors, RouteMap, overlay, routeStorage e autosave, Button/Dialog e UI_LABELS. Não introduzir biblioteca, motor de roteamento, ranking ou infraestrutura de gamificação.
+
+Planejamento: skills planejamento, ui-design, consistencia-do-projeto e roteirizacao-geoespacial consultadas. Execução: acrescentar avaliacao-algoritmos-de-rota para o motor, test-design para regressões e data-modeling para eventual alteração de checkpoints persistidos; carregar na fatia aplicável. ADR-012 rege divisão por coesão; ADR-013 exige testes determinísticos sem rede externa. Padrões de React/Leaflet/IndexedDB devem ser carregados ao detalhar as tarefas.
+
+Proporcionalidade: pediram corrigir cinco fricções observadas; proponho um épico documental e cinco entregas sequenciais porque o defeito atravessa entrada de gestos, estado, geometria e persistência. Artefato novo nesta etapa: somente este plano e seu registro gerado pelo Mentor; nenhuma alteração do produto.
+
+Avaliação: planejamento M/Alta (incerteza alta nas interseções, profundidade moderada, acoplamento alto, validação alta), perfil avançado/effort alto. Execução global XG/Alta, dividida; fatia 1 M/Moderada; fatias 2 e 4 G/Alta; fatia 3 M/Alta pela validação de eventos reais; fatia 5 M/Alta. Refinar arquivos e critérios de cada fatia antes da execução, sem tratar caminhos candidatos como autorização irrestrita.
+
+## Validação e riscos
+
+Antes de mudanças, escrever regressões que falham pelo comportamento relatado e passam apenas com as invariantes corretas. Testes de geometria e reducer sem rede; testes de integração para ausência de caminho, limpeza e recuperação. Gates de produto ainda NÃO EXECUTADOS: esta entrega é planejamento. Na execução usar `node mentor.mjs task gate <ID> <gate>` conforme contexto e risco, sem apresentar teste pontual como suíte completa.
+
+Validação manual consultiva no protótipo: desktop com roda/controles e Samsung M35 com pinça, repetindo os cenários da fatia 5. A tarefa deverá fornecer comando exato `npm --prefix <worktree-real-da-tarefa> run dev`; o worktree ainda não existe, portanto não inventar caminho executável agora.
+
+Riscos: autosave concorrente e hidratação ressuscitarem estado antigo; captura no meio da aresta sem checkpoint preciso; refazer recapturar grupo indevidamente; novo agrupamento sobrepor membros existentes; diferenças de eventos touch entre navegador e aparelho. Não alterar A*, ranking, solvers ou regras viárias para mascarar problema de UI.
+
+Varredura obrigatória: requisito de agrupamento neutro contradito pela renderização atual e ação de limpeza sem efeito sobre o estado persistido são achados dentro do escopo. O doctor aponta desempenho no celular não aferido e vulnerabilidades históricas moderada/baixa; não foi feita auditoria nova de dependências nesta análise. Nenhuma exposição nova de dados pessoais ou gate vazio foi demonstrado; isso não equivale a auditoria completa. Persistir somente os dados já necessários ao roteiro, sem acrescentar telemetria de gestos.
+
+## Destino
+
+Épico registrado para revisão do mantenedor. Próximo passo recomendado: aprovar a direção e detalhar/cadastrar a fatia 1, preservando integralmente este plano na narrativa das tarefas vinculadas quando aplicável. Sem implementação, commit, push ou fechamento nesta sessão.

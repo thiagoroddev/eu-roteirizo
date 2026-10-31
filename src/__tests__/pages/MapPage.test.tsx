@@ -8,7 +8,12 @@ import { DEFAULT_ROUTING_CONFIG, type LatLng, type PlannedRoute } from "../../ty
 import type { InteractionState, MarkerModel } from "../../utils/markers/markerModels";
 import { driveLegLabel } from "../../utils/markers/roteiroModels";
 import { haversine } from "../../utils/routing/geo";
+import { DeliverySettingsProvider, useDeliverySettings } from "../../contexts/DeliverySettingsContext";
 import { squareGraph } from "../utils/routing/__fixtures__/syntheticGraph";
+
+vi.mock("../../components/map/GestureRouteOverlay", () => ({
+  GestureRouteOverlay: ({ onSubModeChange }: { onSubModeChange: (mode: string) => void }) => <button onClick={() => onSubModeChange("pan")}>stub-gesture-pan</button>,
+}));
 
 // routeStorage (RF-008) is mocked so the tests CONTROL what is persisted:
 // `saved` feeds the mount-time hydration; `saveCalls` records the auto-saves.
@@ -157,7 +162,11 @@ vi.mock("../../components/RouteMap", () => ({
     onAnchorDragEnd,
     onAnchorTap,
     roteiroOverlay,
+    children,
+    onMapReady,
   }: {
+    children?: ReactNode;
+    onMapReady?: (map: import("leaflet").Map) => void;
     interaction?: InteractionState;
     onInteractionChange?: (next: InteractionState) => void;
     models?: MarkerModel[];
@@ -184,6 +193,7 @@ vi.mock("../../components/RouteMap", () => ({
     <div
       data-testid="route-map-stub"
       data-vehicle-route={String(roteiroOverlay?.vehicleRoute?.length ?? "none")}
+      data-vehicle-path={JSON.stringify(roteiroOverlay?.vehicleRoute ?? null)}
       data-vehicle-highlight={
         roteiroOverlay?.vehicleRouteHighlight?.length
           ? [roteiroOverlay.vehicleRouteHighlight[0], roteiroOverlay.vehicleRouteHighlight[roteiroOverlay.vehicleRouteHighlight.length - 1]].map((p) => `${p.lat},${p.lng}`).join(">")
@@ -210,6 +220,8 @@ vi.mock("../../components/RouteMap", () => ({
       data-models-summary={models?.map((m) => `${m.kind}${m.iconProps.selected ? "*" : ""}`).join(",") ?? "none"}
       data-highlighted-model={models?.find((m) => m.iconProps.highlight)?.key ?? "none"}
     >
+      {children}
+      <button onClick={() => onMapReady?.({} as import("leaflet").Map)}>stub-map-ready</button>
       <button type="button" onClick={() => onMapTap?.({ lat: -22.95, lng: -43.19 })}>
         stub-map-tap
       </button>
@@ -894,6 +906,131 @@ describe("MapPage (focus screen)", () => {
   });
   const P1 = { id: "stop_1", order: 1, vehicleStop: { lat: -22.9, lng: -43.2 }, pointIds: ["pt_-22.90000,-43.20000", "pt_-22.90015,-43.20000"], radiusMeters: 30 };
   const P2 = { id: "stop_2", order: 2, vehicleStop: { lat: -22.905, lng: -43.2 }, pointIds: ["pt_-22.90500,-43.20000"], radiusMeters: 30 };
+
+  it.each([{ railPath: undefined }, { railPath: [] }])("gestos: grupos sem tracado aplicado nao exibem percurso veicular ($railPath)", async ({ railPath }) => {
+    uploaderState.routes = { "A-1": rowsThreePoints };
+    routeStorageState.saved = {
+      ...savedRoute([
+        { ...P1, order: 0, pendingSequence: true },
+        { ...P2, order: 0, pendingSequence: true },
+      ]),
+      gestureRailPath: railPath,
+    };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ routingMethod: "gestures" }), setItem: vi.fn() });
+    try {
+      render(
+        <DeliverySettingsProvider>
+          <MemoryRouter initialEntries={["/mapa?romaneio=hash-1&rota=A-1&modo=roteiro"]}>
+            <Routes>
+              <Route path="/mapa" element={<MapPage />} />
+            </Routes>
+          </MemoryRouter>
+        </DeliverySettingsProvider>
+      );
+      await waitFor(() => expect(screen.getByTestId("route-map-stub").getAttribute("data-models-summary")).toContain("stop"));
+      expect(screen.getByTestId("route-map-stub")).toHaveAttribute("data-vehicle-route", "none");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("gestos: exibe a geometria do tracado aplicado sem substituir pelas ancoras", async () => {
+    uploaderState.routes = { "A-1": rowsThreePoints };
+    roadGraphState.graph = squareGraph;
+    const start = squareGraph.coords.get(1)!;
+    routeStorageState.saved = {
+      ...savedRoute([P1, P2]),
+      startPoint: start,
+      gestureRailPath: [
+        { from: 1, to: 2 },
+        { from: 2, to: 4 },
+      ],
+    };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ routingMethod: "gestures" }), setItem: vi.fn() });
+    try {
+      render(
+        <DeliverySettingsProvider>
+          <MemoryRouter initialEntries={["/mapa?romaneio=hash-1&rota=A-1&modo=roteiro"]}>
+            <Routes>
+              <Route path="/mapa" element={<MapPage />} />
+            </Routes>
+          </MemoryRouter>
+        </DeliverySettingsProvider>
+      );
+      await waitFor(() => expect(screen.getByTestId("route-map-stub").getAttribute("data-models-summary")).toContain("stop"));
+      expect(screen.getByTestId("route-map-stub")).toHaveAttribute("data-vehicle-path", JSON.stringify([[start, squareGraph.coords.get(2), squareGraph.coords.get(4)]]));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("gestos: selecionar parada nao reintroduz destaque de perna inferida", async () => {
+    uploaderState.routes = { "A-1": rowsThreePoints };
+    routeStorageState.saved = savedRoute([P1, P2]);
+    const SwitchToGestures = () => {
+      const { settings, updateSettings } = useDeliverySettings();
+      return <button onClick={() => updateSettings({ ...settings, routingMethod: "gestures" })}>test-switch-to-gestures</button>;
+    };
+    render(
+      <DeliverySettingsProvider>
+        <SwitchToGestures />
+        <MemoryRouter initialEntries={["/mapa?romaneio=hash-1&rota=A-1&modo=roteiro"]}>
+          <Routes>
+            <Route path="/mapa" element={<MapPage />} />
+          </Routes>
+        </MemoryRouter>
+      </DeliverySettingsProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId("route-map-stub").getAttribute("data-models-summary")).toContain("stop"));
+    fireEvent.click(screen.getByRole("button", { name: UI_LABELS.MAP_PANEL.NEXT_STOP }));
+    const map = screen.getByTestId("route-map-stub");
+    expect(map).toHaveAttribute("data-vehicle-highlight", "-22.9,-43.2>-22.905,-43.2");
+    fireEvent.click(screen.getByRole("button", { name: "test-switch-to-gestures" }));
+    expect(map).toHaveAttribute("data-vehicle-route", "none");
+    expect(map).toHaveAttribute("data-vehicle-highlight", "none");
+  });
+
+  it.each([{ railPath: undefined }, { railPath: [{ from: 1, to: 2 }] }])("gestos: agrupar pelo painel preserva grupos e tracado ($railPath)", async ({ railPath }) => {
+    uploaderState.routes = { "A-1": rowsThreePoints };
+    roadGraphState.graph = squareGraph;
+    routeStorageState.saved = { ...savedRoute([{ ...P2, order: 0, pendingSequence: true }]), gestureRailPath: railPath };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ routingMethod: "gestures" }), setItem: vi.fn() });
+    try {
+      render(
+        <DeliverySettingsProvider>
+          <MemoryRouter initialEntries={["/mapa?romaneio=hash-1&rota=A-1&modo=roteiro"]}>
+            <Routes>
+              <Route path="/mapa" element={<MapPage />} />
+            </Routes>
+          </MemoryRouter>
+        </DeliverySettingsProvider>
+      );
+      await waitFor(() => expect(screen.getByTestId("route-map-stub").getAttribute("data-models-summary")).toContain("stop"));
+      fireEvent.click(screen.getByRole("button", { name: "stub-map-ready" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-gesture-pan" }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-second-point-tap" }));
+      fireEvent.click(screen.getByRole("button", { name: "Agrupar" }));
+      await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops).toHaveLength(2));
+      const saved = routeStorageState.saveCalls.at(-1)!;
+      expect(saved.gestureRailPath).toEqual(railPath);
+      if (!railPath) expect(screen.getByTestId("route-map-stub")).toHaveAttribute("data-vehicle-route", "none");
+      expect(saved.stops.every((stop) => stop.pendingSequence && stop.order === 0)).toBe(true);
+      expect(saved.stops.find((stop) => stop.id === P2.id)?.pointIds).toEqual(["addr:gama|30"]);
+      expect(saved.stops.some((stop) => stop.pointIds.includes("addr:mapa|10"))).toBe(true);
+      expect(screen.getByText("Resumo do grupo")).toBeInTheDocument();
+      expect(screen.queryByText("P0")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Editar grupo" }));
+      expect(screen.getByText("Grupo (rascunho)")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: UI_LABELS.MAP_PANEL.ROTEIRO_STOP.REVERSE_ORDER }));
+      fireEvent.click(screen.getByRole("button", { name: "stub-anchor-drag" }));
+      fireEvent.click(screen.getByRole("button", { name: "Salvar grupo" }));
+      await waitFor(() => expect(routeStorageState.saveCalls.at(-1)?.stops.every((stop) => stop.pendingSequence && stop.order === 0)).toBe(true));
+      expect(routeStorageState.saveCalls.at(-1)?.gestureRailPath).toEqual(railPath);
+      expect(screen.getByRole("button", { name: "Editar grupo" })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it("Meu roteiro: parada anterior/proxima percorre as paradas firmadas em ciclo", async () => {
     uploaderState.routes = { "A-1": rowsThreePoints };

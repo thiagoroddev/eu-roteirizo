@@ -414,9 +414,11 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
       const taken = idsAssignedElsewhere(state.stops, draft.stopId);
       const pointIds = draft.pointIds.filter((id) => !taken.has(id));
       if (pointIds.length === 0) return state;
+      const original = state.stops.find((stop) => stop.id === draft.stopId);
       const committed: RouteStop = {
+        ...original,
         id: draft.stopId,
-        order: 0, // normalized below
+        order: original?.order ?? 0, // normalized below
         vehicleStop: draft.vehicleStop,
         pointIds,
         radiusMeters: draft.radiusMeters,

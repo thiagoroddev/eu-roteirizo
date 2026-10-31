@@ -42,6 +42,20 @@ const headerRadius = { radiusMeters: 30, onRadiusChange: vi.fn(), candidateCount
 const headerMetrics = [{ label: UI_LABELS.MAP_PANEL.METRIC_ADDRESSES(3) }, { label: UI_LABELS.MAP_PANEL.METRIC_PACKAGES(5) }, { label: DRAFT.ESTIMATE(12, "850 m") }];
 
 describe("RoteiroDraftSection (tela 9 — TASK-RF-006.4/.4.1/.4.2/.4.3)", () => {
+  it("neutral group editing uses group labels and preserves Inverter ordem", () => {
+    render(
+      <>
+        <RoteiroDraftHeader groupOnly stopNumber={0} metrics={headerMetrics} addresses={1} {...headerRadius} canSave {...headerHandlers()} />
+        <RoteiroDraftBody {...bodyProps} groupOnly />
+      </>
+    );
+    expect(screen.getByText("Edição de grupo")).toBeInTheDocument();
+    expect(screen.getByText("Grupo (rascunho)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar grupo" })).toBeInTheDocument();
+    expect(screen.getByText("Endereços do grupo")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: STOP.REVERSE_ORDER })).toBeInTheDocument();
+  });
+
   it("header: edit-mode label, stop number, metric CHIPS, the FIXED radius card and ALWAYS-VISIBLE CTAs — no global remaining (RF-006.4.25)", () => {
     const handlers = headerHandlers();
     render(<RoteiroDraftHeader stopNumber={2} metrics={headerMetrics} addresses={3} {...headerRadius} canSave {...handlers} />);

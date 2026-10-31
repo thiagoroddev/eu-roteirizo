@@ -52,6 +52,12 @@ describe("computeRoteiroMarkerModels", () => {
   const a = pt("pt_a", -22.98, -43.2);
   const b = pt("pt_b", -22.979, -43.2, 3);
 
+  it("uses hexagons for neutral groups and numbered squares for sequenced stops", () => {
+    const models = computeRoteiroMarkerModels([a, b], [{ ...stop("neutral", [a.id], 0), pendingSequence: true }, stop("sequenced", [b.id])]);
+    expect(models.find((m) => m.key === "neutral")?.iconProps).toMatchObject({ shape: "hexagon", number: "" });
+    expect(models.find((m) => m.key === "sequenced")?.iconProps).toMatchObject({ shape: "square", number: "P1" });
+  });
+
   it("renders each free point as a NEON TYPE-colored circle without a number (rev. 08/07)", () => {
     const models = computeRoteiroMarkerModels([a, b], []);
     expect(models).toHaveLength(2);

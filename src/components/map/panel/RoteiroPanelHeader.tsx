@@ -16,6 +16,7 @@ const OVERVIEW = UI_LABELS.MAP_PANEL.ROTEIRO_OVERVIEW;
  * road-graph status line (loading/error+retry; ready = silence).
  */
 interface Props {
+  hasGroups?: boolean;
   /** 0..1 — addresses committed / total (routeProgress().ratio). */
   progress: number;
   /** "Roteiro incompleto — rascunho" while building; "Meu roteiro" when complete. */
@@ -44,6 +45,7 @@ export const RoteiroPanelHeader = ({
   detailsOpen,
   onToggleDetails,
   stopsCount = 0,
+  hasGroups = false,
   onResetRoute,
   onPrevStop,
   onNextStop,
@@ -56,6 +58,7 @@ export const RoteiroPanelHeader = ({
     // pb-2: breathing room before the next section's divider (rev. 08/07 3ª rodada).
     <div className="pb-2 pt-1">
       <PanelModeBar
+        hasGroups={hasGroups}
         modeLabel={modeLabel}
         progress={progress}
         onPrevStop={onPrevStop}
@@ -66,14 +69,21 @@ export const RoteiroPanelHeader = ({
             {showReset && (
               <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button type="button" variant="outline" size="sm" data-vaul-no-drag className="text-destructive hover:text-destructive" title={OVERVIEW.RESET_ROUTE_ARIA}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-vaul-no-drag
+                    className="text-destructive hover:text-destructive"
+                    title={hasGroups ? OVERVIEW.RESET_GROUPS_ARIA : OVERVIEW.RESET_ROUTE_ARIA}
+                  >
                     {OVERVIEW.RESET_ROUTE}
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-sm" data-vaul-no-drag>
                   <DialogHeader>
                     <DialogTitle>{OVERVIEW.RESET_ROUTE_DIALOG_TITLE}</DialogTitle>
-                    <DialogDescription>{OVERVIEW.RESET_ROUTE_DIALOG_DESC}</DialogDescription>
+                    <DialogDescription>{hasGroups ? OVERVIEW.RESET_GROUPS_DESC : OVERVIEW.RESET_ROUTE_DIALOG_DESC}</DialogDescription>
                   </DialogHeader>
                   <DialogFooter className="gap-2 sm:gap-0">
                     <DialogClose asChild>

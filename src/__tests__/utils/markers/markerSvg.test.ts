@@ -12,6 +12,14 @@ const COM: MarkerColor = { top: "#3DA0FF", bottom: "#1559C9", glow: "rgba(45,127
 const IND: MarkerColor = { top: "#B6BCC6", bottom: "#8A909C", glow: "rgba(0,0,0,.18)", numberInk: "#2A2F38" };
 
 describe("buildMarkerSvg", () => {
+  it("renders a hexagonal group body with badge and selection", () => {
+    const svg = buildMarkerSvg({ shape: "hexagon", color: COM, selected: true, badge: { kind: "addresses", count: 3 } });
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    expect(doc.querySelector("polygon")?.getAttribute("points")?.trim().split(/\s+/)).toHaveLength(6);
+    expect(svg).toContain("mk-badge");
+    expect(svg).not.toContain("mk-number");
+  });
+
   it("renders a <rect> body for the square shape", () => {
     const svg = buildMarkerSvg({ shape: "square", color: COM, number: 7 });
     expect(svg).toContain("<rect");

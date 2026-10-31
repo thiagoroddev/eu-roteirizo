@@ -69,6 +69,7 @@ export const RadiusStepper = ({ radiusMeters, onRadiusChange }: { radiusMeters: 
  */
 
 interface HeaderProps {
+  groupOnly?: boolean;
   stopNumber: number;
   /** Chips: endereços · pacotes · "~min · m a pé" (walkEstimateLabel). */
   metrics: PanelMetric[];
@@ -86,14 +87,14 @@ interface HeaderProps {
   onCancel: () => void;
 }
 
-export const RoteiroDraftHeader = ({ stopNumber, metrics, addresses, radiusMeters, onRadiusChange, candidateCount, farWarning, canSave, onSave, onCancel }: HeaderProps) => (
+export const RoteiroDraftHeader = ({ stopNumber, groupOnly = false, metrics, addresses, radiusMeters, onRadiusChange, candidateCount, farWarning, canSave, onSave, onCancel }: HeaderProps) => (
   <div className="pt-1">
-    <PanelModeBar modeLabel={UI_LABELS.MAP_PANEL.MODE_DRAFT} />
+    <PanelModeBar modeLabel={groupOnly ? UI_LABELS.MAP_PANEL.MODE_GROUP_DRAFT : UI_LABELS.MAP_PANEL.MODE_DRAFT} />
     <div className="flex items-center justify-between gap-2 px-4">
-      <p className="text-sm font-semibold">{DRAFT.TITLE(stopNumber)}</p>
+      <p className="text-sm font-semibold">{groupOnly ? DRAFT.GROUP_TITLE : DRAFT.TITLE(stopNumber)}</p>
       <div className="flex shrink-0 gap-2">
         <Button type="button" size="sm" data-vaul-no-drag disabled={!canSave} onClick={onSave}>
-          {DRAFT.SAVE}
+          {groupOnly ? DRAFT.GROUP_SAVE : DRAFT.SAVE}
         </Button>
         <Button type="button" variant="outline" size="sm" data-vaul-no-drag onClick={onCancel}>
           {DRAFT.CANCEL}
@@ -115,7 +116,7 @@ export const RoteiroDraftHeader = ({ stopNumber, metrics, addresses, radiusMeter
     <div className="mx-4 mt-2 rounded-lg border border-input px-3 py-2">
       <RadiusStepper radiusMeters={radiusMeters} onRadiusChange={onRadiusChange} />
       <p className="pt-1.5 text-xs font-medium text-muted-foreground">{DRAFT.BANNER_CANDIDATES(candidateCount)}</p>
-      {farWarning && <p className="pt-1 text-xs font-medium text-destructive">{DRAFT.FAR_WARNING}</p>}
+      {farWarning && <p className="pt-1 text-xs font-medium text-destructive">{groupOnly ? DRAFT.GROUP_FAR_WARNING : DRAFT.FAR_WARNING}</p>}
     </div>
     <div className="pb-2" />
   </div>
@@ -135,6 +136,7 @@ export const RoteiroDraftPick = ({ item, actions }: { item: StopItemData; action
 );
 
 interface BodyProps {
+  groupOnly?: boolean;
   /** Members/candidates in the Original list vocabulary (pointToStopItemData);
       `addressKey` is the point id — the toggle target. */
   chosen: StopItemData[];
@@ -177,10 +179,21 @@ const memberActions = (item: StopItemData, onMakeAnchor: (pointId: string) => vo
   );
 };
 
-export const RoteiroDraftBody = ({ chosen, candidates, onTogglePoint, anchorItem, onResetAnchor, onReverseOrder, onMakeAnchor, anchorMoved, selectedMemberKey = null }: BodyProps) => (
+export const RoteiroDraftBody = ({
+  chosen,
+  groupOnly = false,
+  candidates,
+  onTogglePoint,
+  anchorItem,
+  onResetAnchor,
+  onReverseOrder,
+  onMakeAnchor,
+  anchorMoved,
+  selectedMemberKey = null,
+}: BodyProps) => (
   <div className="pb-2">
     <PanelSection
-      label={DRAFT.SECTION_CHOSEN}
+      label={groupOnly ? DRAFT.GROUP_CHOSEN : DRAFT.SECTION_CHOSEN}
       /* Edit actions ride the label's line (RF-006.16): "Resetar local do
          veículo" (only when the anchor left its default) and "Inverter ordem". */
       actions={
@@ -199,7 +212,7 @@ export const RoteiroDraftBody = ({ chosen, candidates, onTogglePoint, anchorItem
       }
     >
       {chosen.length === 0 ? (
-        <p className="px-4 py-2 text-xs text-muted-foreground">{DRAFT.EMPTY_HINT}</p>
+        <p className="px-4 py-2 text-xs text-muted-foreground">{groupOnly ? DRAFT.GROUP_EMPTY_HINT : DRAFT.EMPTY_HINT}</p>
       ) : (
         <>
           {/* The ANCHOR opens the list: it is where the walk starts and ends

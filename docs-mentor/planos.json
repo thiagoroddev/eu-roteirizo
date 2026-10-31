@@ -90,5 +90,13 @@
     "sha256": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5",
     "secao": null,
     "registrado_em": "25/10/26"
+  },
+  {
+    "id": "PLAN-ROTEIRIZACAO-MANUAL-FLUIDA",
+    "titulo": "Épico: Roteirização manual fluida, direta e reversível",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-31--epico-roteirizacao-manual-fluida-e-reversivel.md",
+    "sha256": "e4212f91e18e0742c1af9633cbee9ddd6399d76f9e08bcf0e081b3cb4d809f5b",
+    "secao": null,
+    "registrado_em": "31/10/26"
   }
 ]
