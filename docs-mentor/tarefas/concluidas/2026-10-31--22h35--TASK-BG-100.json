@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Permitir zoom em Agrupar e Tracar por roda, controles e pinca, com arraste do botao direito para mover mapa sem desenhar",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": "compacto",
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "31/10/26 19:55",
   "iniciada_em": "31/10/26 20:07",
   "commit_base": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
-  "concluida_em": null,
+  "concluida_em": "31/10/26 22:35",
   "plano": {
     "muda": [
       "src/components/map/GestureRouteOverlay.tsx",
@@ -186,17 +186,17 @@
       "vermelho_em": "31/10/26 20:10",
       "comando": "npm run test",
       "codigo_saida": 0,
-      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [14 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:915906) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
-      "executado_em": "31/10/26 20:16",
-      "commit_execucao": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
-      "arvore_hash": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [14 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:991166) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "31/10/26 22:34",
+      "commit_execucao": "2ef24d6828800841a91c88977028649c513b607d",
+      "arvore_hash": "38eeeb7c4305207d181a1ae4fec90eca94ffec73",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-testes-1793488569284.log",
-      "chave_cache": "5779060f14b00997e45fc05bb3caab7e8488e2a19e7799114f94615c3ef49011",
-      "digest_insumos": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-testes-1793496878268.log",
+      "chave_cache": "08b1f30e5241bf06d7eefb208a1d1fd53ffce23c3b8890d430076b332ada3d6a",
+      "digest_insumos": "38eeeb7c4305207d181a1ae4fec90eca94ffec73",
       "vermelho_dispensado": null
     },
     "tipos": {
@@ -241,16 +241,16 @@
       "comando": "npm run build",
       "codigo_saida": 0,
       "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
-      "executado_em": "31/10/26 20:16",
-      "commit_execucao": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
-      "arvore_hash": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "executado_em": "31/10/26 22:35",
+      "commit_execucao": "2ef24d6828800841a91c88977028649c513b607d",
+      "arvore_hash": "38eeeb7c4305207d181a1ae4fec90eca94ffec73",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-build-1793488589291.log",
-      "chave_cache": "5c41edf339141601a2e541a9bee71ff652341f6bfb290a8cceade831a0063d74",
-      "digest_insumos": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-build-1793496904987.log",
+      "chave_cache": "b4808ab7bec56ecf3712d8e2fbdb3dddfa5d7c7ab06b30d5cc842debe5f40000",
+      "digest_insumos": "38eeeb7c4305207d181a1ae4fec90eca94ffec73",
       "vermelho_dispensado": null
     },
     "validacao_manual": {
@@ -291,7 +291,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-31--22h35--TASK-BG-100--estudo-humano.md",
   "revisao_de_task": {
     "em": "31/10/26 20:17",
     "commit_base": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
@@ -321,5 +321,17 @@
     },
     "escopo_examinado": "TASK-BG-100: diff final dos tres arquivos de produto/testes desde 009a3c4. Reuso de Leaflet/createPortal e UI_LABELS; coesao local, sem motor paralelo/dependencia; isolamento de clique, arbitragem de ponteiros, rollback do gesto incompleto, cleanup de handlers/listeners/captura, cancelamento/perda de foco, controles nativos e continuidade do desenho. Padroes React, TypeScript, Tailwind, Leaflet e Vitest e skills ui-design/test-design conferidos. Camada mecanica sem violacoes em linhas novas. RNF-20/21: sem novo I/O, log, coleta ou persistencia; fixtures sinteticas sem rede externa. Prova Chromium real de roda, controles, pinca e direito; suite completa 199 arquivos/2377 testes. Limite: nenhum aparelho fisico/Samsung M35 testado e nenhuma REV independente; revisao leve da propria sessao.",
     "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Zoom nativo por roda, controles e pinca durante Agrupar/Tracar e pan com botao direito, preservando grupos e percurso confirmado. Mantenedor validou a entrega; gates oficiais aprovados (199 arquivos, 2377 testes) e revisao leve sem achados.",
+    "aprendizados": [
+      "Canvas irmao do container Leaflet nao entrega eventos nativos; portal permite usar handlers existentes sem redispatch.",
+      "Invalidar gesto na roda antes do debounce; pinca exige suspensao ate todos os ponteiros terminarem e rollback do gesto incompleto.",
+      "Clique precisa ser isolado no canvas antes do listener nativo do mapa; cleanup restaura handlers conforme encontrados."
+    ],
+    "limites_conhecidos": [
+      "Prova de toque no Chromium emulado; operador nao especificou aparelho na validacao geral.",
+      "Cruzamentos, remocao de sequencia e aplicacao automatica do trilho permanecem em outras fatias."
+    ]
   }
 }
