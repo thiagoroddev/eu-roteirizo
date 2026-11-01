@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Permitir zoom em Agrupar e Tracar por roda, controles e pinca, com arraste do botao direito para mover mapa sem desenhar",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": "compacto",
   "valor": "importante",
@@ -15,14 +15,14 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "31/10/26 19:55",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "31/10/26 20:07",
+  "commit_base": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
   "concluida_em": null,
   "plano": {
     "muda": [
@@ -33,23 +33,58 @@
     "criterios_aceite": [
       {
         "texto": "Em Agrupar e Tracar, roda e controles +/− mudam zoom sem trocar ferramenta e sem alterar grupos, inicio ou caminho aplicado.",
-        "teste": "GestureRouteOverlay.test.tsx > drawing modes keep zoom controls active; prova local real de roda e controles alterando getZoom"
+        "teste": "GestureRouteOverlay.test.tsx > drawing modes keep zoom controls active; prova local real de roda e controles alterando getZoom",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "{\"mode\":\"lasso\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"rail\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"pan\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\nActual lasso cancelled on wheel; fresh lasso created exactly one group.\nActual previously applied rail remained identical after wheel, right drag and pinch.",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-criterio-0-1793488633410.log",
+          "executado_em": "31/10/26 20:17"
+        }
       },
       {
         "texto": "Pinça altera zoom sem confirmar laço, definir inicio ou capturar parada acidental; ao terminar a navegacao um dedo sozinho nao retoma desenho sem novo gesto.",
-        "teste": "GestureRouteOverlay.test.tsx > pinch suspends drawing until all pointers end; prova local real de touchZoom com dois pontos"
+        "teste": "GestureRouteOverlay.test.tsx > pinch suspends drawing until all pointers end; prova local real de touchZoom com dois pontos",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "{\"mode\":\"lasso\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"rail\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"pan\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\nActual lasso cancelled on wheel; fresh lasso created exactly one group.\nActual previously applied rail remained identical after wheel, right drag and pinch.",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-criterio-1-1793488633767.log",
+          "executado_em": "31/10/26 20:17"
+        }
       },
       {
         "texto": "Botao direito pressionado permite arrastar mapa, com roda de zoom disponivel, sem desenhar; soltar ou cancelar encerra; esquerda continua desenhando e Mover continua navegando.",
-        "teste": "GestureRouteOverlay.test.tsx > right-button drag pans without drawing; prova local real de getCenter e getZoom"
+        "teste": "GestureRouteOverlay.test.tsx > right-button drag pans without drawing; prova local real de getCenter e getZoom",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "{\"mode\":\"lasso\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"rail\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"pan\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\nActual lasso cancelled on wheel; fresh lasso created exactly one group.\nActual previously applied rail remained identical after wheel, right drag and pinch.",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-criterio-2-1793488634134.log",
+          "executado_em": "31/10/26 20:17"
+        }
       },
       {
         "texto": "Mudanca de zoom/pan interrompe feedback de laco incompleto e preserva roteiro ja confirmado e estado estavel do trilho; sem segmentos ligando coordenadas de escalas diferentes.",
-        "teste": "GestureRouteOverlay.test.tsx > viewport navigation cannot commit or extend a stroke"
+        "teste": "GestureRouteOverlay.test.tsx > viewport navigation cannot commit or extend a stroke",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "{\"mode\":\"lasso\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"rail\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\n{\"mode\":\"pan\",\"wheel\":true,\"controls\":true,\"rightPan\":true,\"wheelWhileRight\":true,\"pinch\":true,\"zoom\":19,\"effects\":{\"create\":0,\"start\":0,\"apply\":0,\"click\":0}}\nActual lasso cancelled on wheel; fresh lasso created exactly one group.\nActual previously applied rail remained identical after wheel, right drag and pinch.",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-criterio-3-1793488634487.log",
+          "executado_em": "31/10/26 20:17"
+        }
       },
       {
         "texto": "Desmontar/restaurar ferramenta respeita estados originais dos handlers (inclusive doubleClickZoom falso), sem listeners ou captura presos.",
-        "teste": "GestureRouteOverlay.test.tsx > restores original Leaflet handler state on cleanup"
+        "teste": "GestureRouteOverlay.test.tsx > restores original Leaflet handler state on cleanup",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Gate oficial testes: 199 arquivos, 2377 testes aprovados; inclui restores original Leaflet handler state on cleanup e casos pointerCancel/lostPointerCapture/blur, controles e remocao de listeners apos desmontar. Log: docs-mentor/.evidencias/logs/TASK-BG-100-testes-1793488569284.log",
+          "log_ref": null,
+          "executado_em": "31/10/26 20:17"
+        }
       }
     ],
     "impacto": "No metodo gestos, Agrupar/Tracar permitem zoom por roda/controles/pinca e deslocamento com botao direito pressionado, sem criar grupos/ordem/tracado por navegacao. Classico, persistencia e algoritmo de rotas preservados.",
@@ -145,16 +180,146 @@
       "roteiro": "Agrupar e Tracar: roda e +/− mudam zoom; pinça aproxima/afasta sem criar grupo/inicio/ordem; direito pressionado move mapa, inclusive com roda, e soltar/cancelar encerra navegacao. Preservar grupos/tracado aplicado e retomar desenho com novo gesto."
     }
   },
-  "gates": {},
-  "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "31/10/26 20:10",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [14 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:915906) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "31/10/26 20:16",
+      "commit_execucao": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
+      "arvore_hash": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-testes-1793488569284.log",
+      "chave_cache": "5779060f14b00997e45fc05bb3caab7e8488e2a19e7799114f94615c3ef49011",
+      "digest_insumos": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "31/10/26 20:14",
+      "commit_execucao": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
+      "arvore_hash": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-tipos-1793488473503.log",
+      "chave_cache": "eddf13571a73e28edcc28fa336bc93e1b8d3c92bcb638127334b2cb041b953e8",
+      "digest_insumos": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "31/10/26 20:15",
+      "commit_execucao": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
+      "arvore_hash": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-lint-1793488505844.log",
+      "chave_cache": "1bb5aa0792cb957989595c3d841892d9e6ac87498e174db09dce62ec0fa04717",
+      "digest_insumos": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "31/10/26 20:16",
+      "commit_execucao": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
+      "arvore_hash": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-100-build-1793488589291.log",
+      "chave_cache": "5c41edf339141601a2e541a9bee71ff652341f6bfb290a8cceade831a0063d74",
+      "digest_insumos": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor respondeu 'validado' ao roteiro apresentado para zoom por roda, controles e pinca e arraste com botao direito nos modos de gestos. Aprovacao geral do comportamento entregue, sem detalhamento de aparelho ou passos individuais.",
+      "executado_em": "31/10/26 20:52",
+      "commit_execucao": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
+      "arvore_hash": "a8979a736e5bd598c785034879a04b2d419b87b2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "classe": 4,
+      "descricao": "Zoom desabilitado durante desenho, canvas fora da cadeia de eventos do Leaflet e restauracao cega de doubleClickZoom contrariavam a navegacao solicitada. Corrigidos no escopo aprovado.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-100"
+    },
+    {
+      "classe": 1,
+      "descricao": "npm ci continua reportando 34 vulnerabilidades preexistentes (3 low, 25 moderate, 6 high), sem alteracao de dependencias nesta tarefa. Mesmo inventario ja reportado nas tarefas anteriores.",
+      "destino": "descartado",
+      "ref": "Atualizacao de dependencias fora do escopo aprovado; nao corrigida nem apresentada como resolvida."
+    }
+  ],
+  "validacao": "aprovado",
+  "validado_em": "31/10/26 20:52",
+  "validacao_motivo": "Mantenedor respondeu 'validado' ao roteiro apresentado para zoom por roda, controles e pinca e arraste com botao direito nos modos de gestos. Aprovacao geral do comportamento entregue, sem detalhamento de aparelho ou passos individuais.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "revisao_de_task": {
+    "em": "31/10/26 20:17",
+    "commit_base": "009a3c4d176fb7e8c7ee94f1f63bca5f8b591e94",
+    "digest_do_codigo": "0ecf44272f54b942c3ddbfb40782cc05c64a80d5e561e98da280d8a4db9ab0da",
+    "duracao_ms": 2161,
+    "linhas_adicionadas": 376,
+    "arquivos": [
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/constants/uiLabels.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "TASK-BG-100: diff final dos tres arquivos de produto/testes desde 009a3c4. Reuso de Leaflet/createPortal e UI_LABELS; coesao local, sem motor paralelo/dependencia; isolamento de clique, arbitragem de ponteiros, rollback do gesto incompleto, cleanup de handlers/listeners/captura, cancelamento/perda de foco, controles nativos e continuidade do desenho. Padroes React, TypeScript, Tailwind, Leaflet e Vitest e skills ui-design/test-design conferidos. Camada mecanica sem violacoes em linhas novas. RNF-20/21: sem novo I/O, log, coleta ou persistencia; fixtures sinteticas sem rede externa. Prova Chromium real de roda, controles, pinca e direito; suite completa 199 arquivos/2377 testes. Limite: nenhum aparelho fisico/Samsung M35 testado e nenhuma REV independente; revisao leve da propria sessao.",
+    "achados": []
+  }
 }

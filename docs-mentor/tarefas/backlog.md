@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| | | Nenhuma tarefa na fila | | | | | | |
+| 1 | `TASK-BG-100` | Permitir zoom em Agrupar e Tracar por roda, controles e pinca, com arraste do botao direito para mover mapa sem desenhar | - | importante | normal | P/M | - | titulo-autossuficiente |

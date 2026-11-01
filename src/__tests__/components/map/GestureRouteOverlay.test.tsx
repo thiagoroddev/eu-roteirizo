@@ -25,7 +25,23 @@ const graph: RoadGraph = {
   ]),
 };
 
+const mapHost = document.createElement("div");
+const mapEvents = new EventTarget();
+const mockHandler = (initial = true) => {
+  let active = initial;
+  return {
+    enabled: vi.fn(() => active),
+    enable: vi.fn(() => {
+      active = true;
+    }),
+    disable: vi.fn(() => {
+      active = false;
+    }),
+  };
+};
 const mockMap = {
+  getContainer: () => mapHost,
+  panBy: vi.fn(),
   latLngToContainerPoint: vi.fn((ll: LatLng) => ({
     x: ll.lng * 100000 + 100,
     y: ll.lat * 100000 + 200,
@@ -36,19 +52,23 @@ const mockMap = {
   })),
   getZoom: vi.fn(() => 16),
   getSize: vi.fn(() => ({ x: 800, y: 600 })),
-  on: vi.fn(),
-  off: vi.fn(),
-  dragging: {
-    enable: vi.fn(),
-    disable: vi.fn(),
-  },
-  touchZoom: {
-    enable: vi.fn(),
-    disable: vi.fn(),
-  },
+  on: vi.fn((events: string, handler: () => void) => {
+    for (const event of events.split(" ")) mapEvents.addEventListener(event, handler);
+  }),
+  off: vi.fn((events: string, handler: () => void) => {
+    for (const event of events.split(" ")) mapEvents.removeEventListener(event, handler);
+  }),
+  dragging: mockHandler(),
+  touchZoom: mockHandler(),
+  scrollWheelZoom: mockHandler(),
+  doubleClickZoom: mockHandler(false),
 } as unknown as L.Map;
 
 beforeEach(() => {
+  vi.clearAllMocks();
+  document.body.append(mapHost);
+  for (const handler of [mockMap.dragging, mockMap.touchZoom, mockMap.scrollWheelZoom]) handler.enable();
+  mockMap.doubleClickZoom.disable();
   vi.clearAllMocks();
   // Mock HTMLCanvasElement getContext
   HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
@@ -237,7 +257,8 @@ describe("GestureRouteOverlay", () => {
     fireEvent.pointerDown(canvas, { pointerId: 2, clientX: 200, clientY: 200 });
 
     // Com 2 dedos, o canvas não captura traço e libera Leaflet
-    expect(mockMap.dragging.enable).toHaveBeenCalled();
+    expect(mockMap.touchZoom.enabled()).toBe(true);
+    expect(mockMap.dragging.enabled()).toBe(false);
   });
 
   it("submodo Trilho manipula cursor guiado no grafo viário exibindo feedback de bloqueio e capturando grupos", () => {
@@ -436,7 +457,7 @@ describe("GestureRouteOverlay · navegação de câmera e ferramentas", () => {
     expect(mockMap.touchZoom.enable).toHaveBeenCalled();
   });
 
-  it("congela a câmera do Leaflet nos modos laço e trilho", () => {
+  it("drawing modes keep zoom controls active", () => {
     const onApply = vi.fn();
     const onClose = vi.fn();
 
@@ -464,6 +485,10 @@ describe("GestureRouteOverlay · navegação de câmera e ferramentas", () => {
 
     expect(mockMap.dragging.disable).toHaveBeenCalled();
     expect(canvas).toHaveClass("pointer-events-auto");
+    expect(mapHost.contains(canvas)).toBe(true);
+    expect(mockMap.touchZoom.enabled()).toBe(true);
+    expect(mockMap.scrollWheelZoom.enabled()).toBe(true);
+    expect(mockMap.doubleClickZoom.enabled()).toBe(false);
   });
 });
 
@@ -607,6 +632,7 @@ describe("GestureRouteOverlay · ancoragem no ponto de partida", () => {
 
     // Primeiro toque no mapa
     fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 150, clientY: 250 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 150, clientY: 250 });
 
     // Dispara callback de definição de ponto de partida com as coordenadas tocadas
     expect(onSetStartPoint).toHaveBeenCalledTimes(1);
@@ -719,4 +745,166 @@ describe("GestureRouteOverlay · ancoragem no ponto de partida", () => {
       expect(hasStartAtPreviousIntersection).toBe(false);
     });
   });
+});
+
+it.each(["lasso", "rail", "pan"] as const)("right-button drag pans without drawing (%s)", (subMode) => {
+  const onCreateGroup = vi.fn();
+  const onSetStartPoint = vi.fn();
+  const { unmount } = render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[]}
+      onApplyStops={vi.fn()}
+      onClose={vi.fn()}
+      onCreateGroup={onCreateGroup}
+      onRemoveGroups={vi.fn()}
+      onSetStartPoint={onSetStartPoint}
+      subMode={subMode}
+    />
+  );
+  const target = subMode === "pan" ? mapHost : screen.getByTestId("gesture-canvas");
+  fireEvent.pointerDown(target, { pointerId: 20, pointerType: "mouse", button: 2, buttons: 2, clientX: 250, clientY: 250 });
+  fireEvent.pointerMove(mapHost, { pointerId: 20, pointerType: "mouse", buttons: 2, clientX: 300, clientY: 270 });
+  expect(mockMap.panBy).toHaveBeenLastCalledWith([-50, -20], { animate: false });
+  expect(mockMap.scrollWheelZoom.enabled()).toBe(true);
+  fireEvent.pointerUp(mapHost, { pointerId: 20, button: 2 });
+  vi.mocked(mockMap.panBy).mockClear();
+  fireEvent.pointerMove(mapHost, { pointerId: 20, clientX: 400, clientY: 400 });
+  expect(mockMap.panBy).not.toHaveBeenCalled();
+  expect(onCreateGroup).not.toHaveBeenCalled();
+  expect(onSetStartPoint).not.toHaveBeenCalled();
+  unmount();
+});
+
+it("pinch suspends drawing until all pointers end without setting start", () => {
+  const onSetStartPoint = vi.fn();
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[]}
+      onApplyStops={vi.fn()}
+      onClose={vi.fn()}
+      onCreateGroup={vi.fn()}
+      onRemoveGroups={vi.fn()}
+      onSetStartPoint={onSetStartPoint}
+      subMode="rail"
+    />
+  );
+  const canvas = screen.getByTestId("gesture-canvas");
+  fireEvent.pointerDown(canvas, { pointerId: 1, pointerType: "touch", clientX: 150, clientY: 200 });
+  fireEvent.pointerDown(canvas, { pointerId: 2, pointerType: "touch", clientX: 200, clientY: 200 });
+  fireEvent.pointerUp(canvas, { pointerId: 2, pointerType: "touch" });
+  fireEvent.pointerMove(canvas, { pointerId: 1, pointerType: "touch", clientX: 250, clientY: 200 });
+  fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "touch" });
+  expect(onSetStartPoint).not.toHaveBeenCalled();
+  fireEvent.pointerDown(canvas, { pointerId: 3, pointerType: "touch", clientX: 150, clientY: 200 });
+  fireEvent.pointerUp(canvas, { pointerId: 3, pointerType: "touch", clientX: 150, clientY: 200 });
+  expect(onSetStartPoint).toHaveBeenCalledTimes(1);
+});
+
+it("viewport navigation cannot commit or extend a stroke", () => {
+  const onCreateGroup = vi.fn();
+  render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={[]} onApplyStops={vi.fn()} onClose={vi.fn()} onCreateGroup={onCreateGroup} onRemoveGroups={vi.fn()} />);
+  const canvas = screen.getByTestId("gesture-canvas");
+  fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 130, clientY: 190 });
+  fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 190 });
+  act(() => {
+    mapEvents.dispatchEvent(new Event("zoomstart"));
+  });
+  for (const [clientX, clientY] of [
+    [170, 240],
+    [130, 240],
+    [135, 195],
+  ])
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX, clientY });
+  fireEvent.pointerUp(canvas, { pointerId: 1 });
+  expect(onCreateGroup).not.toHaveBeenCalled();
+  drawLasso(canvas);
+  expect(onCreateGroup).toHaveBeenCalledTimes(1);
+});
+
+it("restores original Leaflet handler state on cleanup", () => {
+  mockMap.dragging.disable();
+  mockMap.scrollWheelZoom.disable();
+  const { unmount } = render(
+    <GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={[]} onApplyStops={vi.fn()} onClose={vi.fn()} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} />
+  );
+  expect(mockMap.scrollWheelZoom.enabled()).toBe(true);
+  unmount();
+  expect(mockMap.dragging.enabled()).toBe(false);
+  expect(mockMap.scrollWheelZoom.enabled()).toBe(false);
+  expect(mockMap.touchZoom.enabled()).toBe(true);
+  expect(mockMap.doubleClickZoom.enabled()).toBe(false);
+});
+
+it("pinch restores the stable rail path and does not resume on the remaining finger", () => {
+  const onApplyStops = vi.fn();
+  const initialRailPath = [{ from: "A", to: "B", wayName: "Rua Principal", distanceMeters: 111 }];
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[]}
+      initialRailPath={initialRailPath}
+      startPoint={{ lat: 0, lng: 0 }}
+      subMode="rail"
+      onApplyStops={onApplyStops}
+      onClose={vi.fn()}
+      onCreateGroup={vi.fn()}
+      onRemoveGroups={vi.fn()}
+    />
+  );
+  const canvas = screen.getByTestId("gesture-canvas");
+  fireEvent.pointerDown(canvas, { pointerId: 1, pointerType: "touch", clientX: 210, clientY: 200 });
+  fireEvent.pointerMove(canvas, { pointerId: 1, pointerType: "touch", clientX: 300, clientY: 200 });
+  fireEvent.pointerDown(canvas, { pointerId: 2, pointerType: "touch", clientX: 350, clientY: 200 });
+  fireEvent.pointerUp(canvas, { pointerId: 2, pointerType: "touch" });
+  fireEvent.pointerMove(canvas, { pointerId: 1, pointerType: "touch", clientX: 300, clientY: 200 });
+  fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "touch" });
+  fireEvent.click(screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY }));
+  expect(onApplyStops.mock.calls[0][2]).toEqual(initialRailPath);
+});
+
+it("wheel immediately cancels lasso before Leaflet's delayed zoom", () => {
+  const onCreateGroup = vi.fn();
+  render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={[]} onApplyStops={vi.fn()} onClose={vi.fn()} onCreateGroup={onCreateGroup} onRemoveGroups={vi.fn()} />);
+  const canvas = screen.getByTestId("gesture-canvas");
+  fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 130, clientY: 190 });
+  fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 190 });
+  fireEvent.wheel(canvas, { deltaY: 120 });
+  for (const [clientX, clientY] of [
+    [170, 240],
+    [130, 240],
+    [135, 195],
+  ])
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX, clientY });
+  fireEvent.pointerUp(canvas, { pointerId: 1 });
+  expect(onCreateGroup).not.toHaveBeenCalled();
+});
+
+it.each(["pointerCancel", "lostPointerCapture", "blur"] as const)("right pan ends on %s and excludes native controls", (end) => {
+  const { unmount } = render(
+    <GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={[]} onApplyStops={vi.fn()} onClose={vi.fn()} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} />
+  );
+  const controls = document.createElement("div");
+  controls.className = "leaflet-control";
+  mapHost.append(controls);
+  fireEvent.pointerDown(controls, { pointerId: 1, button: 2, clientX: 100, clientY: 200 });
+  fireEvent.pointerMove(mapHost, { pointerId: 1, buttons: 2, clientX: 200, clientY: 200 });
+  expect(mockMap.panBy).not.toHaveBeenCalled();
+  fireEvent.pointerDown(mapHost, { pointerId: 2, button: 2, clientX: 100, clientY: 200 });
+  if (end === "blur") fireEvent.blur(window);
+  else fireEvent[end](mapHost, { pointerId: 2 });
+  fireEvent.pointerMove(mapHost, { pointerId: 2, buttons: 2, clientX: 200, clientY: 200 });
+  expect(mockMap.panBy).not.toHaveBeenCalled();
+  controls.remove();
+  unmount();
+  fireEvent.pointerDown(mapHost, { pointerId: 3, button: 2, clientX: 100, clientY: 200 });
+  fireEvent.pointerMove(mapHost, { pointerId: 3, buttons: 2, clientX: 200, clientY: 200 });
+  expect(mockMap.panBy).not.toHaveBeenCalled();
 });

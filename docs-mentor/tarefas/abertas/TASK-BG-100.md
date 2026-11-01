@@ -67,3 +67,70 @@ Aguardando aprovação explícita do Portão 1 e autorização do commit inicial
 ## Aprovação do Portão 1
 
 Mantenedor aprovou com “sim” o plano apresentado e o commit inicial do cadastro. Execução autorizada em worktree isolado; fechamento e publicação continuam pendentes.
+
+## Desfecho e Validação Real
+
+Implementação disponível no worktree `codex/bg-100`, sem finalização ou commit do produto. A aprovação anterior autorizou apenas o plano e o commit inicial do cadastro. Validação humana permanece pendente; não foi declarada como executada por automação.
+
+### Comportamento observado
+
+O canvas agora é hospedado por portal no container público do Leaflet, acima dos panes desenháveis e abaixo dos controles nativos. Roda, +/− e pinça usam o zoom existente. Direito pressionado arrasta o mapa por panBy e permite usar a roda simultaneamente, nos três submodos; up, cancelamento, perda de captura e perda de foco encerram o deslocamento. Os controles não entram na captura do botão direito.
+
+A navegação abandona somente o gesto incompleto. No trilho, restaura o checkpoint anterior ao gesto, incluindo capturas temporárias, preservando o percurso estável. Um segundo dedo suspende desenho até todos terminarem; o dedo restante não retoma o traçado. Definição de partida acontece na liberação limpa do primeiro toque, pois o primeiro dedo ainda pode virar uma pinça. O desenho volta em um novo gesto. Cliques do canvas são impedidos de acionar o clique nativo de seleção do mapa. Cleanup restaura exatamente os handlers encontrados, inclusive doubleClickZoom originalmente desabilitado.
+
+Prova com Chrome/Puppeteer existentes, Leaflet e overlay reais, sem tiles ou rede externa: em Agrupar/Traçar/Navegar, entradas reais de roda e +/− alteraram getZoom; pinça via CDP aproximou o mapa; arraste direito alterou getCenter; roda durante direito pressionado mudou zoom; após soltar não houve deslocamento adicional. Callbacks de criação, partida, aplicação e seleção ficaram zerados durante navegação. Um laço interrompido por roda não confirmou grupo e um novo laço confirmou exatamente um. Um percurso previamente aplicado foi idêntico após roda, direito e pinça. A prova é do Chromium com toque emulado, não de aparelho físico.
+
+O harness foi criado apenas para a prova e retirado da árvore; seus arquivos e runner ficam em `/tmp/bg100-harness.html`, `/tmp/bg100-harness.tsx` e `/tmp/bg100-browser.mjs`, com saída `/tmp/bg100-browser.log`. Comando executado: `node /tmp/bg100-browser.mjs` enquanto o harness temporário estava servido pelo Vite na porta 5180. Sem scripts, dependências ou arquivos de produto descartados permanecendo no diff. O servidor temporário foi encerrado. A saída capturada foi anexada aos critérios pelo Mentor.
+
+### Armadilhas e aprendizados
+
+- Só habilitar handlers não bastava: canvas e map-container eram irmãos, portanto os eventos não alcançavam o container nativo. O portal resolve a cadeia sem redispatch sintético ou API privada.
+- Roda é invalidada imediatamente, antes do debounce do zoom Leaflet. Esperar apenas zoomstart permitiria concluir um grupo nesse intervalo.
+- React stopPropagation no host do portal poderia chegar tarde aos listeners nativos do Leaflet. O isolamento de click/dblclick é feito no próprio canvas, com listeners removidos no cleanup.
+- Auto-pan de borda continua funcionando; seu movimento interno é distinguido da navegação do usuário, e o stroke acompanha a translação do mapa. O ref do trilho acompanha a atualização durante auto-pan.
+- O gate inicial dentro do sandbox bloqueou subprocessos; foi encerrado e repetido fora do isolamento. O vermelho funcional foi registrado antes do código; a regressão focada demonstrou 8 falhas no estado anterior. A evidência válida usa subprocessos habilitados. A suíte global reaproveita `ROUTING_LAB_PYTHON=/tmp/TASK-BG-098-python/bin/python`, com dependências Python já instaladas conforme o requirements existente.
+- A primeira checagem de tipos encontrou uma incompatibilidade do spy com overload de Leaflet.on no teste. O fake passou a usar EventTarget para emitir eventos de câmera sem assertions de tipo artificiais. O lint apontou refs lidas no cleanup; o efeito passou a capturar as referências instaladas. Checagens finais verdes abaixo.
+
+### Gates e revisão leve
+
+- testes: APROVADO; comando `npm run test`; evidência `docs-mentor/.evidencias/logs/TASK-BG-100-testes-1793488569284.log`.
+- tipos: APROVADO; comando `npm run typecheck`; evidência `docs-mentor/.evidencias/logs/TASK-BG-100-tipos-1793488473503.log`.
+- lint: APROVADO; comando `npm run lint`; evidência `docs-mentor/.evidencias/logs/TASK-BG-100-lint-1793488505844.log`.
+- build: APROVADO; comando `npm run build`; evidência `docs-mentor/.evidencias/logs/TASK-BG-100-build-1793488589291.log`.
+
+Suíte final: 199 arquivos e 2377 testes aprovados, incluindo 33 casos do overlay. `git diff --check` sem problemas. Revisão leve registrada pelo Mentor sobre exatamente três arquivos, sem achados; não é REV independente. Nenhuma alteração de dependência, persistência, schema, solver, ranking, ordenação interna ou malha aplicada por agrupamento.
+
+Varredura obrigatória: requisito contradito corrigido nesta tarefa; npm ci mantém 34 vulnerabilidades preexistentes (3 baixas, 25 moderadas, 6 altas), já reportadas anteriormente e fora do escopo de atualização. Não apareceu nova exposição de dado pessoal, problema de performance com impacto demonstrado ou gate vazio nesta inspeção localizada. Nenhuma tarefa adicional criada.
+
+### Roteiro consultivo para o mantenedor
+
+```bash
+npm --prefix /home/thiagorod/repositorios/meus/eu-roteirizo-wt/codex/bg-100 run dev -- --host 0.0.0.0 --port 5180
+```
+
+No Meu roteiro por gestos, testar Agrupar e Traçar: aproximar/afastar com roda e +/−; segurar o direito e arrastar, inclusive usando roda durante o arraste; soltar e verificar que o mapa para de acompanhar. Criar um grupo antes e outro depois da navegação. Em celular, pinça antes de definir partida e durante um gesto, levantar um dedo e verificar que não nasce grupo/partida nem avança o trilho; terminar todos os toques e iniciar novo desenho. Conferir que o traçado já aplicado e os grupos existentes permanecem. No Navegar, seleção e arraste usuais continuam disponíveis. Samsung M35/aparelho físico ainda não testado nesta sessão.
+
+Aguardando teste do mantenedor e autorização específica de fechamento. A tarefa continua aberta e o produto não foi commitado, integrado ou enviado.
+
+### Validação humana recebida
+
+O mantenedor respondeu “validado” após a entrega e o roteiro de teste de zoom e arraste direito. Aceite geral registrado pelo Mentor; não informou aparelho nem passos individuais, portanto não se atribui execução específica no Samsung M35. Gates e revisão permanecem os registrados, sem alteração do código após suas execuções. Validação concluída; autorização de fechamento, commit, integração e envio ainda pendente.
+
+### Autorização de fechamento
+
+Mantenedor respondeu “validado” à pergunta explícita que enumerou fechamento, commit, integração e envio da TASK-BG-100, além do plano e cadastro da tarefa seguinte. Autorizações registradas para esses atos; o fechamento da tarefa seguinte não está incluído.
+
+```json mentor:memoria
+{
+  "resultado": "Zoom nativo por roda, controles e pinca durante Agrupar/Tracar e pan com botao direito, preservando grupos e percurso confirmado. Mantenedor validou a entrega; gates oficiais aprovados (199 arquivos, 2377 testes) e revisao leve sem achados.",
+  "aprendizados": [
+    "Canvas irmao do container Leaflet nao entrega eventos nativos; portal permite usar handlers existentes sem redispatch.",
+    "Invalidar gesto na roda antes do debounce; pinca exige suspensao ate todos os ponteiros terminarem e rollback do gesto incompleto.",
+    "Clique precisa ser isolado no canvas antes do listener nativo do mapa; cleanup restaura handlers conforme encontrados."
+  ],
+  "limites_conhecidos": [
+    "Prova de toque no Chromium emulado; operador nao especificou aparelho na validacao geral.",
+    "Cruzamentos, remocao de sequencia e aplicacao automatica do trilho permanecem em outras fatias."
+  ]
+}
+```

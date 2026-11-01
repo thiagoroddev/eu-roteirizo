@@ -6,11 +6,12 @@
  * - Lasso grouping (free hand drawing to cluster delivery points)
  * - Graph-constrained rail cursor with physical collision resistance on wrong-way, curb, and turns
  * - Magnetic capture and anchor projection along the street
- * - One-click consolidation into routeBuilderReducer via APPLY_GESTURE_STOPS
+ * - Immediate neutral grouping and explicit application of the traced rail
  */
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import L from "leaflet";
+import { createPortal } from "react-dom";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import type { DeliveryPoint, RouteStop, LatLng, GestureRailSegment } from "../../types/routing";
@@ -141,9 +142,38 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   const lastPointerLatLngRef = useRef<LatLng | null>(null);
   const lastVibrateTimeRef = useRef<number>(0);
 
-  useEffect(() => {
+  const navigationRef = useRef(false);
+  const autoPanningRef = useRef(false);
+  const pendingStartRef = useRef<LatLng | null>(null);
+  const gestureCheckpointRef = useRef<{ rail: RailCursorState | null; captures: CapturedGroup[] } | null>(null);
+
+  const suspendDrawing = useCallback(() => {
+    navigationRef.current = activePointersRef.current.size > 0;
     activeLassoStrokeRef.current = [];
-  }, [subMode]);
+    lastPointerLatLngRef.current = null;
+    pendingStartRef.current = null;
+    const checkpoint = gestureCheckpointRef.current;
+    if (checkpoint) {
+      railStateRef.current = checkpoint.rail;
+      setRailState(checkpoint.rail);
+      setCapturedGroups(checkpoint.captures);
+      gestureCheckpointRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    suspendDrawing();
+    const canvas = canvasRef.current;
+    const activePointers = activePointersRef.current;
+    return () => {
+      for (const id of activePointers.keys()) {
+        if (canvas?.hasPointerCapture?.(id)) canvas.releasePointerCapture(id);
+      }
+      activePointers.clear();
+      activeLassoStrokeRef.current = [];
+      pendingStartRef.current = null;
+    };
+  }, [subMode, suspendDrawing]);
 
   // Points that have not been assigned to confirmed stops or lasso groups
   const assignedToLasso = useMemo(() => {
@@ -249,29 +279,102 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     }
   }, [railState, triggerHaptic]);
 
-  // Control Leaflet dragging and zoom based on subMode (freeze during drawing, free during pan)
+  // Zoom is native Leaflet; drawing only owns the single-pointer drag.
   useEffect(() => {
-    if (!map) return;
-    if (subMode === "pan") {
-      map.dragging?.enable();
-      map.touchZoom?.enable();
-      map.scrollWheelZoom?.enable();
-      map.doubleClickZoom?.enable();
-    } else {
-      map.dragging?.disable();
-      map.touchZoom?.disable();
-      map.scrollWheelZoom?.disable();
-      map.doubleClickZoom?.disable();
-    }
-
+    const handlers = [map.dragging, map.touchZoom, map.scrollWheelZoom, map.doubleClickZoom];
+    const original = handlers.map((handler) => handler.enabled());
+    map.touchZoom.enable();
+    map.scrollWheelZoom.enable();
+    if (subMode !== "pan") map.doubleClickZoom.disable();
+    if (subMode === "pan") map.dragging.enable();
+    else map.dragging.disable();
     return () => {
-      // Ensure Leaflet controls are re-enabled when unmounting
-      map.dragging?.enable();
-      map.touchZoom?.enable();
-      map.scrollWheelZoom?.enable();
-      map.doubleClickZoom?.enable();
+      handlers.forEach((handler, index) => {
+        if (original[index]) handler.enable();
+        else handler.disable();
+      });
     };
   }, [map, subMode]);
+
+  useEffect(() => {
+    const onViewportStart = () => {
+      if (!autoPanningRef.current) suspendDrawing();
+    };
+    const container = map.getContainer();
+    map.on("zoomstart movestart", onViewportStart);
+    container.addEventListener("wheel", onViewportStart, { capture: true, passive: true });
+    return () => {
+      map.off("zoomstart movestart", onViewportStart);
+      container.removeEventListener("wheel", onViewportStart, true);
+    };
+  }, [map, suspendDrawing]);
+
+  // Listen on the map itself so right-drag also works with the transparent Pan canvas.
+  useEffect(() => {
+    const container = map.getContainer();
+    let drag: { id: number; x: number; y: number } | null = null;
+    const onControl = (target: EventTarget | null) => target instanceof Element && !!target.closest(".leaflet-control");
+    const release = () => {
+      if (!drag) return;
+      const id = drag.id;
+      drag = null;
+      if (container.hasPointerCapture?.(id)) container.releasePointerCapture(id);
+    };
+    const down = (event: PointerEvent) => {
+      if (event.button !== 2 || onControl(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suspendDrawing();
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      container.setPointerCapture?.(event.pointerId);
+    };
+    const move = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const delta: [number, number] = [drag.x - event.clientX, drag.y - event.clientY];
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      map.panBy(delta, { animate: false });
+    };
+    const end = (event: PointerEvent) => {
+      if (event.pointerId !== drag?.id) return;
+      event.stopPropagation();
+      release();
+    };
+    const contextMenu = (event: MouseEvent) => {
+      if (!onControl(event.target)) event.preventDefault();
+    };
+    container.addEventListener("pointerdown", down, true);
+    container.addEventListener("pointermove", move, true);
+    container.addEventListener("pointerup", end, true);
+    container.addEventListener("pointercancel", end, true);
+    container.addEventListener("lostpointercapture", end, true);
+    container.addEventListener("contextmenu", contextMenu);
+    window.addEventListener("blur", release);
+    return () => {
+      release();
+      container.removeEventListener("pointerdown", down, true);
+      container.removeEventListener("pointermove", move, true);
+      container.removeEventListener("pointerup", end, true);
+      container.removeEventListener("pointercancel", end, true);
+      container.removeEventListener("lostpointercapture", end, true);
+      container.removeEventListener("contextmenu", contextMenu);
+      window.removeEventListener("blur", release);
+    };
+  }, [map, suspendDrawing]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || subMode === "pan") return;
+    const stopMapClick = (event: MouseEvent) => event.stopPropagation();
+    canvas.addEventListener("click", stopMapClick);
+    canvas.addEventListener("dblclick", stopMapClick);
+    return () => {
+      canvas.removeEventListener("click", stopMapClick);
+      canvas.removeEventListener("dblclick", stopMapClick);
+    };
+  }, [subMode]);
 
   // Auto-adjust initial zoom if zoomed out too far for comfortable street drawing
   useEffect(() => {
@@ -300,10 +403,18 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
 
   // Pointer event handlers
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0 && e.button !== undefined) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const pt: ScreenPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 
+    if (activePointersRef.current.size === 0) navigationRef.current = false;
     activePointersRef.current.set(e.pointerId, pt);
+    if (activePointersRef.current.size > 1) {
+      suspendDrawing();
+      return;
+    }
+    if (navigationRef.current) return;
+    gestureCheckpointRef.current = { rail: railStateRef.current, captures: capturedGroups };
 
     if (activePointersRef.current.size === 1) {
       if (typeof e.currentTarget.setPointerCapture === "function") {
@@ -322,7 +433,8 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
 
         // 1. Sem ponto de partida definido e sem paradas prévias: primeiro toque define o ponto de partida
         if (!startPoint && !hasConfirmedStops) {
-          onSetStartPoint?.(latLng);
+          // A touch may still become a pinch. Commit the start only on a clean release.
+          pendingStartRef.current = latLng;
           return;
         }
 
@@ -357,17 +469,11 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           setCapturedGroups(newCaptures);
         }
       }
-    } else {
-      // 2 or more fingers: delegate to Leaflet pan/zoom
-      activeLassoStrokeRef.current = [];
-      lastPointerLatLngRef.current = null;
-      map.dragging?.enable();
-      map.touchZoom?.enable();
     }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!activePointersRef.current.has(e.pointerId)) return;
+    if (!activePointersRef.current.has(e.pointerId) || navigationRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const pt: ScreenPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 
@@ -395,6 +501,16 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!activePointersRef.current.delete(e.pointerId)) return;
     lastPointerLatLngRef.current = null;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (navigationRef.current) {
+      if (activePointersRef.current.size === 0) navigationRef.current = false;
+      return;
+    }
+    if (pendingStartRef.current) {
+      onSetStartPoint?.(pendingStartRef.current);
+      pendingStartRef.current = null;
+    }
+    gestureCheckpointRef.current = null;
 
     if (subMode === "lasso" && activeLassoStrokeRef.current.length >= 3) {
       const stroke = activeLassoStrokeRef.current;
@@ -443,8 +559,10 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   };
 
   const handlePointerCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    suspendDrawing();
     activePointersRef.current.delete(e.pointerId);
-    activeLassoStrokeRef.current = [];
+    if (activePointersRef.current.size === 0) navigationRef.current = false;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
   // Undo action
@@ -503,7 +621,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Auto-pan viewport if pointer is actively dragging near screen boundaries
-      if (activePointersRef.current.size === 1) {
+      if (activePointersRef.current.size === 1 && !navigationRef.current && !pendingStartRef.current) {
         const pt = Array.from(activePointersRef.current.values())[0]!;
         const EDGE_MARGIN = 85;
         const MAX_SPEED = 14;
@@ -528,7 +646,13 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
         }
 
         if (panX !== 0 || panY !== 0) {
-          map.panBy?.([panX, panY], { animate: false });
+          autoPanningRef.current = true;
+          try {
+            map.panBy?.([panX, panY], { animate: false });
+          } finally {
+            autoPanningRef.current = false;
+          }
+          activeLassoStrokeRef.current = activeLassoStrokeRef.current.map((point) => ({ x: point.x - panX, y: point.y - panY }));
 
           // Refresh coordinates and advance cursor while panning
           if (subMode === "rail" && railState) {
@@ -536,6 +660,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
             lastPointerLatLngRef.current = currentLatLng;
             const next = stepRailCursor(railState, currentLatLng, roadGraph, railGraphIndex);
             setRailState(next);
+            railStateRef.current = next;
             const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
             setCapturedGroups(newCaptures);
           } else if (subMode === "lasso") {
@@ -862,15 +987,19 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   return (
     <div className="absolute inset-0 z-1200 overflow-hidden pointer-events-none">
       {/* 60fps Canvas for gesture drawing and feedback */}
-      <canvas
-        ref={canvasRef}
-        data-testid="gesture-canvas"
-        className={`absolute inset-0 w-full h-full ${subMode === "pan" ? "pointer-events-none cursor-default" : "pointer-events-auto touch-none cursor-crosshair"}`}
-        onPointerDown={subMode !== "pan" ? handlePointerDown : undefined}
-        onPointerMove={subMode !== "pan" ? handlePointerMove : undefined}
-        onPointerUp={subMode !== "pan" ? handlePointerUp : undefined}
-        onPointerCancel={subMode !== "pan" ? handlePointerCancel : undefined}
-      />
+      {createPortal(
+        <canvas
+          ref={canvasRef}
+          data-testid="gesture-canvas"
+          className={`absolute inset-0 z-650 w-full h-full ${subMode === "pan" ? "pointer-events-none cursor-default" : "pointer-events-auto touch-none cursor-crosshair"}`}
+          onPointerDown={subMode !== "pan" ? handlePointerDown : undefined}
+          onPointerMove={subMode !== "pan" ? handlePointerMove : undefined}
+          onPointerUp={subMode !== "pan" ? handlePointerUp : undefined}
+          onPointerCancel={subMode !== "pan" ? handlePointerCancel : undefined}
+          onLostPointerCapture={subMode !== "pan" ? handlePointerCancel : undefined}
+        />,
+        map.getContainer()
+      )}
 
       {/* Photoshop-style Lateral Floating Toolbar */}
       <div
