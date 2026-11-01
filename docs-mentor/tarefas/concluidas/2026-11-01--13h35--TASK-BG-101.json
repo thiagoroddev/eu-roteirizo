@@ -1,0 +1,383 @@
+{
+  "id": "TASK-BG-101",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Corrigir continuidade do cursor de tracado em cruzamentos sem bloquear direcoes permitidas nem aceitar movimentos viarios proibidos",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "31/10/26 22:32",
+  "iniciada_em": "31/10/26 22:35",
+  "commit_base": "5a970aa5e984ff6d3d5b229a1eaec7f01a48a9c9",
+  "concluida_em": "01/11/26 13:35",
+  "plano": {
+    "versao": 2,
+    "pedido_original": "Tem que focar resolver isso, quando aparece o aviso vermelho, nada deve bloquear o movimento nas ruas do traçado, basta que o traçado não desenho na calçada ou contra mão, qualquer outro bloqueio deve ser removido. Deve haver algo que detecte a entrada e 'escorregue pro buraco'.",
+    "solucao_sugerida": "Detectar a direcao pretendida e atrair automaticamente o cursor para a entrada viaria valida, sem recuo obrigatorio apos aviso.",
+    "muda": [
+      "src/utils/routing/gestureRail.ts",
+      "src/__tests__/utils/routing/gestureRail.test.ts",
+      "src/__tests__/utils/routing/gestureCapture.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Depois de tocar fora da via e voltar ao cruzamento, entrar na rua permitida remove aviso/vetor e avanca no mesmo gesto, sem recuar o percurso ou acertar o pequeno conector.",
+        "teste": "gestureRail.test.ts > magnetic entrance recovery after a blocked attempt; Chromium recovery",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files  199 passed (199); Tests  2463 passed (2463); 140 testes focais; Chromium 37 recuperacoes e 44 regressoes. Gate docs-mentor/.evidencias/logs/TASK-BG-101-testes-1793505035175.log; recuperacao detalhada: {\"passed\": 37, \"observations\": [{\"connector\": 1, \"rotation\": 0, \"funnel\": false, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"rotation\": 0, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}\n... [omitido por tamanho] ...\n{\"connector\": 5, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 10, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"chain\": true, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"], [\"C\", \"C2\"]], \"captures\": 1}]}",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-criterio-0-1793505589852.log",
+          "executado_em": "01/11/26 00:59"
+        }
+      },
+      {
+        "texto": "A entrada magnetica segue apenas conectores proximos admissiveis na ordem, respeita saltos e nao segue ciclos nem pula para retorno distante; matrizes anteriores preservadas.",
+        "teste": "gestureRail.test.ts > consecutive short connectors, cycles, distant return e junction geometry",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files  199 passed (199); Tests  2463 passed (2463); 140 testes focais; Chromium 37 recuperacoes e 44 regressoes. Gate docs-mentor/.evidencias/logs/TASK-BG-101-testes-1793505035175.log; recuperacao detalhada: {\"passed\": 37, \"observations\": [{\"connector\": 1, \"rotation\": 0, \"funnel\": false, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"rotation\": 0, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}\n... [omitido por tamanho] ...\n{\"connector\": 5, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 10, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"chain\": true, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"], [\"C\", \"C2\"]], \"captures\": 1}]}",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-criterio-1-1793505590212.log",
+          "executado_em": "01/11/26 00:59"
+        }
+      },
+      {
+        "texto": "Curva valida nao provoca retracao indevida; retracao intencional continua funcional.",
+        "teste": "gestureRail.test.ts: progresso versus retracao na esquina",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files  199 passed (199); Tests  2463 passed (2463); 140 testes focais; Chromium 37 recuperacoes e 44 regressoes. Gate docs-mentor/.evidencias/logs/TASK-BG-101-testes-1793505035175.log; recuperacao detalhada: {\"passed\": 37, \"observations\": [{\"connector\": 1, \"rotation\": 0, \"funnel\": false, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"rotation\": 0, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}\n... [omitido por tamanho] ...\n{\"connector\": 5, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 10, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"chain\": true, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"], [\"C\", \"C2\"]], \"captures\": 1}]}",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-criterio-2-1793505590573.log",
+          "executado_em": "01/11/26 00:59"
+        }
+      },
+      {
+        "texto": "Calçada, contramao, acesso e conversao intermediaria proibidos nao entram no caminho; outra direcao valida fica disponivel imediatamente apos a tentativa bloqueada.",
+        "teste": "gestureRail.test.ts > intermediate restriction and accepts another valid direction; Chromium recovery negatives",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files  199 passed (199); Tests  2463 passed (2463); 140 testes focais; Chromium 37 recuperacoes e 44 regressoes. Gate docs-mentor/.evidencias/logs/TASK-BG-101-testes-1793505035175.log; recuperacao detalhada: {\"passed\": 37, \"observations\": [{\"connector\": 1, \"rotation\": 0, \"funnel\": false, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"rotation\": 0, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}\n... [omitido por tamanho] ...\n{\"connector\": 5, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 10, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"chain\": true, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"], [\"C\", \"C2\"]], \"captures\": 1}]}",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-criterio-3-1793505590933.log",
+          "executado_em": "01/11/26 00:59"
+        }
+      },
+      {
+        "texto": "Captura nao duplica ao retrair/retomar; navegacao nao altera trilho confirmado.",
+        "teste": "gestureCapture.test.ts e GestureRouteOverlay.test.ts, conforme alteracoes necessarias",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files  199 passed (199); Tests  2463 passed (2463); 140 testes focais; Chromium 37 recuperacoes e 44 regressoes. Gate docs-mentor/.evidencias/logs/TASK-BG-101-testes-1793505035175.log; recuperacao detalhada: {\"passed\": 37, \"observations\": [{\"connector\": 1, \"rotation\": 0, \"funnel\": false, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"rotation\": 0, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}\n... [omitido por tamanho] ...\n{\"connector\": 5, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 10, \"funnel\": true, \"direct\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"]], \"captures\": 1}, {\"connector\": 1, \"chain\": true, \"funnel\": true, \"warningAfterRecovery\": null, \"path\": [[\"A\", \"B\"], [\"B\", \"C\"], [\"C\", \"C2\"]], \"captures\": 1}]}",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-criterio-4-1793505591292.log",
+          "executado_em": "01/11/26 00:59"
+        }
+      }
+    ],
+    "impacto": "Recuperacao no mesmo gesto depois de bloqueio e assistencia magnetica para a rua pretendida alem de conectores curtos; nenhuma geometria fora da malha ou em aresta/transicao proibida.",
+    "riscos": [
+      "Escolher outra rua por atracao excessiva; testar direcao, projecao e retorno distante.",
+      "Nao ignorar restricao intermediaria, ciclo ou contramao ao olhar alem do conector.",
+      "Controlar custo por vizinhos locais, deduplicacao e orcamento existente; sem varredura global por movimento.",
+      "Provas sinteticas nao identificam os nos/eventos exatos dos prints; nova validacao humana necessaria."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Entrada magnetica aprovada explicitamente apos reproducao da recuperacao: modificar somente motor e dois testes existentes (M). Reusar projecao, selecao, elegibilidade e indice em helper privado local, sem estado publico/persistido ou algoritmo paralelo. Suite completa por mudanca central de selecao/recuperacao e captura; browser precisa provocar bloqueio antes de recuperar em arraste continuo.",
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Fatia coesa de ate cinco arquivos, separada de reversibilidade e autosave."
+      },
+      {
+        "adr": "ADR-013",
+        "aplicacao": "Grafos sinteticos e browser local, sem rede externa."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "stepRailCursor",
+        "evaluateIntersectionCandidates",
+        "selectBestCandidate",
+        "createRailGraphIndex",
+        "captureGroupsAlongRail",
+        "fixtures e testes existentes",
+        "overlay e checkpoint da TASK-BG-100",
+        "padroes TypeScript/React/Leaflet/Vitest"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "M: incerteza alta na causa, raciocinio alto em progresso/retracao e restricoes, acoplamento moderado, validacao alta.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "M: incerteza alta na causa, raciocinio alto em progresso/retracao e restricoes, acoplamento moderado, validacao alta.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "o_teste_cobre": "140 testes focais de motor/captura/overlay. Chromium: 37 cenarios de recuperacao (conectores 1/5/10 m, rotacoes, ponteiro fora do conector, direcao alternativa apos proibir intermediaria e conectores consecutivos) e 44 cenarios anteriores. Comparacao com grafo local de 5 e 10005 nos: mesmo numero de leituras locais de adjacencia, sem aumentar trabalho com componente distante. Gates oficiais e revisao final.",
+      "por_que_nao_basta": "Browser usa Leaflet/overlay reais mas fixture sintetica; grafo/eventos exatos dos prints nao foram instrumentados. Nova validacao deve provocar o aviso e recuperar na rua desejada, sem recuar."
+    },
+    "alternativas_profissionais": [
+      {
+        "pratica": "Limpar apenas status/vetor de bloqueio",
+        "pegaria_o_caso": "Nao: o motor ja recalcula sem consultar o status anterior e pode escolher novamente a calcada concorrente.",
+        "custo": "Baixo, mas nao resolve a causa reproduzida."
+      },
+      {
+        "pratica": "Selecionar apenas a primeira aresta permitida, sem olhar a rua conectada",
+        "pegaria_o_caso": "Insuficiente: direcao de um conector de 1 m nao representa a rua pretendida adiante; retirar todos os limites pode escolher outra rua.",
+        "custo": "Baixo, com risco de selecao incorreta."
+      },
+      {
+        "pratica": "Correspondencia local por corredor admissivel curto (entrada magnetica)",
+        "pegaria_o_caso": "Sim na reproducao: reconhece B-C-D, aplica os conectores conectados em ordem e rejeita transicoes intermediarias proibidas.",
+        "custo": "Tres arquivos existentes, expansao local deduplicada dentro da guia e do orcamento de saltos, sem dependencia ou schema novo."
+      }
+    ]
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "01/11/26 00:40",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [14 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1101516) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "01/11/26 00:50",
+      "commit_execucao": "5a970aa5e984ff6d3d5b229a1eaec7f01a48a9c9",
+      "arvore_hash": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-testes-1793505035175.log",
+      "chave_cache": "b5e2d008ed4adb48fb61d7fadeebf6b424d03ee08d009d2037a5e349af6cb39c",
+      "digest_insumos": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "01/11/26 00:49",
+      "commit_execucao": "5a970aa5e984ff6d3d5b229a1eaec7f01a48a9c9",
+      "arvore_hash": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-tipos-1793504948187.log",
+      "chave_cache": "e776d49444b6adb29c3dcc58b0e45d57a82cdd7314d15664b16e421b78f48867",
+      "digest_insumos": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "01/11/26 00:49",
+      "commit_execucao": "5a970aa5e984ff6d3d5b229a1eaec7f01a48a9c9",
+      "arvore_hash": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-lint-1793504979108.log",
+      "chave_cache": "032342bb60d41691e1bfc14c0c58feabe7697425cccbc35adaab6522b27f7e84",
+      "digest_insumos": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "01/11/26 00:50",
+      "commit_execucao": "5a970aa5e984ff6d3d5b229a1eaec7f01a48a9c9",
+      "arvore_hash": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-101-build-1793505055248.log",
+      "chave_cache": "5bb584951c83d984a4d49e4c6c74ad810e7829a458503c2496e3738cda787dd0",
+      "digest_insumos": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Usuario confirmou no chat: 'ok validado', apos receber roteiro para provocar aviso na calcada e retornar a rua permitida sem recuar ou soltar o gesto. Em seguida autorizou explicitamente finalizacao, commit, integracao e push.",
+      "executado_em": "01/11/26 13:35",
+      "commit_execucao": "5a970aa5e984ff6d3d5b229a1eaec7f01a48a9c9",
+      "arvore_hash": "6f376d8ab51a3dccbdbf694db0470924bf6c9295",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "classe": 4,
+      "descricao": "Retrair verificava tolerancia da aresta anterior sem comparar proximidade com a ativa. Reproducao: avancar/retrair alternado em esquina permitida e perda de captura; corrigido pela comparacao das projecoes existentes.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-101"
+    },
+    {
+      "classe": 1,
+      "descricao": "npm ci reportou o mesmo inventario preexistente de 34 vulnerabilidades (3 low,25 moderate,6 high), sem alteracao de dependencia.",
+      "destino": "descartado",
+      "ref": "Atualizacao fora do escopo aprovado, ja reportada nas tarefas anteriores."
+    },
+    {
+      "classe": 4,
+      "descricao": "Alem da retracao indevida, o limite radial de 55 m bloqueia uma amostra esparsa ja proxima da saida (caso corrigido no candidato), e o gate proj.t >=0.85 ainda prende em 3/15 combinacoes de arestas 10–200 m e desvios 1/3/6 m. Relato humano permanece sem validacao; requer revisao da regra de transicao.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-101"
+    },
+    {
+      "classe": 4,
+      "descricao": "Prova do overlay mostrou que aplicar usa apenas committedPath enquanto uma captura pode estar na aresta ativa parcial; o percurso parcial ainda nao entra na aplicacao. Comportamento preexistente, sem alteracao nesta correcao de fluidez.",
+      "destino": "descartado",
+      "ref": "Fora do escopo da TASK-BG-101; tratamento de aplicacao/checkpoints do trilho ja previsto na fatia 2 do epico PLAN-ROTEIRIZACAO-MANUAL-FLUIDA, sem abrir tarefa nova automaticamente."
+    },
+    {
+      "classe": 4,
+      "descricao": "A selecao de uma unica aresta no proximo no pode escolher repetidamente um ramo noMotorVehicle, mesmo com ponteiro na rua permitida apos um conector curto. Reproducao BLOCKED_CURB -> IDLE no cruzamento -> BLOCKED_NO_MOTOR_VEHICLE na rua valida; manobrar pelo conector libera. Status de bloqueio anterior nao e consultado pelo motor: a escolha geometrica se repete.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-101"
+    }
+  ],
+  "validacao": "aprovado",
+  "validado_em": "01/11/26 13:35",
+  "validacao_motivo": "Usuario confirmou no chat: 'ok validado', apos receber roteiro para provocar aviso na calcada e retornar a rua permitida sem recuar ou soltar o gesto. Em seguida autorizou explicitamente finalizacao, commit, integracao e push.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-11-01--13h35--TASK-BG-101--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "01/11/26 00:59",
+    "commit_base": "5a970aa5e984ff6d3d5b229a1eaec7f01a48a9c9",
+    "digest_do_codigo": "599011560e50f26a39cb82ac0e4413f64358175226b9795e96f823558a2c71e1",
+    "duracao_ms": 1931,
+    "linhas_adicionadas": 729,
+    "arquivos": [
+      "src/__tests__/utils/routing/gestureCapture.test.ts",
+      "src/__tests__/utils/routing/gestureRail.test.ts",
+      "src/utils/routing/gestureRail.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "habilidade:ui-design",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "TASK-BG-101: diff final de gestureRail.ts e testes gestureRail/gestureCapture desde 5a970aa. Selecao unica incorpora intencao de rua admissivel alem de conectores curtos; aplicacao continua aresta por aresta pelo mesmo motor. Helper privado reutiliza projecoes, scores, indice e elegibilidade existentes, sem estado publico/persistido ou dependencia nova. Expansao limitada por distancia acumulada, saltos, deduplicacao de chegada e ausencia de ciclos; nenhuma varredura global por passo. Restricoes verificadas em cada transicao intermediaria e casos negativos cobertos. Status anterior nao e usado como trava; recuperacao comprovada em calçada->cruzamento->rua e mudanca de direcao apos tentativa invalida. Captura unica e geometria sobre arestas validas verificadas. 140 testes focais, 37 cenarios Chromium de recuperacao e 44 cenarios anteriores; modulo/UI existentes, sem alteracao de persistencia. Padroes TypeScript/Vitest e skills de dominio/test-design conferidos, sem violacoes mecanicas em linhas novas. RNF-15: leituras locais constantes ao acrescentar 10000 nos desconectados; microtempos registrados sem inferir FPS. RNF-20/21: sem dado pessoal, nova rede/I-O ou fronteira de log; fixtures e logs locais sinteticos. Limites: auto-revisao, sem REV independente, sem trace dos nos/eventos exatos dos prints e validacao humana da versao final pendente. Achado preexistente de aplicacao da aresta parcial registrado fora do escopo.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Entrada magnetica por corredor viario curto implementada apos aprovacao. Recuperacao calçada→cruzamento→rua valida funciona no mesmo gesto nas provas focais/Chromium. Gates finais aprovados, 140 testes focais e 81 cenarios browser. Aguarda nova validacao humana, sem fechamento/commit/push.",
+    "aprendizados": [
+      "A aparente trava nao era latch do status: a selecao de uma unica aresta podia repetir uma calcada alinhada e ignorar a rua apos conector curto.",
+      "Separar primeiro microsegmento e intencao da rua final permite projetar/corrigir sobre arestas permitidas sem exigir recuo ou acerto do conector.",
+      "Recuperacao precisa ser testada depois de provocar bloqueio no mesmo gesto, com candidatas invalidas concorrentes.",
+      "Visao local precisa verificar cada transicao, evitar ciclos e nao extrapolar beco curto como se houvesse rua adiante."
+    ],
+    "limites_conhecidos": [
+      "Grafo/eventos exatos dos prints nao instrumentados; novo teste humano pendente. Persistencia do caso real exige trace correspondente antes de outra correcao generica.",
+      "Expansao limitada a zona da esquina e orcamento de saltos existentes; sem busca global, schema ou novo estado publico.",
+      "Aplicacao da aresta ativa parcial e comportamento preexistente fora do escopo, registrado para fatia de aplicacao/checkpoints."
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { DeliveryPoint } from "../../../types/routing";
 import type { LassoGroup } from "../../../utils/routing/gestureLasso";
-import type { RailCursorState } from "../../../utils/routing/gestureRail";
+import { initRailCursor, createRailGraphIndex, stepRailCursor, type RailCursorState } from "../../../utils/routing/gestureRail";
 import type { RoadGraph } from "../../../utils/routing/graph";
 import { captureGroupsAlongRail } from "../../../utils/routing/gestureCapture";
 
@@ -490,4 +490,146 @@ describe("gestureCapture · captura de endereços avulsos", () => {
     expect(captures[0]!.vehicleStop.lat).toBeCloseTo(0, 5);
     expect(captures[0]!.vehicleStop.lng).toBeCloseTo(0.0005, 5);
   });
+});
+
+it("keeps one capture through an offset corner and recaptures once after intentional retraction", () => {
+  const graph: RoadGraph = {
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: 0.001 }],
+      ["C", { lat: 0.001, lng: 0.001 }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 111, wayId: 1, wayName: "Approach" }]],
+      ["B", [{ to: "C", weight: 111, wayId: 2, wayName: "Exit" }]],
+      ["C", []],
+    ]),
+  };
+  const point: DeliveryPoint = { id: "corner", lat: 0.00025, lng: 0.001, address: "Exit", packageCount: 1, packages: [] };
+  const group: LassoGroup = { id: "corner-group", pointIds: [point.id], center: point, polygon: [] };
+  const pointsById = new Map([[point.id, point]]);
+  const index = createRailGraphIndex(graph);
+  let state = initRailCursor({ lat: 0, lng: 0.0005 }, graph);
+  let captures: ReturnType<typeof captureGroupsAlongRail> = [];
+  for (const lat of [0.0001, 0.0002, 0.0003, 0.0004]) {
+    state = stepRailCursor(state, { lat, lng: 0.00094 }, graph, index);
+    captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+    expect(captures.map(({ groupId, order }) => ({ groupId, order }))).toEqual([{ groupId: group.id, order: 1 }]);
+  }
+  state = stepRailCursor(state, { lat: 0, lng: 0.0005 }, graph, index);
+  captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+  expect(captures).toEqual([]);
+  for (const lat of [0.0001, 0.0002, 0.0003]) {
+    state = stepRailCursor(state, { lat, lng: 0.00094 }, graph, index);
+    captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+    expect(captures.map(({ groupId, order }) => ({ groupId, order }))).toEqual([{ groupId: group.id, order: 1 }]);
+  }
+});
+
+it.each([1, -1])("captures once through a short corner, retracts and recaptures (direction=%s)", (direction) => {
+  const degree = 1 / 111195;
+  const graph: RoadGraph = {
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: 10 * degree }],
+      ["C", { lat: direction * 100 * degree, lng: 10 * degree }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 10, wayId: 1, wayName: "Approach" }]],
+      ["B", [{ to: "C", weight: 100, wayId: 2, wayName: "Exit" }]],
+      ["C", []],
+    ]),
+  };
+  const point: DeliveryPoint = { id: "short-corner", lat: direction * 25 * degree, lng: 10 * degree, address: "Exit", packageCount: 1, packages: [] };
+  const group: LassoGroup = { id: "short-group", pointIds: [point.id], center: point, vehicleStop: point, polygon: [] };
+  const pointsById = new Map([[point.id, point]]);
+  const index = createRailGraphIndex(graph);
+  let state = initRailCursor({ lat: 0, lng: 0 }, graph);
+  let captures: ReturnType<typeof captureGroupsAlongRail> = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const progress of [10, 20, 30]) {
+      state = stepRailCursor(state, { lat: direction * progress * degree, lng: 4 * degree }, graph, index);
+      captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+      expect(captures.map(({ groupId, order, pointIds }) => ({ groupId, order, pointIds }))).toEqual([{ groupId: group.id, order: 1, pointIds: [point.id] }]);
+      expect(captures[0]!.capturedAtEdge).toMatchObject({ from: "B", to: "C" });
+    }
+    state = stepRailCursor(state, { lat: 0, lng: 0 }, graph, index);
+    captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+    expect(captures).toEqual([]);
+  }
+});
+
+it("does not lose a group while holding the exit inside the cornering margin", () => {
+  const lat = -22.985,
+    lng = -43.205,
+    dy = 1 / 111195,
+    dx = dy / Math.cos((lat * Math.PI) / 180);
+  const graph: RoadGraph = {
+    coords: new Map([
+      ["A", { lat, lng }],
+      ["B", { lat, lng: lng + 100 * dx }],
+      ["C", { lat: lat + 100 * dy, lng: lng + 100 * dx }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 100, wayId: 1, wayName: "Approach" }]],
+      ["B", [{ to: "C", weight: 100, wayId: 2, wayName: "Exit" }]],
+      ["C", []],
+    ]),
+  };
+  const point: DeliveryPoint = { id: "held", lat: lat + 40 * dy, lng: lng + 100 * dx, address: "Exit", packageCount: 1, packages: [] };
+  const group: LassoGroup = { id: "held-group", pointIds: [point.id], center: point, vehicleStop: point, polygon: [] };
+  const index = createRailGraphIndex(graph);
+  const pointsById = new Map([[point.id, point]]);
+  let state = initRailCursor({ lat, lng }, graph);
+  let captures: ReturnType<typeof captureGroupsAlongRail> = [];
+  const pointer = { lat: lat + 45.5 * dy, lng: lng + 54.5 * dx };
+  for (let frame = 0; frame < 6; frame++) {
+    state = stepRailCursor(state, pointer, graph, index);
+    captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+    expect(captures.map(({ groupId, order }) => ({ groupId, order }))).toEqual([{ groupId: group.id, order: 1 }]);
+  }
+});
+
+it.each([1, 5, 10])("recovers from a curb through a %s m entrance and captures only on road segments", (connector) => {
+  const degree = 1 / 111195;
+  const coord = (x: number, y: number) => ({ lat: y * degree, lng: x * degree });
+  const graph: RoadGraph = {
+    coords: new Map([
+      ["A", coord(-100, 0)],
+      ["B", coord(0, 0)],
+      ["C", coord(connector, 0)],
+      ["D", coord(connector, 100)],
+      ["F", coord(0, 10)],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 100, wayId: 1, wayName: "Approach" }]],
+      [
+        "B",
+        [
+          { to: "C", weight: connector, wayId: 1, wayName: "Entrance" },
+          { to: "F", weight: 10, wayId: 3, wayName: "Sidewalk", highway: "footway", noMotorVehicle: true },
+        ],
+      ],
+      ["C", [{ to: "D", weight: 100, wayId: 2, wayName: "Road" }]],
+      ["D", []],
+      ["F", []],
+    ]),
+  };
+  const point: DeliveryPoint = { id: "recovery", ...coord(connector, 25), address: "Road", packageCount: 1, packages: [] };
+  const group: LassoGroup = { id: "recovery-group", pointIds: [point.id], center: point, vehicleStop: point, polygon: [] };
+  const index = createRailGraphIndex(graph),
+    pointsById = new Map([[point.id, point]]);
+  let state = initRailCursor(coord(-50, 0), graph);
+  let captures: ReturnType<typeof captureGroupsAlongRail> = [];
+  state = stepRailCursor(state, coord(80, 100), graph, index);
+  expect(state.status).toBe("BLOCKED_CURB");
+  captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+  expect(captures).toEqual([]);
+  for (const pointer of [coord(0, 20), coord(connector, 25), coord(connector, 30)]) {
+    state = stepRailCursor(state, pointer, graph, index);
+    captures = captureGroupsAlongRail([group], state, graph, pointsById, captures);
+    expect(state.status).toBe("ADVANCING");
+    expect(captures.map(({ groupId, order, pointIds }) => ({ groupId, order, pointIds }))).toEqual([{ groupId: group.id, order: 1, pointIds: [point.id] }]);
+    expect(captures[0]!.capturedAtEdge).toMatchObject({ from: "C", to: "D" });
+  }
 });

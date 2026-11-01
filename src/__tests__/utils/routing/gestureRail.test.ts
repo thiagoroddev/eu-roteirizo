@@ -374,3 +374,453 @@ describe("gestureRail · stepRailCursor State Machine", () => {
     });
   });
 });
+
+// Keep the pointer ~6.7 m inside the corner, closer to the exit street than the approach.
+// A single-step turn test misses the following frame incorrectly popping the approach.
+describe("gestureRail · continuous intersection gestures", () => {
+  const junction = (direction: number, cross = false): RoadGraph => ({
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: 0.001 }],
+      ["C", { lat: direction * 0.001, lng: 0.001 }],
+      ["E", { lat: 0, lng: 0.002 }],
+      ["X", { lat: direction * 0.0001, lng: 0.00093 }],
+      ["Y", { lat: direction * 0.001, lng: 0.00093 }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 111, wayId: 1, wayName: "Approach" }]],
+      ["B", [{ to: "C", weight: 111, wayId: 2, wayName: "Exit" }, ...(cross ? [{ to: "E", weight: 111, wayId: 1, wayName: "Approach" }] : [])]],
+      ["C", []],
+      ["E", []],
+      ["X", [{ to: "Y", weight: 100, wayId: 3, wayName: "Parallel" }]],
+      ["Y", []],
+    ]),
+  });
+
+  it.each([
+    [1, false],
+    [-1, false],
+    [1, true],
+    [-1, true],
+  ] as const)("continues a permitted turn without alternating retraction (direction=%s, cross=%s)", (direction, cross) => {
+    const graph = junction(direction, cross);
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat: 0, lng: 0.0005 }, graph);
+    for (const distance of [0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006]) {
+      state = stepRailCursor(state, { lat: direction * distance, lng: 0.00094 }, graph, index);
+      expect(state.status).toBe("ADVANCING");
+      expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+      expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([["A", "B"]]);
+      expect(state.startAnchor).toEqual({ lat: 0, lng: 0.0005 });
+      expect(state.committedPath[0]!.distanceMeters).toBe(56);
+    }
+  });
+
+  it.each([{ samples: [0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006] }, { samples: [0.0001, 0.0006] }])("dense and sparse samples stay on the same connected exit ($samples)", ({ samples }) => {
+    const graph = junction(1, true);
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat: 0, lng: 0.0005 }, graph);
+    for (const lat of samples) state = stepRailCursor(state, { lat, lng: 0.00094 }, graph, index);
+    expect(state.status).toBe("ADVANCING");
+    expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+    expect(state.activeEdge!.t).toBeCloseTo(0.6);
+    expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([["A", "B"]]);
+  });
+
+  it.each([1, -1])("recognizes an exit reached in one sparse event, including lateral offset (direction=%s)", (direction) => {
+    const graph = junction(direction, true);
+    const index = createRailGraphIndex(graph);
+    for (const lng of [0.00085, 0.00094, 0.00099, 0.001]) {
+      const state = stepRailCursor(initRailCursor({ lat: 0, lng: 0.0005 }, graph), { lat: direction * 0.0006, lng }, graph, index);
+      expect(state.status).toBe("ADVANCING");
+      expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+      expect(state.activeEdge!.t).toBeCloseTo(0.6);
+      expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([["A", "B"]]);
+    }
+  });
+
+  it("does not widen the leash or jump to a disconnected exit for a sparse event", () => {
+    const graph = junction(1);
+    const pointer = { lat: 0.0006, lng: 0.0008 }; // ~22 m from the exit, beyond the configured 10 m leash.
+    let state = stepRailCursor(initRailCursor({ lat: 0, lng: 0.0005 }, graph), pointer, graph, createRailGraphIndex(graph), { leashRadiusMeters: 10 });
+    expect(state.status).toBe("BLOCKED_CURB");
+    expect(state.committedPath).toEqual([]);
+    graph.adj.set("B", []);
+    state = stepRailCursor(initRailCursor({ lat: 0, lng: 0.0005 }, graph), { lat: 0.0006, lng: 0.001 }, graph, createRailGraphIndex(graph));
+    expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+    expect(state.committedPath).toEqual([]);
+  });
+
+  it.each(["wrong-way", "turn", "access"] as const)("keeps a prohibited exit blocked when one event skips the corner (%s)", (restriction) => {
+    const graph = junction(1, true);
+    if (restriction === "wrong-way") {
+      graph.adj.set(
+        "B",
+        graph.adj.get("B")!.filter((edge) => edge.to !== "C")
+      );
+      graph.adj.set("C", [{ to: "B", weight: 111, wayId: 2, wayName: "Exit" }]);
+    } else if (restriction === "turn") {
+      graph.turnRestrictions = { byNode: new Map([["B", [{ fromWay: 1, toWay: 2, only: false }]]]), byViaWay: new Map() };
+    } else graph.adj.get("B")![0]!.noMotorVehicle = true;
+    const state = stepRailCursor(initRailCursor({ lat: 0, lng: 0.0005 }, graph), { lat: 0.0006, lng: 0.00094 }, graph, createRailGraphIndex(graph));
+    expect(state.status).toBe(restriction === "wrong-way" ? "BLOCKED_WRONG_WAY" : restriction === "turn" ? "BLOCKED_TURN" : "BLOCKED_NO_MOTOR_VEHICLE");
+    expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+    expect(state.committedPath).toEqual([]);
+  });
+
+  it("still retracts when the pointer returns closer to the approach", () => {
+    const graph = junction(1);
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat: 0, lng: 0.0005 }, graph);
+    state = stepRailCursor(state, { lat: 0.0003, lng: 0.00094 }, graph, index);
+    state = stepRailCursor(state, { lat: 0.00002, lng: 0.0007 }, graph, index);
+    expect(state.status).toBe("RETRACTING");
+    expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+    expect(state.committedPath).toEqual([]);
+  });
+
+  it.each(["wrong-way", "turn", "access"] as const)("does not make the prohibited exit eligible (%s)", (restriction) => {
+    const graph = junction(1, true);
+    if (restriction === "wrong-way") {
+      graph.adj.set(
+        "B",
+        graph.adj.get("B")!.filter((edge) => edge.to !== "C")
+      );
+      graph.adj.set("C", [{ to: "B", weight: 111, wayId: 2, wayName: "Exit" }]);
+    } else if (restriction === "turn") {
+      graph.turnRestrictions = { byNode: new Map([["B", [{ fromWay: 1, toWay: 2, only: false }]]]), byViaWay: new Map() };
+    } else graph.adj.get("B")![0]!.noMotorVehicle = true;
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat: 0, lng: 0.0005 }, graph);
+    for (const distance of [0.0001, 0.0002, 0.0004]) {
+      state = stepRailCursor(state, { lat: distance, lng: 0.00094 }, graph, index);
+      const blocked = restriction === "wrong-way" ? "BLOCKED_WRONG_WAY" : restriction === "turn" ? "BLOCKED_TURN" : "BLOCKED_NO_MOTOR_VEHICLE";
+      // A blocked attempt clamps to the junction; later samples may retract on the approach.
+      // Neither feedback is allowed to commit a prohibited transition.
+      if (distance === 0.0001) expect(state.status).toBe(blocked);
+      else expect([blocked, "RETRACTING"]).toContain(state.status);
+      expect(state.committedPath).toEqual([]);
+      expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+    }
+  });
+
+  it("crosses short consecutive straight segments within the existing hop budget", () => {
+    const graph: RoadGraph = { coords: new Map(), adj: new Map() };
+    for (let i = 0; i < 5; i++) {
+      graph.coords.set(String(i), { lat: 0, lng: i * 0.0001 });
+      graph.adj.set(String(i), i < 4 ? [{ to: String(i + 1), weight: 11, wayId: 1, wayName: "Straight" }] : []);
+    }
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat: 0, lng: 0.00001 }, graph);
+    for (const lng of [0.00004, 0.00018, 0.00036]) state = stepRailCursor(state, { lat: 0.000005, lng }, graph, index);
+    expect(state.status).toBe("ADVANCING");
+    expect(state.activeEdge).toMatchObject({ from: "3", to: "4" });
+    expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([
+      ["0", "1"],
+      ["1", "2"],
+      ["2", "3"],
+    ]);
+  });
+});
+
+describe("gestureRail · junction geometry independent of segment percentage", () => {
+  const degree = 1 / 111195;
+  const junction = (length: number, direction: number): RoadGraph => ({
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: length * degree }],
+      ["C", { lat: direction * 100 * degree, lng: length * degree }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: length, wayId: 1, wayName: "Approach" }]],
+      ["B", [{ to: "C", weight: 100, wayId: 2, wayName: "Exit" }]],
+      ["C", []],
+    ]),
+  });
+  const cases = [10, 20, 50, 100, 200].flatMap((length) => [1, -1].flatMap((direction) => [1, 3, 6].map((offset) => ({ length, direction, offset }))));
+
+  it.each(cases)("takes the connected exit: $length m approach, $offset m offset, direction $direction", ({ length, direction, offset }) => {
+    const graph = junction(length, direction);
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat: 0, lng: 0 }, graph);
+    for (const progress of [10, 20, 30]) {
+      state = stepRailCursor(state, { lat: direction * progress * degree, lng: (length - offset) * degree }, graph, index);
+      expect(state.status).toBe("ADVANCING");
+      expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+      expect(state.activeEdge!.t).toBeCloseTo(progress / 100);
+      expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([["A", "B"]]);
+    }
+  });
+
+  it.each([1, -1])("turns near a partial start and retracts no farther than that start (direction=%s)", (direction) => {
+    const graph = junction(10, direction);
+    const index = createRailGraphIndex(graph);
+    const anchor = { lat: 0, lng: 9 * degree };
+    let state = initRailCursor(anchor, graph);
+    state = stepRailCursor(state, { lat: direction * 10 * degree, lng: 4 * degree }, graph, index);
+    expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+    expect(state.committedPath[0]!.distanceMeters).toBe(1);
+    state = stepRailCursor(state, { lat: 0, lng: 0 }, graph, index);
+    expect(state.committedPath).toEqual([]);
+    expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+    expect(state.activeEdge!.t).toBeCloseTo(0.9);
+    expect(state.activeEdge!.point.lat).toBeCloseTo(anchor.lat);
+    expect(state.activeEdge!.point.lng).toBeCloseTo(anchor.lng);
+  });
+
+  it("does not jump to a nearby return lane connected only at the distant end", () => {
+    const graph: RoadGraph = {
+      coords: new Map([
+        ["A", { lat: 0, lng: 0 }],
+        ["B", { lat: 0, lng: 1000 * degree }],
+        ["C", { lat: 20 * degree, lng: 0 }],
+      ]),
+      adj: new Map([
+        ["A", [{ to: "B", weight: 1000, wayId: 1, wayName: "Approach" }]],
+        ["B", [{ to: "C", weight: 1000, wayId: 2, wayName: "Return" }]],
+        ["C", []],
+      ]),
+    };
+    let state = initRailCursor({ lat: 0, lng: 500 * degree }, graph);
+    state = stepRailCursor(state, { lat: 20 * degree, lng: 500 * degree }, graph, createRailGraphIndex(graph));
+    expect(state.committedPath).toEqual([]);
+    expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+  });
+
+  it.each(["wrong-way", "turn", "access"] as const)("does not enter a prohibited short exit (%s)", (restriction) => {
+    const graph = junction(10, 1);
+    if (restriction === "wrong-way") {
+      graph.adj.set("B", []);
+      graph.adj.set("C", [{ to: "B", weight: 100, wayId: 2, wayName: "Exit" }]);
+    } else if (restriction === "turn") graph.turnRestrictions = { byNode: new Map([["B", [{ fromWay: 1, toWay: 2, only: false }]]]), byViaWay: new Map() };
+    else graph.adj.get("B")![0]!.noMotorVehicle = true;
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat: 0, lng: 0 }, graph);
+    for (const progress of [10, 20, 30]) {
+      state = stepRailCursor(state, { lat: progress * degree, lng: 4 * degree }, graph, index);
+      expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+      expect(state.committedPath).toEqual([]);
+      expect(state.status).toBe(restriction === "wrong-way" ? "BLOCKED_WRONG_WAY" : restriction === "turn" ? "BLOCKED_TURN" : "BLOCKED_NO_MOTOR_VEHICLE");
+    }
+  });
+
+  it("respects the hop budget and continues a sparse event on the following call", () => {
+    const graph: RoadGraph = { coords: new Map(), adj: new Map() };
+    for (let i = 0; i < 7; i++) {
+      graph.coords.set(String(i), { lat: 0, lng: i * 100 * degree });
+      graph.adj.set(String(i), i < 6 ? [{ to: String(i + 1), weight: 100, wayId: 1, wayName: "Straight" }] : []);
+    }
+    const index = createRailGraphIndex(graph);
+    const pointer = { lat: 0, lng: 550 * degree };
+    let state = stepRailCursor(initRailCursor({ lat: 0, lng: 0 }, graph), pointer, graph, index, { maxHopsPerFrame: 2 });
+    expect(state.committedPath).toHaveLength(2);
+    state = stepRailCursor(state, pointer, graph, index, { maxHopsPerFrame: 2 });
+    expect(state.committedPath).toHaveLength(4);
+    state = stepRailCursor(state, pointer, graph, index, { maxHopsPerFrame: 2 });
+    expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([
+      ["0", "1"],
+      ["1", "2"],
+      ["2", "3"],
+      ["3", "4"],
+      ["4", "5"],
+    ]);
+    expect(state.activeEdge).toMatchObject({ from: "5", to: "6" });
+    expect(state.activeEdge!.t).toBeCloseTo(0.5);
+  });
+});
+
+it.each([25, 35].flatMap((leash) => [1, -1].map((direction) => ({ leash, direction }))))(
+  "keeps an acquired exit stable while held in its existing corner margin ($leash m, direction $direction)",
+  ({ leash, direction }) => {
+    const lat = -22.985,
+      lng = -43.205,
+      dy = 1 / 111195,
+      dx = dy / Math.cos((lat * Math.PI) / 180);
+    const graph: RoadGraph = {
+      coords: new Map([
+        ["A", { lat, lng }],
+        ["B", { lat, lng: lng + 100 * dx }],
+        ["C", { lat: lat + direction * 100 * dy, lng: lng + 100 * dx }],
+      ]),
+      adj: new Map([
+        ["A", [{ to: "B", weight: 100, wayId: 1, wayName: "Approach" }]],
+        ["B", [{ to: "C", weight: 100, wayId: 2, wayName: "Exit" }]],
+        ["C", []],
+      ]),
+    };
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor({ lat, lng }, graph);
+    const pointer = { lat: lat + direction * leash * 1.3 * dy, lng: lng + (100 - leash * 1.3) * dx };
+    for (let frame = 0; frame < 6; frame++) {
+      state = stepRailCursor(state, pointer, graph, index, { leashRadiusMeters: leash });
+      expect(state.status).toBe("ADVANCING");
+      expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+      expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([["A", "B"]]);
+    }
+    state = stepRailCursor(state, { lat, lng: lng + 70 * dx }, graph, index, { leashRadiusMeters: leash });
+    expect(state.status).toBe("RETRACTING");
+    expect(state.activeEdge).toMatchObject({ from: "A", to: "B" });
+  }
+);
+
+it("does not extend the corner margin to the middle of the exit street", () => {
+  const degree = 1 / 111195;
+  const graph: RoadGraph = {
+    coords: new Map([
+      ["A", { lat: 0, lng: 0 }],
+      ["B", { lat: 0, lng: 100 * degree }],
+      ["C", { lat: 100 * degree, lng: 100 * degree }],
+    ]),
+    adj: new Map([
+      ["A", [{ to: "B", weight: 100, wayId: 1, wayName: "Approach" }]],
+      ["B", [{ to: "C", weight: 100, wayId: 2, wayName: "Exit" }]],
+      ["C", []],
+    ]),
+  };
+  const index = createRailGraphIndex(graph);
+  let state = initRailCursor({ lat: 0, lng: 0 }, graph);
+  state = stepRailCursor(state, { lat: 10 * degree, lng: 94 * degree }, graph, index);
+  expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+  state = stepRailCursor(state, { lat: 70 * degree, lng: 60 * degree }, graph, index);
+  expect(state.status).toBe("BLOCKED_CURB");
+  expect(state.activeEdge).toMatchObject({ from: "B", to: "C" });
+});
+
+describe("gestureRail · magnetic entrance recovery after a blocked attempt", () => {
+  const lat = -22.985,
+    lng = -43.205,
+    dy = 1 / 111195,
+    dx = dy / Math.cos((lat * Math.PI) / 180);
+  const fixture = (connector: number, rotation = 0) => {
+    const world = (x: number, y: number) => {
+      const axes = [
+        [x, y],
+        [-y, x],
+        [-x, -y],
+        [y, -x],
+      ][rotation]!;
+      return { lat: lat + axes[1]! * dy, lng: lng + axes[0]! * dx };
+    };
+    const graph: RoadGraph = {
+      coords: new Map([
+        ["A", world(-100, 0)],
+        ["B", world(0, 0)],
+        ["C", world(connector, 0)],
+        ["D", world(connector, 100)],
+        ["F", world(0, 10)],
+        ["E", world(100, 0)],
+      ]),
+      adj: new Map([
+        ["A", [{ to: "B", weight: 100, wayId: 1, wayName: "Approach" }]],
+        [
+          "B",
+          [
+            { to: "C", weight: connector, wayId: 1, wayName: "Entrance" },
+            { to: "F", weight: 10, wayId: 3, wayName: "Sidewalk", highway: "footway", noMotorVehicle: true },
+          ],
+        ],
+        ["C", [{ to: "D", weight: 100, wayId: 2, wayName: "Road" }]],
+        ["D", []],
+        ["F", []],
+        ["E", []],
+      ]),
+    };
+    return { graph, world };
+  };
+
+  it.each([1, 5, 10].flatMap((connector) => [0, 1, 2, 3].map((rotation) => ({ connector, rotation }))))(
+    "recovers from curb into the intended road without retreat: $connector m connector, rotation $rotation",
+    ({ connector, rotation }) => {
+      const { graph, world } = fixture(connector, rotation);
+      const index = createRailGraphIndex(graph);
+      let state = initRailCursor(world(-50, 0), graph);
+      state = stepRailCursor(state, world(80, 100), graph, index);
+      expect(state.status).toBe("BLOCKED_CURB");
+      state = stepRailCursor(state, world(0, 0), graph, index);
+      expect(state.blockedAttemptVector).toBeNull();
+      for (const y of [20, 25, 30]) {
+        state = stepRailCursor(state, world(connector, y), graph, index);
+        expect(state.status).toBe("ADVANCING");
+        expect(state.blockedAttemptVector).toBeNull();
+        expect(state.activeEdge).toMatchObject({ from: "C", to: "D" });
+        expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([
+          ["A", "B"],
+          ["B", "C"],
+        ]);
+      }
+    }
+  );
+
+  it.each([1, 5, 10])("funnels onto the road without requiring a hit on the %s m connector", (connector) => {
+    const { graph, world } = fixture(connector);
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor(world(-50, 0), graph);
+    state = stepRailCursor(state, world(80, 100), graph, index);
+    state = stepRailCursor(state, world(0, 20), graph, index);
+    expect(state.status).toBe("ADVANCING");
+    expect(state.blockedAttemptVector).toBeNull();
+    expect(state.activeEdge).toMatchObject({ from: "C", to: "D" });
+    expect(state.activeEdge!.point.lng).toBeCloseTo(world(connector, 20).lng, 7);
+    expect(state.activeEdge!.point.lat).toBeCloseTo(world(connector, 20).lat, 7);
+    expect(state.committedPath.some((edge) => edge.to === "F")).toBe(false);
+  });
+
+  it.each(["turn", "access", "wrong-way"] as const)("does not bypass an intermediate %s restriction, and accepts another valid direction immediately", (restriction) => {
+    const { graph, world } = fixture(1);
+    if (restriction === "turn") graph.turnRestrictions = { byNode: new Map([["C", [{ fromWay: 1, toWay: 2, only: false }]]]), byViaWay: new Map() };
+    else if (restriction === "access") graph.adj.get("C")![0]!.noMotorVehicle = true;
+    else {
+      graph.adj.set("C", []);
+      graph.adj.set("D", [{ to: "C", weight: 100, wayId: 2, wayName: "Road" }]);
+    }
+    graph.adj.get("B")!.push({ to: "E", weight: 100, wayId: 4, wayName: "Alternative" });
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor(world(-50, 0), graph);
+    state = stepRailCursor(state, world(0, 20), graph, index);
+    expect(state.status.startsWith("BLOCKED")).toBe(true);
+    expect(state.committedPath.some((edge) => edge.to === "D" || edge.to === "F")).toBe(false);
+    expect(state.activeEdge!.to).not.toBe("D");
+    state = stepRailCursor(state, world(20, 0), graph, index);
+    expect(state.status).toBe("ADVANCING");
+    expect(state.blockedAttemptVector).toBeNull();
+    expect(state.activeEdge).toMatchObject({ from: "B", to: "E" });
+  });
+
+  it("considers the road beyond consecutive short connectors without revisiting the entire graph", () => {
+    const { graph, world } = fixture(1);
+    graph.coords.set("C2", world(2, 0));
+    graph.adj.set("C", [{ to: "C2", weight: 1, wayId: 1, wayName: "Entrance" }]);
+    graph.adj.set("C2", [{ to: "D", weight: 100, wayId: 2, wayName: "Road" }]);
+    graph.coords.set("D", world(2, 100));
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor(world(-50, 0), graph);
+    // A step is local; these whole-graph operations are only needed at initialization.
+    graph.adj.entries = () => {
+      throw new Error("Unexpected global graph scan");
+    };
+    graph.coords.entries = () => {
+      throw new Error("Unexpected global coordinate scan");
+    };
+    state = stepRailCursor(state, world(0, 20), graph, index);
+    expect(state.status).toBe("ADVANCING");
+    expect(state.activeEdge).toMatchObject({ from: "C2", to: "D" });
+    expect(state.committedPath.map(({ from, to }) => [from, to])).toEqual([
+      ["A", "B"],
+      ["B", "C"],
+      ["C", "C2"],
+    ]);
+  });
+
+  it("does not follow short connector cycles as an automatic detour", () => {
+    const { graph, world } = fixture(1);
+    graph.coords.set("X", world(1, 1));
+    graph.adj.set("C", [{ to: "X", weight: 1, wayId: 1, wayName: "Entrance" }]);
+    graph.adj.set("X", [{ to: "B", weight: 2, wayId: 1, wayName: "Entrance" }]);
+    const index = createRailGraphIndex(graph);
+    let state = initRailCursor(world(-50, 0), graph);
+    state = stepRailCursor(state, world(0, 80), graph, index);
+    expect(state.committedPath.some((edge) => edge.to === "F")).toBe(false);
+    expect(state.committedPath.length).toBeLessThanOrEqual(1);
+    expect(state.status.startsWith("BLOCKED")).toBe(true);
+  });
+});
