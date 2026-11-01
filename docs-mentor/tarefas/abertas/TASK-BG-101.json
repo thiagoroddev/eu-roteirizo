@@ -1,0 +1,171 @@
+{
+  "id": "TASK-BG-101",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Corrigir continuidade do cursor de tracado em cruzamentos sem bloquear direcoes permitidas nem aceitar movimentos viarios proibidos",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "31/10/26 22:32",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "versao": 2,
+    "pedido_original": "siga pra proxima; validado (em resposta a aprovacao do plano de cruzamentos e atos listados)",
+    "solucao_sugerida": null,
+    "muda": [
+      "src/utils/routing/gestureRail.ts",
+      "src/__tests__/utils/routing/gestureRail.test.ts",
+      "src/__tests__/utils/routing/gestureCapture.test.ts",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Seguir reto e virar para ambos os lados permitidos em um gesto continuo, com sequencia de arestas correspondente.",
+        "teste": "gestureRail.test.ts: cruzamentos em cruz e T, retas e curvas"
+      },
+      {
+        "texto": "Amostragem esparsa e nos curtos nao prendem cursor nem causam salto para via paralela.",
+        "teste": "gestureRail.test.ts: amostragem densa/esparsa e via paralela"
+      },
+      {
+        "texto": "Curva valida nao provoca retracao indevida; retracao intencional continua funcional.",
+        "teste": "gestureRail.test.ts: progresso versus retracao na esquina"
+      },
+      {
+        "texto": "Contramao, conversao proibida e acesso fechado continuam bloqueados.",
+        "teste": "gestureRail.test.ts: casos negativos de restricoes"
+      },
+      {
+        "texto": "Captura nao duplica ao retrair/retomar; navegacao nao altera trilho confirmado.",
+        "teste": "gestureCapture.test.ts e GestureRouteOverlay.test.ts, conforme alteracoes necessarias"
+      }
+    ],
+    "impacto": "Continuidade do cursor de gesto no grafo dirigido, preservando navegacao validada na TASK-BG-100 e restricoes viarias.",
+    "riscos": [
+      "Causa do relato ainda precisa de reproducao; nao alterar tolerancias por tentativa.",
+      "Retrair cedo demais ou escolher rua paralela ao tentar ganhar fluidez.",
+      "Mudanca de contrato ou persistencia exige reapresentar escopo."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pedido de continuidade em cruzamentos; correcao guiada por reproducao em ate cinco arquivos existentes (M), sem novo motor, biblioteca ou infraestrutura. Suite completa por impacto compartilhado em gestos/captura e restricoes. Overlay e seu teste somente se evidencia exigir integracao; nenhum arquivo fora do plano sem reapresentacao.",
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Fatia coesa de ate cinco arquivos, separada de reversibilidade e autosave."
+      },
+      {
+        "adr": "ADR-013",
+        "aplicacao": "Grafos sinteticos e browser local, sem rede externa."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "stepRailCursor",
+        "evaluateIntersectionCandidates",
+        "selectBestCandidate",
+        "createRailGraphIndex",
+        "captureGroupsAlongRail",
+        "fixtures e testes existentes",
+        "overlay e checkpoint da TASK-BG-100",
+        "padroes TypeScript/React/Leaflet/Vitest"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Reproducao e correcao local de continuidade viaria conforme plano integral",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "M: incerteza alta na causa, raciocinio alto em progresso/retracao e restricoes, acoplamento moderado, validacao alta.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "M: incerteza alta na causa, raciocinio alto em progresso/retracao e restricoes, acoplamento moderado, validacao alta.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "o_teste_cobre": "Reproducao antes do patch e comparacao da implementacao anterior/candidata no mesmo grafo e entradas; restricoes negativas; captura unica; integracao se alterada. Medicao pontual de processamento com tamanho/entradas, sem afirmar FPS. Gates oficiais pelo Mentor.",
+      "por_que_nao_basta": "Fixtures nao certificam todas as geometrias OSM ou aparelhos; orientar desenho manual e cruzamentos reais com comando --prefix do worktree."
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
