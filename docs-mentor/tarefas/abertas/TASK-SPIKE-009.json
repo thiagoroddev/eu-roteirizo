@@ -1,0 +1,131 @@
+{
+  "id": "TASK-SPIKE-009",
+  "revisao_incremental_requerida": false,
+  "tipo": "SPIKE",
+  "titulo": "Medir o calculo da receita Ancoras em Rust compilado para WASM contra o TypeScript no mesmo romaneio",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "01/12/26 17:17",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "pedido_original": "podemos testar com rust nos calculos? criar uma tarefa pra isso?",
+    "solucao_sugerida": "Rodar o calculo da receita em Rust para ver se o celular fica mais rapido.",
+    "problema_canonico": "A* (shortest path) chamado pela receita Ancoras na Rota do Operador",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Rust compilado para WASM, chamado pelo laboratorio no mesmo navegador, no PC e no celular.",
+        "pegaria_o_caso": "Sim. O minuto foi medido no navegador, nas mesmas 200.000 operacoes. O WASM roda nesse lugar.",
+        "custo": "Um crate no laboratorio, wasm-bindgen e o grafo em arrays. O app nao muda."
+      },
+      {
+        "pratica": "Reescrever o miolo do A* em TypeScript com arrays continuos, sem Rust.",
+        "pegaria_o_caso": "Pega parte. Se o minuto for alocacao de objeto, isso ja reduz. Nao responde se Rust no celular vale a troca.",
+        "custo": "Menor que o WASM, e nao responde a pergunta do spike."
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "Separar primeiro o relogio da busca e o da avaliacao da rota. Se o minuto nao estiver na busca, portar o A* nao encurta a rodada.",
+      "o_que_preocupa": "Portar a receita inteira e descobrir que o tempo ficou na avaliacao, que continua em TypeScript.",
+      "o_que_existe_pronto_80_porcento": "wasm-bindgen e um A* sobre grafo compacto. Valhalla e OSRM sao outro motor e outro resultado, e ficam de fora."
+    },
+    "reguas_de_medicao": {
+      "piso": "A rodada atual da receita Ancoras no mesmo romaneio: PC 56,3 s e 200.000 operacoes; celular 64,3 s e as mesmas 200.000 operacoes. O WASM precisa ficar abaixo desses relogios no mesmo aparelho, com o mesmo caminho.",
+      "teto": "O mesmo calculo em Rust nativo no PC, fora do navegador. O WASM no celular deve ficar na mesma ordem de grandeza, nao 10 vezes mais lento.",
+      "padrao": "Busca de caminho em grafo compacto compilado, como um motor de roteamento faz. A regua e o relogio da rodada inteira da receita, nao um microbenchmark de uma busca so."
+    },
+    "saida_do_laboratorio": {
+      "tipo": "relatorio",
+      "artefato": "__utilidades-back-office__/routing-lab/rust-solver/relatorio.md",
+      "teste_de_contrato": null
+    },
+    "muda": [
+      "__utilidades-back-office__/routing-lab/rust-solver/ - crate Rust do calculo quente, compilado para WASM",
+      "__utilidades-back-office__/routing-lab/rust-solver/relatorio.md - relogio TypeScript, WASM e Rust nativo, no PC e no celular, e se o caminho coincidiu",
+      "ponte no laboratorio para chamar o WASM na mesma receita, sem alterar src/"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O relatorio compara, no mesmo romaneio, o relogio do TypeScript e o do WASM no PC e no celular",
+        "teste": "nao se aplica: spike; a saida e o relatorio"
+      },
+      {
+        "texto": "O caminho do WASM coincide com o do TypeScript na fixture; se divergir, o tempo nao conta",
+        "teste": "__utilidades-back-office__/routing-lab/rust-solver/ caminho igual ao TypeScript na fixture"
+      },
+      {
+        "texto": "Nenhum arquivo de src/ muda",
+        "teste": "nao se aplica: o finalizar de SPIKE recusa codigo fora de __utilidades-back-office__/"
+      }
+    ],
+    "impacto": "So o laboratorio. O solver do app continua em TypeScript. O relatorio decide se uma tarefa futura troca o miolo.",
+    "riscos": [
+      "O minuto pode estar fora do A*, na avaliacao da rota ou na preparacao da malha",
+      "WASM no celular pode ficar longe do Rust nativo por falta de thread e por copia do grafo"
+    ],
+    "dependencias_novas": ["wasm-bindgen, so para compilar o experimento do laboratorio"],
+    "proporcionalidade": "Pediam testar Rust nos calculos. O spike mede uma receita, no laboratorio, contra o relogio que ja foi visto. Nao troca o app.",
+    "decisoes_aplicaveis": "Nenhuma diretriz aceita vigente. O calculo continua no cliente: WASM no navegador nao muda isso.",
+    "reuso": {
+      "existentes": ["durationMs e a receita Ancoras ja medidas no laboratorio", "grafo e A* em src/utils/routing, como referencia de resultado, sem serem editados"],
+      "novos": ["crate Rust do laboratorio e o relatorio da medicao"]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Spike de medicao com reguas e saida de laboratorio",
+          "origem": ".claude/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "O resultado e uma medicao descartavel, nao uma troca de motor",
+          "origem": ".claude/skills/spike-e-investigacao/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "A receita medida e a de ancoras do laboratorio",
+          "origem": ".claude/skills/solvers-de-roteirizacao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "M",
+      "complexidade": "moderada",
+      "dimensao_dominante": "incerteza",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "O numero de hoje existe. A incerteza e se o minuto esta na busca que o Rust vai reescrever."
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
