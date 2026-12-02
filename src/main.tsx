@@ -21,6 +21,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.tsx";
 import "./styles/global.css";
+import { installNumberSpinnerFallback } from "./utils/numberSpinnerFallback";
+
+installNumberSpinnerFallback();
 
 // Find the HTML element with id="root" in public/index.html
 // and render our React app inside it.
