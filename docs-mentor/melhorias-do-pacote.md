@@ -39,7 +39,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 - **O que mudou:** antes de resolver o caminho, o fechamento confirma que `casos` é texto; valores de outro tipo viram um impedimento específico, e caminhos textuais continuam sujeitos à verificação de existência. A validação da discordância agora é aplicada mesmo quando a seção inteira está ausente e lista as chaves canônicas ausentes ou vazias. O plano da tarefa foi corrigido para usar `o_que_existe_pronto_80_porcento`.
 - **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`, `docs-mentor/melhorias-do-pacote.test.ts`, `docs-mentor/patches-do-pacote.json`.
 - **Testes:** D006-1 reproduz a lista no campo e espera o impedimento legível; D006-2 confirma que um caminho relativo continua sendo resolvido a partir da raiz do projeto e aceito quando existe; D006-3 aceita valores válidos; D006-4 identifica a variante de chave como ausente; D006-5 cobre seção ausente e dispensa do perfil compacto.
-- **No pacote:** levar as validações de `casos` e `discordancia` em `cmd-tarefa.ts` e os testes D006-1 a D006-5.
+- **No pacote:** levado ao repositório do mentor-agent em 01/12/26, com os testes D006-1 a D006-5. Ainda sem versão: a 0.17.0 instalada aqui não contém a correção.
 
 ### Pre-push barrava planilhas e dados como arquivos de código não commitados (TASK-BG-097)
 
@@ -48,7 +48,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 - **O que mudou:** `EXTENSOES_NAO_CODIGO` em `.mentor/scripts/cmd-hooks.ts` passou a incluir `.xlsx`, `.xls`, `.csv`, `.ods`. `arquivoEhCodigo` retorna `false` para esses arquivos, permitindo o push mesmo quando há planilhas de teste na working tree.
 - **Arquivos:** `.mentor/scripts/cmd-hooks.ts`, `docs-mentor/patches-do-pacote.json`.
 - **Testes:** validado por asserção direta de `arquivoEhCodigo` e execução do hook `pre-push`.
-- **No pacote:** levar `.xlsx`, `.xls`, `.csv`, `.ods` para a lista de extensões não-código em `cmd-hooks.ts`.
+- **No pacote:** levado ao repositório do mentor-agent em 01/12/26, inclusive o caminho entre aspas que o git emite quando o nome tem espaço. Ainda sem versão: a 0.17.0 instalada aqui não contém a correção.
 
 ### O finalizar e a revisão de task mediam a tarefa desde o commit_base depois de trazer a main (TASK-BG-095)
 
@@ -57,7 +57,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 - **O que mudou:** `baseDoEscopoDaTarefa` (TASK-RF-091) foi do `cmd-tarefa.ts` para o `cobertura-incremental.ts`, onde o `cmd-revisar.ts` também a alcança; o `cmd-tarefa.ts` a reexporta. No `finalizar`, a decisão de melhoria do Mentor, a política da tarefa e a cobertura da revisão incremental medem desde essa base. No `task revisar`, o `montarPacote` e o `estadoDaRevisao` recortam o escopo desde ela, com o ramo principal do contexto. Revisão registrada antes da correção pode vencer, porque o escopo muda.
 - **Arquivos:** `.mentor/scripts/cobertura-incremental.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/patches-do-pacote.json`.
 - **Testes:** C095-1 e C095-2 em `docs-mentor/melhorias-do-pacote.test.ts`, com git temporário. A tarefa mexe só em `.mentor/`, e a `main` avança com o código de outra tarefa e entra no ramo. O C095-1 confere que a tarefa continua sendo melhoria do Mentor, que o escopo da revisão não contém o código da outra e que a revisão registrada sobre esse escopo segue atual (sem a correção, sai `vencida`). O C095-2 confere que, sem merge e na pasta principal, a base continua sendo o `commit_base`.
-- **No pacote:** levar os três scripts e o teste C095 no próximo lote. Decisão do mantenedor (18/10/26): correções ficam aqui e vão ao pacote só em lote, quando houver correções grandes; a atualização de lá para cá também.
+- **No pacote:** levado ao repositório do mentor-agent em 01/12/26, com os testes C095-1 e C095-2. Ainda sem versão: a 0.17.0 instalada aqui não contém a correção. A decisão de 18/10/26 era esperar um lote; o mantenedor pediu o envio em 01/12/26.
 
 ### Merge que nem começa parava em silêncio no fechamento (TASK-CHORE-073)
 
