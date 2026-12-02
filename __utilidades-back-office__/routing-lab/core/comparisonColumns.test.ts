@@ -109,7 +109,31 @@ describe("core/comparisonColumns.ts - matriz do comparativo (TASK-BG-067)", () =
     expect(recipe.cells[0]!.detail).toBe("caminhada 840 ms · matriz 3 ms · busca 1.400 ms");
     expect(ops.cells[0]!.detail).toBeUndefined();
     expect(row([attempt("a")], "execution-motor").cells[0]!.text).toBe("—");
-    expect(row([attempt("a", {}, { durationMs: 40 })], "execution-ops").cells[0]!.detail).toBe("40 ms");
+    expect(row([attempt("a", {}, { durationMs: 40 })], "execution-ops").cells[0]!.detail).toBeUndefined();
+    expect(row([attempt("a", {}, { durationMs: 40 })], "execution-duration").cells[0]).toMatchObject({ text: "40 ms", value: 40 });
+  });
+
+  it("cálculo fica no fim da execução", () => {
+    const fast = attempt("rapida", {}, { durationMs: 1000, operationsUsed: 10 });
+    const slow = attempt("lenta", {}, { durationMs: 70799, operationsUsed: 200_000 });
+    const missing = attempt("sem", {}, { durationMs: undefined, operationsUsed: 0 });
+    const human = reference();
+    const matrix = buildComparisonMatrix([slow, fast, missing, human], { formula: PRESET_MODELED_TIME });
+    const execution = matrix.rows.filter((r) => r.section === "execution").map((r) => r.id);
+    expect(execution.at(-1)).toBe("execution-duration");
+
+    const cellOf = (id: string, attemptId: string) => {
+      const rowIndex = matrix.rows.findIndex((r) => r.id === id);
+      const columnIndex = matrix.columns.findIndex((c) => c.attempt.attemptId === attemptId);
+      return matrix.rows[rowIndex]!.cells[columnIndex]!;
+    };
+
+    expect(cellOf("execution-duration", "lenta")).toMatchObject({ text: "70.799 ms (1min 11s)", best: false });
+    expect(cellOf("execution-duration", "rapida")).toMatchObject({ text: "1.000 ms (1 s)", best: true });
+    expect(cellOf("execution-duration", "sem").text).toBe("—");
+    expect(cellOf("execution-duration", "ref")).toMatchObject({ text: "1 ms", best: false });
+    expect(cellOf("execution-ops", "lenta").text).toBe("200.000 ops");
+    expect(cellOf("execution-ops", "lenta").detail).toBeUndefined();
   });
 
   it("receita que falhou (sem valor) não impede a mescla das demais iguais", () => {

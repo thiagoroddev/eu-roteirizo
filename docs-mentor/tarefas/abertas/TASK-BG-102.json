@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Mostrar o tempo de calculo na secao Execucao dos resultados da rodada",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": "compacto",
   "valor": "importante",
@@ -15,26 +15,78 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "01/12/26 15:52",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "01/12/26 15:53",
+  "commit_base": "94a06bbeab0ce1bad0cf1e3de6337a8b801e5142",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.ts - linha Calculo no fim da secao Execucao, com durationMs ja gravado; o milissegundo sai do detalhe de Operacoes",
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts - caso do texto em ms, do detalhe legivel, do destaque da receita mais rapida e da ausencia do ms em Operacoes"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A secao Execucao da tabela Resultados da Rodada termina com a linha Calculo, mostrando o durationMs da receita em milissegundos e a forma legivel no detalhe",
+        "teste": "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts > calculo fica no fim da execucao"
+      },
+      {
+        "texto": "A linha Operacoes mostra so a contagem de operacoes",
+        "teste": "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts > calculo fica no fim da execucao"
+      },
+      {
+        "texto": "Entre receitas, a de menor durationMs fica marcada; a referencia humana nao concorre; receita sem durationMs mostra traco",
+        "teste": "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts > calculo fica no fim da execucao"
+      }
+    ],
+    "impacto": "So o comparativo do laboratorio (card Resultados da Rodada e Copiar Log, que leem a mesma matriz). O runner nao e medido de novo. O app de entrega nao muda.",
+    "riscos": [
+      "durationMs e relogio da receita mais a avaliacao da rota, nao o tempo de CPU puro e nao inclui a preparacao da malha comum a rodada"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediam uma linha com o tempo de calculo. A linha reexibe o durationMs que ja estava escondido sob Operacoes. Dois arquivos, do tamanho do pedido.",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": "Nenhuma diretriz aceita vigente. ADR-012 e ADR-013 nao tratam do comparativo.",
+    "reuso": {
+      "existentes": [
+        "durationMs gravado em runner.ts",
+        "formatDuration",
+        "buildComparisonMatrix, consumido pelo card e pelo Copiar Log"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Planejamento individual da linha no comparativo",
+          "origem": ".claude/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": []
+    },
+    "avaliacao": {
+      "tamanho": "P",
+      "complexidade": "baixa",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "perfil_modelo": "economico",
+      "effort": "baixo",
+      "justificativa": "O numero ja existe. A dificuldade e o teste nao confundir o relogio da receita com o tempo da rota."
+    }
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],

@@ -116,6 +116,14 @@ const recipeClock = (diagnostics: readonly string[] | undefined): { motorMs: num
 
 const formatMilliseconds = (value: number): string => `${value.toLocaleString("pt-BR")} ms`;
 
+/** Relógio já gravado em `durationMs`. O ms fica visível; a forma legível não substitui o número. */
+function formatComputeDuration(durationMs?: number): ComparisonCell {
+  if (durationMs === undefined || !Number.isFinite(durationMs)) return { text: NONE, best: false };
+  const ms = Math.max(0, Math.round(durationMs));
+  const msText = formatMilliseconds(ms);
+  return { text: ms >= 1000 ? `${msText} (${formatDuration(ms / 1000)})` : msText, value: ms, best: false };
+}
+
 function fmtDist(meters?: number | null): string {
   if (meters === undefined || meters === null || !Number.isFinite(meters)) return NONE;
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
@@ -381,14 +389,10 @@ function rowSpecs(columns: readonly ComparisonColumn[], options: ComparisonMatri
       label: "Operações · CPU",
       level: "total",
       mergeable: false,
-      cell: ({ attempt }) => {
-        const clock = recipeClock(attempt.diagnostics);
-        return {
-          text: `${attempt.operationsUsed.toLocaleString("pt-BR")} ops`,
-          detail: clock ? undefined : attempt.durationMs !== undefined ? `${attempt.durationMs} ms` : undefined,
-          value: attempt.operationsUsed,
-        };
-      },
+      cell: ({ attempt }) => ({
+        text: `${attempt.operationsUsed.toLocaleString("pt-BR")} ops`,
+        value: attempt.operationsUsed,
+      }),
     },
     {
       id: "execution-motor",
@@ -411,6 +415,14 @@ function rowSpecs(columns: readonly ComparisonColumn[], options: ComparisonMatri
         const clock = recipeClock(attempt.diagnostics);
         return clock ? { text: formatMilliseconds(clock.recipeMs), detail: clock.detail, value: clock.recipeMs } : { text: NONE };
       },
+    },
+    {
+      id: "execution-duration",
+      section: "execution",
+      label: "Cálculo",
+      level: "total",
+      mergeable: false,
+      cell: ({ attempt }) => formatComputeDuration(attempt.durationMs),
     }
   );
   return specs;
