@@ -683,6 +683,7 @@ export class LabRegistry {
           parameters,
           seed: ctx.seed,
           signal: ctx.budget?.abortSignal,
+          solver: ctx.anchorSolver,
           onOperation: () => budget.consumeOperations(1),
         }).then((result) => ({
           sequence: result.sequence,

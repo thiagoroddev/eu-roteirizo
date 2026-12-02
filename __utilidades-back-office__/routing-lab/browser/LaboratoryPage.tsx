@@ -215,6 +215,7 @@ export const LaboratoryPage = () => {
 
   // 1.2 Estado do Motor de Rotas e Valhalla (TASK-RF-084)
   const [routingEngine, setRoutingEngine] = useState<RoutingEngineId>("local");
+  const [anchorSolver, setAnchorSolver] = useState<"typescript" | "rust">("rust");
   const [valhallaStatus, setValhallaStatus] = useState<"checking" | "online" | "offline">("checking");
 
   // 2. Estado de Fórmulas e Registro de Receitas
@@ -1080,6 +1081,7 @@ export const LaboratoryPage = () => {
       roadGraph: currentGraph,
       assumptions,
       routingEngine,
+      anchorSolver,
     });
   };
 
@@ -1726,6 +1728,8 @@ export const LaboratoryPage = () => {
               roadGraphInfo={roadGraphInfo}
               routingEngine={routingEngine}
               onRoutingEngineChange={setRoutingEngine}
+              anchorSolver={anchorSolver}
+              onAnchorSolverChange={setAnchorSolver}
               valhallaStatus={valhallaStatus}
               onDownloadRoadGraph={() => void loadGraphForScenario(scenario, true)}
               onSaveRoadGraph={() => void handleSaveRoadGraph()}

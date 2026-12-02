@@ -536,6 +536,17 @@ describe("algorithms/operatorRouteAnchors.ts - receita com as regras do operador
     expect(second.sequence).toEqual(first.sequence);
     expect(second.stops).toEqual(first.stops);
     expect(first.budgetExhausted).toBe(false);
+    expect(first.diagnostics.some((d) => d.startsWith("Relógio da receita: preparar do motor"))).toBe(true);
+    const astarLine = first.diagnostics.find((d) => d.startsWith("Relógio Rust A*:"));
+    const rustLine = first.diagnostics.find((d) => d.startsWith("Relógio Rust:"));
+    expect(astarLine).toContain("matriz usada na busca");
+    expect(rustLine).toContain("rota usada na tela");
+    expect(first.diagnostics.some((d) => d.startsWith("Conta: Rust"))).toBe(true);
+
+    const typescript = await runOperatorRouteAnchors(inputOf(graph, scenario, { solver: "typescript" }));
+    expect(typescript.diagnostics.some((d) => d.startsWith("Conta: TypeScript"))).toBe(true);
+    expect(typescript.diagnostics.some((d) => d.includes("rota usada na tela"))).toBe(false);
+    expect(typescript.stops.flatMap((stop) => stop.deliveryIds).sort()).toEqual(["e1", "e2", "e3", "e5"]);
 
     // Limite interno da busca: fim normal, não marca orçamento.
     const limited = await runOperatorRouteAnchors(inputOf(graph, scenario, { parameters: { maxMoveEvaluations: 1 } }));
@@ -543,12 +554,12 @@ describe("algorithms/operatorRouteAnchors.ts - receita com as regras do operador
     expect(limited.diagnostics.some((d) => d.includes("Limite de 1 avaliações"))).toBe(true);
     expect(limited.stops.flatMap((s) => s.deliveryIds).sort()).toEqual(["e1", "e2", "e3", "e5"]);
 
-    // Orçamento da rodada esgotado: devolve a melhor solução até ali, marcada.
-    let calls = 0;
+    // O orçamento da rodada é consultado uma vez, antes da busca. A busca em Rust não chama onOperation
+    // a cada avaliação: eram 200.000 voltas ao TypeScript, e era isso que segurava a tela.
     const exhausted = await runOperatorRouteAnchors(
       inputOf(graph, scenario, {
         onOperation: () => {
-          if (++calls > 3) throw new BudgetExhaustedError("maxOperations", "orçamento da rodada");
+          throw new BudgetExhaustedError("maxOperations", "orçamento da rodada");
         },
       })
     );

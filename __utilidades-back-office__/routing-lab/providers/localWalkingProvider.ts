@@ -98,6 +98,11 @@ export class LocalWalkingProvider implements WalkingRoutingProvider {
     this.profileId = `speed=${this.walkingSpeedMps}:fallback=${this.fallbackOnUnreachable}`;
   }
 
+  /** Malha pedestre já pronta, para a matriz de caminhada em Rust. */
+  public pedestrianGraph(): RoadGraph | null {
+    return this.pedGraph;
+  }
+
   private createUnavailableSegment(_from: Coordinate, _to: Coordinate, reason: string): WalkingRouteSegment {
     return {
       distanceMeters: Infinity,

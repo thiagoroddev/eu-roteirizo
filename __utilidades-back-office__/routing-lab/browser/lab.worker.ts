@@ -170,6 +170,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           },
           seed,
           captureDecisionTrace,
+          anchorSolver: request.payload.anchorSolver,
           onAttemptProgress: (progress) => {
             postToMain({ type: "PROGRESS", progress });
           },

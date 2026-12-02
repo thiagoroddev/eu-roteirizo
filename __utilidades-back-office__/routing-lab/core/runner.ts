@@ -63,6 +63,8 @@ export interface LabRunRequest {
   readonly budget?: BudgetOptions;
   readonly seed?: number;
   readonly captureDecisionTrace?: boolean;
+  /** Conta da receita Âncoras nesta rodada. */
+  readonly anchorSolver?: "typescript" | "rust";
   readonly walkingProvider?: WalkingRoutingProvider;
   readonly stops?: readonly LabStop[];
   readonly assumptions?: Partial<OperationalAssumptions>;
@@ -496,6 +498,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         },
         seed: request.seed,
         captureDecisionTrace: request.captureDecisionTrace ?? true,
+        anchorSolver: request.anchorSolver,
         objectiveEvaluator,
         stops: isGrouped && !formsOwnStops ? stopAdapter!.stops : undefined,
         routing: formsOwnStops ? { graph: request.roadGraph ?? null, roadProvider: request.roadProvider, walkingProvider, assumptions } : undefined,

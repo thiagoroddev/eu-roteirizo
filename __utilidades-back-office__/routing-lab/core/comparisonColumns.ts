@@ -97,6 +97,25 @@ export interface ComparisonMatrixOptions {
 
 const NONE = "—";
 
+/** Relógio da receita: o motor é o preparar; a receita é caminhada + matriz + busca. */
+const recipeClock = (diagnostics: readonly string[] | undefined): { motorMs: number; recipeMs: number; detail: string } | null => {
+  const line = diagnostics?.find((item) => item.startsWith("Relógio da receita:"));
+  if (!line) return null;
+  const read = (label: string): number | null => {
+    const match = new RegExp(`${label} (\\d+) ms`).exec(line);
+    return match ? Number(match[1]) : null;
+  };
+  const motor = read("preparar do motor");
+  const walk = read("preparar da caminhada");
+  const matrix = read("matriz");
+  const search = read("busca local");
+  if (motor === null || walk === null || matrix === null || search === null) return null;
+  const ms = (value: number): string => `${value.toLocaleString("pt-BR")} ms`;
+  return { motorMs: motor, recipeMs: walk + matrix + search, detail: `caminhada ${ms(walk)} · matriz ${ms(matrix)} · busca ${ms(search)}` };
+};
+
+const formatMilliseconds = (value: number): string => `${value.toLocaleString("pt-BR")} ms`;
+
 function fmtDist(meters?: number | null): string {
   if (meters === undefined || meters === null || !Number.isFinite(meters)) return NONE;
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
@@ -362,11 +381,36 @@ function rowSpecs(columns: readonly ComparisonColumn[], options: ComparisonMatri
       label: "Operações · CPU",
       level: "total",
       mergeable: false,
-      cell: ({ attempt }) => ({
-        text: `${attempt.operationsUsed.toLocaleString("pt-BR")} ops`,
-        detail: attempt.durationMs !== undefined ? `${attempt.durationMs} ms` : undefined,
-        value: attempt.operationsUsed,
-      }),
+      cell: ({ attempt }) => {
+        const clock = recipeClock(attempt.diagnostics);
+        return {
+          text: `${attempt.operationsUsed.toLocaleString("pt-BR")} ops`,
+          detail: clock ? undefined : attempt.durationMs !== undefined ? `${attempt.durationMs} ms` : undefined,
+          value: attempt.operationsUsed,
+        };
+      },
+    },
+    {
+      id: "execution-motor",
+      section: "execution",
+      label: "Motor",
+      level: "total",
+      mergeable: false,
+      cell: ({ attempt }) => {
+        const clock = recipeClock(attempt.diagnostics);
+        return clock ? { text: formatMilliseconds(clock.motorMs), value: clock.motorMs } : { text: NONE };
+      },
+    },
+    {
+      id: "execution-recipe",
+      section: "execution",
+      label: "Receita",
+      level: "total",
+      mergeable: false,
+      cell: ({ attempt }) => {
+        const clock = recipeClock(attempt.diagnostics);
+        return clock ? { text: formatMilliseconds(clock.recipeMs), detail: clock.detail, value: clock.recipeMs } : { text: NONE };
+      },
     }
   );
   return specs;

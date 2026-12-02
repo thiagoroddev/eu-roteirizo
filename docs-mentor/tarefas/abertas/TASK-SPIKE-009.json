@@ -4,7 +4,7 @@
   "tipo": "SPIKE",
   "titulo": "Medir o calculo da receita Ancoras em Rust compilado para WASM contra o TypeScript no mesmo romaneio",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,17 +15,17 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "01/12/26 17:17",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "01/12/26 17:25",
+  "commit_base": "9bf16cc58fd3103b5782466a594a3cabff2c72ca",
   "concluida_em": null,
   "plano": {
-    "pedido_original": "podemos testar com rust nos calculos? criar uma tarefa pra isso?",
+    "pedido_original": "podemos testar com rust nos calculos? criar uma tarefa pra isso? Aprovado em 01/12/26 com o teste travado na receita Ancoras na Rota do Operador e no motor A* por tempo.",
     "solucao_sugerida": "Rodar o calculo da receita em Rust para ver se o celular fica mais rapido.",
     "problema_canonico": "A* (shortest path) chamado pela receita Ancoras na Rota do Operador",
     "alternativas_profissionais": [
@@ -62,7 +62,7 @@
     ],
     "criterios_aceite": [
       {
-        "texto": "O relatorio compara, no mesmo romaneio, o relogio do TypeScript e o do WASM no PC e no celular",
+        "texto": "O relatorio compara, no mesmo romaneio, a receita Ancoras na Rota do Operador com o motor A* por tempo: relogio do preparar, da matriz e da busca local, no TypeScript e depois no WASM",
         "teste": "nao se aplica: spike; a saida e o relatorio"
       },
       {
@@ -76,15 +76,22 @@
     ],
     "impacto": "So o laboratorio. O solver do app continua em TypeScript. O relatorio decide se uma tarefa futura troca o miolo.",
     "riscos": [
-      "O minuto pode estar fora do A*, na avaliacao da rota ou na preparacao da malha",
+      "As 200.000 operacoes vistas na tabela sao avaliacoes da busca local sobre a matriz ja pronta. O A* por tempo roda antes, em preparar. O Rust entra na parte que o relogio mostrar como o minuto.",
       "WASM no celular pode ficar longe do Rust nativo por falta de thread e por copia do grafo"
     ],
-    "dependencias_novas": ["wasm-bindgen, so para compilar o experimento do laboratorio"],
+    "dependencias_novas": [
+      "wasm-bindgen, so para compilar o experimento do laboratorio"
+    ],
     "proporcionalidade": "Pediam testar Rust nos calculos. O spike mede uma receita, no laboratorio, contra o relogio que ja foi visto. Nao troca o app.",
     "decisoes_aplicaveis": "Nenhuma diretriz aceita vigente. O calculo continua no cliente: WASM no navegador nao muda isso.",
     "reuso": {
-      "existentes": ["durationMs e a receita Ancoras ja medidas no laboratorio", "grafo e A* em src/utils/routing, como referencia de resultado, sem serem editados"],
-      "novos": ["crate Rust do laboratorio e o relatorio da medicao"]
+      "existentes": [
+        "durationMs e a receita Ancoras ja medidas no laboratorio",
+        "grafo e A* em src/utils/routing, como referencia de resultado, sem serem editados"
+      ],
+      "novos": [
+        "crate Rust do laboratorio e o relatorio da medicao"
+      ]
     },
     "habilidades": {
       "planejamento": [
@@ -118,7 +125,7 @@
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],

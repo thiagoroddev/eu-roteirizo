@@ -1,0 +1,22 @@
+[package]
+name = "anchor-search"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Busca local da receita Ancoras, para medir o mesmo calculo em Rust e WASM."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "bench"
+path = "src/bin/bench.rs"
+
+[dependencies]
+js-sys = "=0.3.77"
+wasm-bindgen = "=0.2.100"
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1

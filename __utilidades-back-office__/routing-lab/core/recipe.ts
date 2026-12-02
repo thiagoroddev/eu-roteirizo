@@ -48,6 +48,8 @@ export interface RecipeExecutionContext {
   readonly seed?: number;
   /** Se verdadeiro, o algoritmo captura e estrutura a trilha de decisões passo a passo. */
   readonly captureDecisionTrace?: boolean;
+  /** Conta da receita Âncoras: TypeScript original ou Rust. Ausente segue o Rust. */
+  readonly anchorSolver?: "typescript" | "rust";
   /** Avaliador de objetivo efetivo para direcionar a busca heurística (quando aplicável). */
   readonly objectiveEvaluator?: EffectiveObjectiveEvaluator;
   /** Partição de paradas agrupadas (quando aplicável). */

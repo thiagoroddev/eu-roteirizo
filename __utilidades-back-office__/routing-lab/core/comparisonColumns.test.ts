@@ -98,6 +98,20 @@ describe("core/comparisonColumns.ts - matriz do comparativo (TASK-BG-067)", () =
     expect(longo.length).toBeLessThanOrEqual(14);
   });
 
+  it("separa na execução o milissegundo do motor e o da receita", () => {
+    const clock = "Relógio da receita: preparar do motor 152 ms; preparar da caminhada 840 ms; matriz 3 ms; busca local 1400 ms.";
+    const withClock = attempt("a", {}, { diagnostics: [clock], operationsUsed: 200000, durationMs: 65439 });
+    const motor = row([withClock], "execution-motor");
+    const recipe = row([withClock], "execution-recipe");
+    const ops = row([withClock], "execution-ops");
+    expect(motor.cells[0]).toMatchObject({ text: "152 ms", value: 152 });
+    expect(recipe.cells[0]).toMatchObject({ text: "2.243 ms", value: 2243 });
+    expect(recipe.cells[0]!.detail).toBe("caminhada 840 ms · matriz 3 ms · busca 1.400 ms");
+    expect(ops.cells[0]!.detail).toBeUndefined();
+    expect(row([attempt("a")], "execution-motor").cells[0]!.text).toBe("—");
+    expect(row([attempt("a", {}, { durationMs: 40 })], "execution-ops").cells[0]!.detail).toBe("40 ms");
+  });
+
   it("receita que falhou (sem valor) não impede a mescla das demais iguais", () => {
     const failed = attempt("z", {}, { status: "failed", metrics: undefined, score: undefined });
     const { columns, rows } = buildComparisonMatrix([attempt("a"), attempt("b"), failed], { formula: PRESET_MODELED_TIME });

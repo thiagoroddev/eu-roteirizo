@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| | | Nenhuma tarefa na fila | | | | | | |
+| 1 | `TASK-SPIKE-009` | Medir o calculo da receita Ancoras em Rust compilado para WASM contra o TypeScript no mesmo romaneio 🔍 | - | importante | normal | M/M | - | titulo-autossuficiente |

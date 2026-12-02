@@ -2,7 +2,7 @@
  * browser/components/RunControls.tsx - Painel de controle de execução e progresso em tempo real.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LabRunnerStatus } from "../hooks/useLabRunner";
 import type { LabAttemptProgress } from "../../core/runner";
 import type { FormulaDefinition } from "../../formulas/definition";
@@ -19,6 +19,8 @@ export interface RunControlsProps {
   readonly roadGraphInfo?: string | null;
   readonly routingEngine?: RoutingEngineId;
   readonly onRoutingEngineChange?: (engine: RoutingEngineId) => void;
+  readonly anchorSolver?: "typescript" | "rust";
+  readonly onAnchorSolverChange?: (solver: "typescript" | "rust") => void;
   readonly valhallaStatus?: "checking" | "online" | "offline";
   readonly onOpenValhallaConfig?: () => void;
   readonly isValhallaCustomized?: boolean;
@@ -34,6 +36,15 @@ export interface RunControlsProps {
   readonly onOpenFormulaEditor: () => void;
 }
 
+const formatRoundClock = (elapsedMs: number): string => {
+  const ms = Math.max(0, Math.floor(elapsedMs));
+  const minutes = Math.floor(ms / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  const millis = ms % 1000;
+  const clock = `${minutes}:${String(seconds).padStart(2, "0")}.${String(millis).padStart(3, "0")}`;
+  return `${ms.toLocaleString("pt-BR")} ms (${clock})`;
+};
+
 export const RunControls = ({
   status,
   progress,
@@ -43,6 +54,8 @@ export const RunControls = ({
   roadGraphInfo,
   routingEngine,
   onRoutingEngineChange,
+  anchorSolver,
+  onAnchorSolverChange,
   valhallaStatus,
   onOpenValhallaConfig,
   isValhallaCustomized,
@@ -56,6 +69,23 @@ export const RunControls = ({
 }: RunControlsProps) => {
   const isRunning = status === "running";
   const [copiedCommand, setCopiedCommand] = useState(false);
+  const startedAtRef = useRef<number | null>(null);
+  const [roundMs, setRoundMs] = useState(0);
+
+  useEffect(() => {
+    if (!isRunning) {
+      if (startedAtRef.current !== null) {
+        setRoundMs(Date.now() - startedAtRef.current);
+        startedAtRef.current = null;
+      }
+      return;
+    }
+    const startedAt = Date.now();
+    startedAtRef.current = startedAt;
+    setRoundMs(0);
+    const id = window.setInterval(() => setRoundMs(Date.now() - startedAt), 50);
+    return () => window.clearInterval(id);
+  }, [isRunning]);
 
   const handleCopyCommand = async () => {
     if (!localGraphCommand) return;
@@ -247,6 +277,33 @@ export const RunControls = ({
 
         {/* Botões de Ação */}
         <div className="flex items-center gap-2">
+          <span className="font-mono text-xs tabular-nums text-foreground px-2.5 py-2 rounded-md border border-border bg-muted/40" aria-label="Tempo da rodada">
+            {formatRoundClock(roundMs)}
+          </span>
+          {onAnchorSolverChange && (
+            <div className="inline-flex rounded-md shadow-xs" role="group" aria-label="Conta da receita">
+              <button
+                type="button"
+                disabled={isRunning}
+                onClick={() => onAnchorSolverChange("typescript")}
+                className={`px-2.5 py-2 text-xs font-medium rounded-l-md border transition-colors ${
+                  (anchorSolver ?? "rust") === "typescript" ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"
+                }`}
+              >
+                TypeScript
+              </button>
+              <button
+                type="button"
+                disabled={isRunning}
+                onClick={() => onAnchorSolverChange("rust")}
+                className={`px-2.5 py-2 text-xs font-medium rounded-r-md border-t border-r border-b transition-colors ${
+                  (anchorSolver ?? "rust") === "rust" ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"
+                }`}
+              >
+                Rust
+              </button>
+            </div>
+          )}
           {isRunning ? (
             <button
               type="button"

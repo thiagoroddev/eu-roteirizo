@@ -1102,6 +1102,15 @@ export function generateFullLabReport(params: LabReportParams): string {
   const serviceSummary = summarizeDeliveryService(scenario.deliveries, { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, ...(assumptions ?? {}) });
   lines.push(generateComparisonReport(attempts, formula, { serviceSummary }));
   lines.push("");
+  const clocks = attempts.flatMap((attempt) =>
+    (attempt.diagnostics ?? []).filter((line) => line.startsWith("Relógio")).map((line) => `- **${attempt.recipeName}**: ${line}`)
+  );
+  if (clocks.length > 0) {
+    lines.push("### Relógio interno da receita");
+    lines.push("");
+    lines.push(...clocks);
+    lines.push("");
+  }
 
   // Calibração descritiva, separada do ranking e alimentada por observações humanas.
   const observedTravelPaths = params.observedTravelPaths ?? scenario.observedTravelPaths ?? [];

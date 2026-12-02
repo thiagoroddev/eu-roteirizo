@@ -1,9 +1,13 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { RunControls } from "./RunControls";
 import { PRESET_MODELED_TIME } from "../../formulas/presets";
 
 describe("browser/components/RunControls.tsx", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const baseProps = {
     status: "idle" as const,
     progress: null,
@@ -35,6 +39,30 @@ describe("browser/components/RunControls.tsx", () => {
     // Rerender com Valhalla offline
     rerender(<RunControls {...baseProps} routingEngine="valhalla" onRoutingEngineChange={handleEngineChange} valhallaStatus="offline" />);
     expect(screen.getByText(/Valhalla offline/i)).toBeInTheDocument();
+  });
+
+  it("conta a rodada inteira em milissegundos e congela quando a execução termina", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T22:00:00.000Z"));
+    const { rerender } = render(<RunControls {...baseProps} status="running" />);
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(screen.getByLabelText("Tempo da rodada").textContent).toBe("1.500 ms (0:01.500)");
+    rerender(<RunControls {...baseProps} status="completed" />);
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByLabelText("Tempo da rodada").textContent).toBe("1.500 ms (0:01.500)");
+  });
+
+  it("alterna a conta entre TypeScript e Rust", () => {
+    const onAnchorSolverChange = vi.fn();
+    render(<RunControls {...baseProps} anchorSolver="rust" onAnchorSolverChange={onAnchorSolverChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "TypeScript" }));
+    expect(onAnchorSolverChange).toHaveBeenCalledWith("typescript");
+    fireEvent.click(screen.getByRole("button", { name: "Rust" }));
+    expect(onAnchorSolverChange).toHaveBeenCalledWith("rust");
   });
 
   it("Cancelar não repassa o evento do clique", () => {

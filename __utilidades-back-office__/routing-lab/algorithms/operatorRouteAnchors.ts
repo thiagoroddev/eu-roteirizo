@@ -30,6 +30,9 @@ import type { WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { buildDirectedDistanceMatrix, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
 import { findJunctions } from "../providers/timeAwareAStar";
 import { describeUnservedAddresses, type UnservedAddress } from "../core/networkGaps";
+import { searchAnchorsRust } from "./rustAnchorSearch";
+import { measureTimeMatrixRust } from "./rustTimeMatrix";
+import { buildWalkMeters } from "./rustWalkMatrix";
 
 export interface OperatorRouteAnchorsParameters {
   /**
@@ -95,6 +98,8 @@ export interface OperatorRouteAnchorsInput {
   readonly parameters?: StoredOperatorRouteAnchorsParameters;
   /** Semente das perturbações: mesma semente, mesmo resultado. */
   readonly seed?: number;
+  /** `typescript` repete a conta original. Ausente ou `rust` usa o WASM. */
+  readonly solver?: "typescript" | "rust";
   readonly signal?: AbortSignal;
   /** Chamado a cada avaliação; pode lançar `BudgetExhaustedError` (orçamento da rodada) ou cancelamento. */
   readonly onOperation?: () => void;
@@ -418,6 +423,27 @@ class SearchStopped extends Error {}
  * padrão, e busca local com melhora estrita (trocar âncora e posição, mover endereço entre paradas, separar,
  * inverter trecho).
  */
+/** Matriz só de duração, na ordem dos pontos. A geometria da rota escolhida continua saindo do provedor. */
+const durationMatrix = (points: readonly MatrixPoint[], duration: Float64Array): DirectedDistanceMatrix => {
+  const pointIds = points.map((point) => point.id);
+  const entry = (fromId: string, toId: string) => {
+    const from = pointIds.indexOf(fromId);
+    const to = pointIds.indexOf(toId);
+    const seconds = from === to ? 0 : duration[from * points.length + to];
+    const connected = from >= 0 && to >= 0 && Number.isFinite(seconds);
+    return { fromId, toId, distanceMeters: connected ? 0 : Number.POSITIVE_INFINITY, durationSeconds: connected ? seconds : Number.POSITIVE_INFINITY, isConnected: connected, path: [], streetNames: [] };
+  };
+  return {
+    pointIds,
+    size: points.length,
+    getEntry: entry,
+    getDistance: (fromId, toId) => entry(fromId, toId).distanceMeters,
+    getDuration: (fromId, toId) => entry(fromId, toId).durationSeconds,
+    isConnected: (fromId, toId) => entry(fromId, toId).isConnected,
+    getAllEntries: () => new Map(),
+  };
+};
+
 export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput): Promise<OperatorRouteAnchorsResult> => {
   const params = resolveOperatorRouteAnchorsParameters(input.parameters);
   if (!input.graph || input.graph.coords.size === 0) throw new Error("A receita Âncoras na Rota do Operador precisa da malha viária da rodada.");
@@ -457,14 +483,76 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
         : undefined;
   if (startPoint) points.push({ id: START_ID, coordinate: startPoint });
   if (endPoint) points.push({ id: END_ID, coordinate: endPoint });
-  // As âncoras são pontos novos para os provedores: o lote (A* por tempo um-para-muitos, matriz do Valhalla)
-  // é preparado antes, senão cada par roda sozinho ou fica sem rota.
-  await (input.roadProvider as PreparableProvider).preparar?.(
-    points.map((p) => p.coordinate),
-    input.signal
-  );
+  const useRust = input.solver !== "typescript";
+  const timeProvider = input.roadProvider as {
+    encaixar?: (points: readonly { lat: number; lng: number }[]) => void;
+    matrixSnapshot?: () => Parameters<typeof measureTimeMatrixRust>[0] | null;
+    preparedDuration?: (from: { lat: number; lng: number }, to: { lat: number; lng: number }) => number | undefined;
+  };
+  let motorMs = 0;
+  let astarLine = useRust ? "Relógio Rust A*: não entrou (este motor não é o A* por tempo)." : "Relógio Rust A*: não entrou. A conta é a do TypeScript.";
+  let astarMs: number | null = null;
+  let astarMatched = false;
+  let rustDuration: Float64Array | null = null;
+  if (useRust && timeProvider.encaixar && timeProvider.matrixSnapshot && timeProvider.preparedDuration) {
+    timeProvider.encaixar(points.map((point) => point.coordinate));
+    const snapshot = timeProvider.matrixSnapshot();
+    if (snapshot) {
+      try {
+        const astar = await measureTimeMatrixRust({ ...snapshot, preparedDuration: (from, to) => timeProvider.preparedDuration!(from, to) });
+        astarMs = astar.milliseconds;
+        astarMatched = !astar.compared || astar.matched;
+        const coordKey = (coordinate: { lat: number; lng: number }): string => `${coordinate.lat.toFixed(7)},${coordinate.lng.toFixed(7)}`;
+        const at = new Map(astar.points.map((point, index) => [coordKey(point), index]));
+        const width = astar.points.length;
+        rustDuration = new Float64Array(points.length * points.length);
+        for (let from = 0; from < points.length; from++) {
+          for (let to = 0; to < points.length; to++) {
+            if (from === to) continue;
+            const source = at.get(coordKey(points[from].coordinate));
+            const target = at.get(coordKey(points[to].coordinate));
+            rustDuration[from * points.length + to] = source === undefined || target === undefined ? Number.POSITIVE_INFINITY : astar.durations[source * width + target];
+          }
+        }
+        astarLine = astar.compared
+          ? `Relógio Rust A*: preparar ${Math.round(astar.milliseconds)} ms; ${astar.matched ? "durações coincidiram" : `durações divergiram (maior diferença ${astar.maxAbsDiffSeconds.toFixed(3)} s)`}; ${astar.pairs} pares.`
+          : `Relógio Rust A*: preparar ${Math.round(astar.milliseconds)} ms; matriz usada na busca; ${astar.points.length} pontos.`;
+        if (astar.compared && !astar.matched && import.meta.env.VITEST) throw new Error(astarLine);
+      } catch (err) {
+        if (import.meta.env.VITEST && err instanceof Error && err.message.startsWith("Relógio Rust A*:")) throw err;
+        astarLine = `Relógio Rust A*: indisponível (${err instanceof Error ? err.message : String(err)}).`;
+        rustDuration = null;
+      }
+    }
+  }
+  const tMotor = performance.now();
+  if (!rustDuration) {
+    // As âncoras são pontos novos para os provedores: o lote (A* por tempo um-para-muitos, matriz do Valhalla)
+    // é preparado antes, senão cada par roda sozinho ou fica sem rota.
+    await (input.roadProvider as PreparableProvider).preparar?.(
+      points.map((p) => p.coordinate),
+      input.signal
+    );
+  }
+  motorMs = rustDuration && astarMs !== null ? astarMs : performance.now() - tMotor;
+  const tWalkPrepare = performance.now();
   await (input.walkingProvider as PreparableProvider).preparar?.([...anchors.map((a) => a.position), ...deliveries.map((d) => walkTarget(d))], input.signal);
-  const matrix: DirectedDistanceMatrix = buildDirectedDistanceMatrix(points, input.roadProvider);
+  const walkingGraph = (input.walkingProvider as { pedestrianGraph?: () => import("../../../src/utils/routing/graph").RoadGraph | null }).pedestrianGraph?.() ?? null;
+  const walkPoints = [...anchors.map((anchor) => anchor.position), ...deliveries.map((delivery) => walkTarget(delivery))];
+  let walkMeters: Float64Array | null = null;
+  let walkLine = useRust ? "Relógio Rust caminhada: não entrou." : "Relógio Rust caminhada: não entrou. A conta é a do TypeScript.";
+  if (useRust && walkingGraph && walkingGraph.coords.size > 0) {
+    try {
+      walkMeters = await buildWalkMeters(walkingGraph, walkPoints);
+      walkLine = `Relógio Rust caminhada: matriz ${Math.round(performance.now() - tWalkPrepare)} ms; ${walkPoints.length} pontos.`;
+    } catch (err) {
+      walkLine = `Relógio Rust caminhada: indisponível (${err instanceof Error ? err.message : String(err)}).`;
+    }
+  }
+  const walkPrepareMs = performance.now() - tWalkPrepare;
+  const tMatrix = performance.now();
+  const matrix: DirectedDistanceMatrix = rustDuration ? durationMatrix(points, rustDuration) : buildDirectedDistanceMatrix(points, input.roadProvider);
+  const matrixMs = performance.now() - tMatrix;
   const legSeconds = (from: string, to: string): number => (matrix.isConnected(from, to) ? matrix.getDuration(from, to) : Infinity);
 
   // Parada candidata sem caminho na malha (TASK-BG-093): descartada antes da busca, nunca em silêncio. Um aviso por
@@ -720,28 +808,114 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
     return next;
   };
 
-  let best: { route: Stop[]; cost: number } | null = null;
+  let route: Stop[] | null = null;
+  let current = Number.POSITIVE_INFINITY;
   let rounds = 0;
-  try {
-    const starts = [construct(firstAnchor), construct(walkFirstAnchor)];
-    for (const start of starts) {
-      const found = localSearch(start);
-      if (!best || found.cost < best.cost - EPSILON) best = found;
-      if (stopped()) break;
+  let searchMs = 0;
+  let rustLine = !useRust
+    ? "Relógio Rust: não entrou. A conta é a do TypeScript."
+    : budgetExhausted
+      ? "Relógio Rust: não comparado, porque o orçamento da rodada já tinha interrompido a receita."
+      : "Relógio Rust: indisponível.";
+  let rustSearchMs: number | null = null;
+  let rustSearchMatched = false;
+  if (useRust && !budgetExhausted) {
+    try {
+      input.onOperation?.();
+    } catch (err) {
+      if (!(err instanceof BudgetExhaustedError)) throw err;
+      budgetExhausted = true;
+      rustLine = "Relógio Rust: não comparado, porque o orçamento da rodada já tinha interrompido a receita.";
     }
-    for (; rounds < params.perturbationRounds && !stopped(); rounds++) {
-      const found = localSearch(perturb(best!.route));
-      if (found.cost < best!.cost - EPSILON) best = found;
+  }
+  if (useRust && !budgetExhausted) {
+    try {
+    const pointIds = anchors.map((_, index) => `a${index}`);
+    if (startPoint) pointIds.push(START_ID);
+    if (endPoint) pointIds.push(END_ID);
+    const duration = new Float64Array(pointIds.length * pointIds.length);
+    for (let from = 0; from < pointIds.length; from++) {
+      for (let to = 0; to < pointIds.length; to++) {
+        duration[from * pointIds.length + to] = matrix.isConnected(pointIds[from], pointIds[to]) ? matrix.getDuration(pointIds[from], pointIds[to]) : Number.POSITIVE_INFINITY;
+      }
     }
-  } catch (err) {
-    if (!(err instanceof SearchStopped)) throw err;
+    const firstOf = new Uint16Array(deliveries.length);
+    const walkFirstOf = new Uint16Array(deliveries.length);
+    const validAnchors: number[] = [];
+    const validOffsets = new Uint32Array(deliveries.length + 1);
+    deliveries.forEach((delivery, index) => {
+      const own = reachableCandidates.get(delivery.id) ?? [];
+      firstOf[index] = anchorIndex.get(own[0].key)!;
+      const walked = own.find((candidate) => !candidate.isDefault) ?? own[0];
+      walkFirstOf[index] = anchorIndex.get(walked.key)!;
+      for (let anchor = 0; anchor < anchors.length; anchor++) {
+        if (validity.get(delivery.id)!.has(anchor)) validAnchors.push(anchor);
+      }
+      validOffsets[index + 1] = validAnchors.length;
+    });
+    const rust = await searchAnchorsRust({
+      nAnchors: anchors.length,
+      duration,
+      hasStart: Boolean(startPoint),
+      hasEnd: Boolean(endPoint),
+      stopOverhead: assumptions.stopOverheadSeconds,
+      maxEvaluations: params.maxMoveEvaluations,
+      perturbationRounds: params.perturbationRounds,
+      seed: (input.seed ?? 1) >>> 0 || 1,
+      firstAnchor: firstOf,
+      walkFirstAnchor: walkFirstOf,
+      validityOffsets: validOffsets,
+      validityAnchors: Uint16Array.from(validAnchors),
+      ...(walkMeters ? { walkMeters, walkingSpeed: assumptions.walkingSpeedMps } : {}),
+      walk: (anchor, members) => stopWalk({ anchor, members: members.map((member) => deliveries[member].id) }).seconds,
+    });
+    route = rust.stops.map((stop) => ({ anchor: stop.anchor, members: stop.members.map((member) => deliveries[member].id) }));
+    current = rust.cost;
+    evaluations = rust.evaluations;
+    improvements = rust.improvements;
+    rounds = rust.rounds;
+    searchLimitReached = rust.budgetReached;
+    searchMs = rust.milliseconds;
+    rustSearchMs = rust.milliseconds;
+    rustSearchMatched = true;
+    rustLine = `Relógio Rust: busca local ${Math.round(rust.milliseconds)} ms; rota usada na tela; avaliações ${rust.evaluations}; custo ${rust.cost.toFixed(1)} s.`;
+    } catch (err) {
+      rustLine = `Relógio Rust: indisponível (${err instanceof Error ? err.message : String(err)}). A tela usou o TypeScript.`;
+    }
   }
-  if (!best) {
-    const start = construct(firstAnchor);
-    best = { route: start, cost: cost(start) };
+
+  if (!route) {
+    if (budgetExhausted) {
+      const start = construct(firstAnchor);
+      route = start;
+      current = cost(start);
+    } else {
+    let best: { route: Stop[]; cost: number } | null = null;
+    const tSearch = performance.now();
+    try {
+      const starts = [construct(firstAnchor), construct(walkFirstAnchor)];
+      for (const start of starts) {
+        const found = localSearch(start);
+        if (!best || found.cost < best.cost - EPSILON) best = found;
+        if (stopped()) break;
+      }
+      for (; rounds < params.perturbationRounds && !stopped(); rounds++) {
+        const found = localSearch(perturb(best!.route));
+        if (found.cost < best!.cost - EPSILON) best = found;
+      }
+    } catch (err) {
+      if (!(err instanceof SearchStopped)) throw err;
+    }
+    searchMs = performance.now() - tSearch;
+    if (!best) {
+      const start = construct(firstAnchor);
+      best = { route: start, cost: cost(start) };
+    }
+    route = best.route;
+    current = best.cost;
+    rustSearchMatched = false;
+    }
   }
-  const route = best.route;
-  const current = best.cost;
 
   const stops: LabStop[] = route.map((stop) => {
     const order = stopWalk(stop).order;
@@ -762,6 +936,14 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
     ...candidates.diagnostics,
     ...(discarded.size > 0 ? [`Paradas candidatas sem caminho na malha descartadas antes da busca: ${discarded.size} de ${anchors.length} (detalhes nos avisos).`] : []),
     `Busca local: ${evaluations} avaliação(ões), ${improvements} melhoria(s), ${rounds} perturbação(ões); tempo veículo + caminhada + paradas ${current.toFixed(1)} s.`,
+    `Conta: ${useRust ? "Rust" : "TypeScript"}.`,
+    `Relógio da receita: preparar do motor ${Math.round(motorMs)} ms; preparar da caminhada ${Math.round(walkPrepareMs)} ms; matriz ${Math.round(matrixMs)} ms; busca local ${Math.round(searchMs)} ms.`,
+    astarLine,
+    walkLine,
+    rustLine,
+    ...(astarMs !== null && rustSearchMs !== null && astarMatched && rustSearchMatched
+      ? [`Relógio Rust (os dois): A* ${Math.round(astarMs)} ms + busca ${Math.round(rustSearchMs)} ms = ${Math.round(astarMs + rustSearchMs)} ms. A tela usou esta conta; a busca em TypeScript não rodou.`]
+      : []),
     ...(budgetExhausted ? ["Orçamento da rodada atingido: devolvida a melhor solução encontrada até ali."] : []),
     ...(searchLimitReached ? [`Limite de ${params.maxMoveEvaluations} avaliações da busca atingido: devolvida a melhor solução encontrada.`] : []),
     ...route.map((stop, k) => {

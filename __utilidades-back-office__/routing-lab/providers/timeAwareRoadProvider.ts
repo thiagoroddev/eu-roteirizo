@@ -40,6 +40,8 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
   private readonly prepared = new Map<string, RoadRouteSegment>();
   /** Pares respondidos pelo cache preparado e pares calculados um a um (para a medicao). */
   public readonly stats = { preparedHits: 0, pairwiseSearches: 0 };
+  /** Malha já com os pontos da matriz encaixados, para a mesma busca em Rust. */
+  private preparedSnapshot: { graph: RoadGraph; points: readonly Coordinate[]; nodeOf: ReadonlyMap<string, NodeId> } | null = null;
 
   constructor(graph: RoadGraph | null, options?: TimeAwareRoadProviderOptions) {
     this.graph = graph;
@@ -119,11 +121,10 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
     return this.toSegment(from, to, toMatch.graph, result);
   }
 
-  /**
-   * Matriz de uma vez: todos os pontos entram numa copia so da malha e cada origem roda uma busca
-   * um-para-muitos (N buscas em vez de N²). `findRoute` passa a responder do cache para esses pares.
-   */
-  public preparar(points: readonly Coordinate[]): void {
+  /** Encaixa os pontos na malha, sem calcular caminhos. A busca em Rust usa este encaixe. */
+  public encaixar(points: readonly Coordinate[]): void {
+    this.preparedSnapshot = null;
+    this.prepared.clear();
     if (!this.graph || this.graph.coords.size === 0) return;
     const unique = [...new Map(points.map((p) => [coordKey(p), p])).values()];
     let graph = this.graph;
@@ -134,6 +135,19 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
       graph = match.graph;
       nodeOf.set(coordKey(p), match.node);
     }
+    this.preparedSnapshot = { graph, points: unique, nodeOf };
+  }
+
+  /**
+   * Matriz de uma vez: todos os pontos entram numa copia so da malha e cada origem roda uma busca
+   * um-para-muitos (N buscas em vez de N²). `findRoute` passa a responder do cache para esses pares.
+   */
+  public preparar(points: readonly Coordinate[]): void {
+    this.encaixar(points);
+    const fitted = this.preparedSnapshot;
+    if (!fitted) return;
+    const { graph, nodeOf } = fitted;
+    const unique = fitted.points;
     const targets = new Set(nodeOf.values());
     for (const from of unique) {
       const source = nodeOf.get(coordKey(from));
@@ -146,6 +160,17 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
         if (result?.path) this.prepared.set(`${coordKey(from)}->${coordKey(to)}`, this.toSegment(from, to, graph, result));
       }
     }
+  }
+
+  /** O que o A* por tempo em Rust precisa para repetir a matriz desta preparação. */
+  public matrixSnapshot(): { graph: RoadGraph; points: readonly Coordinate[]; nodeOf: ReadonlyMap<string, NodeId>; costs: TimeCosts; context: TimeSearchContext } | null {
+    if (!this.preparedSnapshot) return null;
+    return { ...this.preparedSnapshot, costs: this.costs, context: this.context };
+  }
+
+  /** Duração já guardada por `preparar`, sem disparar outra busca. */
+  public preparedDuration(from: Coordinate, to: Coordinate): number | undefined {
+    return this.prepared.get(`${coordKey(from)}->${coordKey(to)}`)?.durationSeconds;
   }
 
   /**

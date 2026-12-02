@@ -30,6 +30,8 @@ export interface StartRunPayload extends ExecutionConfigurationInput {
   readonly roadGraph?: RoadGraph | null;
   /** Human reference evaluated separately from the executable scenario. */
   readonly reference?: ExportedRouteReference;
+  /** Conta da receita Âncoras: TypeScript original ou Rust. */
+  readonly anchorSolver?: "typescript" | "rust";
 }
 
 /** Avaliação só da referência (importação, malha pronta, parâmetros ou extremos novos). */
@@ -117,8 +119,10 @@ export function isValidWorkerRequest(msg: unknown): msg is LabWorkerRequest {
       "seed",
       "routingEngine",
       "captureDecisionTrace",
+      "anchorSolver",
     ];
     if (Object.keys(p).some((key) => !allowedPayloadKeys.includes(key))) return false;
+    if (p.anchorSolver !== undefined && p.anchorSolver !== "typescript" && p.anchorSolver !== "rust") return false;
     if (typeof p.runId !== "string" || !p.scenario || !p.formula) return false;
     const hasRecipeIds = Array.isArray(p.recipeIds) && p.recipeIds.length > 0;
     const hasCustomRecipes = Array.isArray(p.customRecipes) && p.customRecipes.length > 0;
