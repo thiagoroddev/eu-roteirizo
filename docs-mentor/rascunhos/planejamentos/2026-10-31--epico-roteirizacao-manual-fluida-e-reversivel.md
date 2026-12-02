@@ -170,3 +170,58 @@ Varredura obrigatória desta inspeção: o relato de travamento ainda requer rep
 ### Sequência proposta para aprovação
 
 Com autorização explícita, cadastrar a próxima tarefa e commitar seu registro junto desta atualização do plano, mantendo a main limpa para integração. Fechar a TASK-BG-100 pelo fluxo único do Mentor, integrar e enviar; então criar o worktree da próxima tarefa a partir da main integrada e executar este plano aprovado no Portão 1. Isso evita começar outra alteração no overlay sobre uma base que ainda não contém a navegação validada. Sem essa autorização, conservar a TASK-BG-100 e seus arquivos intactos e deixar este plano pronto para revisão.
+
+
+## Próxima onda — confirmação direta e limpeza canônica do traçado
+
+Proposta após a conclusão e integração da TASK-BG-101. Pedido atual: prosseguir com a próxima entrega. Esta seção detalha o Portão 1; ainda não autoriza executar, cadastrar/commitar tarefa ou publicar produto.
+
+### Evidência e mérito técnico
+
+A fatia 2 permanece parcialmente pendente. O agrupamento imediato e seu aviso já foram entregues. `GestureRouteOverlay.handleApply` ainda envia somente `committedPath`; a aresta ativa parcial desaparece do contrato. `handleClear`/`handleUndo` zeram apenas o cursor e capturas locais; o roteiro canônico mantém `gestureRailPath`. A inicialização usa a ponta do último segmento completo ou a última parada, não um endpoint parcial persistido. `MapPage` desenha segmentos pelas coordenadas dos nós. O reducer usa `action.railPath ?? state.gestureRailPath`, tornando explícito que ausência de caminho não significa remoção.
+
+Problema canônico: confirmação transacional de manipulação direta, com prévia efêmera e um roteiro canônico. Recomendação: comandos atômicos no reducer existente, confirmação no fim do gesto e snapshot serializável da posição final. Alternativas: manter Aplicar conserva a fricção; efeitos bidirecionais introduzem dois escritores e corridas; biblioteca de estado/roteador não resolve o contrato. Nenhuma dependência nova.
+
+### Fronteira da entrega
+
+Ao soltar um gesto válido, confirmar caminho e capturas juntos, sem Aplicar; sem gravação por pointermove. Preservar prefixo e grupos anteriores. Gesto cancelado por pinça, roda, direito, pointercancel, blur ou troca de ferramenta mantém o último confirmado. Limpar traçado é comando explícito que remove geometria/checkpoint e neutraliza paradas desse fluxo, preservando identidade, membros, cor, polígono, início e ordem interna dos grupos. A ação não exclui grupos. O botão desfazer do traçado deve restaurar a operação confirmada anterior da sessão, incluindo limpeza; não pode continuar significando apagar todo o cursor local. Histórico de sessão não será persistido. Retirar sequência a partir de Pn, refazer completo e histórico unificado entre todas as ferramentas ficam para a próxima onda.
+
+### Contrato e compatibilidade
+
+Representar ponta parcial por coordenada projetada e fração na aresta dirigida, junto da origem parcial quando necessária. Segmentos antigos sem esses campos continuam significando arestas completas; não inferir caminho por âncoras nem reconstruir checkpoints ausentes. Dados novos são aditivos no PlannedRoute; leitura antiga preservada e campos opcionais ausentes normalizados semanticamente. Não mudar chave/store de IndexedDB. Validar round-trip de persistência/exportação antes de decidir necessidade de alterar serviços; não incrementar DB_VERSION automaticamente por novo campo opcional. Se o formato externo exigir mudança incompatível, reapresentar o contrato antes de executar.
+
+### Plano por arquivo
+
+1. `src/types/routing.ts`: contrato aditivo para geometria/checkpoint parcial, sem serializar refs, mapa, grafo ou pilha de histórico.
+2. `src/utils/routing/builder.ts`: confirmação atômica de caminho e capturas; comando explícito de limpeza preservando metadados; preservar sentido interno e membros ao sequenciar grupo existente. Não usar coalescência para ignorar limpeza explícita. Reutilizar serialização/HYDRATE.
+3. `src/components/map/GestureRouteOverlay.tsx`: confirmar em pointerup válido com estado mais recente; incluir activeEdge parcial sem duplicar segmento completo. Restaurar cursor da ponta persistida; rollback em interrupção. Remover Aplicar e seu handler/imports exclusivos; histórico limitado à sessão para desfazer operações completas, invalidado em mudança externa incompatível, sem efeitos bidirecionais de autosync.
+4. `src/pages/MapPage.tsx`: ligar comandos e limpeza ao reducer; renderizar endpoints reais; manter autosave e aviso/retry existentes. Prevenir confirmação durante edição de grupo aberta.
+5. `src/constants/uiLabels.ts`: instruções de confirmação ao soltar, rótulo inequívoco Limpar traçado e desfazer; remover apenas textos comprovadamente sem consumidores.
+6. `src/__tests__/utils/routing/builder.test.ts`: atomicidade, limpeza, identidades/metadados/ordem interna, segunda confirmação sem duplicação, snapshot vazio explícito e hidratação.
+7. `src/__tests__/components/map/GestureRouteOverlay.test.tsx`: confirmação única sem Aplicar, segmento parcial, continuação, captura, cancelamentos/navegação, limpeza e desfazer por operação.
+8. `src/__tests__/pages/MapPage.integration.test.tsx`: mapa/reducer/autosave coerentes após dois gestos, limpeza, troca de ferramenta e reabertura; nenhuma linha residual.
+9. `src/__tests__/services/routeStorage.test.ts`: round-trip de ponta parcial e limpeza; leitura legada sem campos novos.
+10. `src/__tests__/services/routeExport.test.ts`: round-trip do mesmo contrato no envelope existente.
+
+Serviços de persistência/exportação e hook existentes são dependências a inspecionar; necessidade de alterá-los, de helper novo ou de outros arquivos exige atualizar o plano e apresentar diferença material. Registros gerados e narrativa da nova tarefa também serão mantidos pelo Mentor após aprovação. Não alterar motor de escolha de ruas da BG-101.
+
+### Aceite e validação
+
+- Dois gestos contínuos, com término no meio de aresta, persistem exatamente o percurso visto; sem salto ao próximo cruzamento e sem perda/duplicação de grupos.
+- Soltar confirma uma vez; clique repetido/evento tardio não duplica. Cancelar ou navegar não confirma prévia.
+- Limpar remove caminho e numeração externa; grupos e início permanecem. Trocar ferramenta, desmontar e recarregar não ressuscitam caminho.
+- Desfazer restaura a última operação confirmada da sessão, com geometria e grupos coerentes; não modifica ordem interna por efeito colateral.
+- Malha ausente impede desenho dependente dela; vazio orienta a traçar; sucesso mostra alteração confirmada; falha de autosave reutiliza aviso/retry, sem alegar salvo.
+- Dados antigos são legíveis; persistência e exportação/importação preservam ponta parcial. Nenhuma conversão inventa ruas.
+
+Primeiro regressões vermelhas para perda do trecho parcial e limpeza residual; depois testes de reducer/componente/integração. Gates oficiais pelo Mentor: tipos, lint, testes e build. Suíte completa justificada pelo contrato compartilhado de geometria/persistência. Prova em navegador com grafo sintético local para gesto/zoom/cancelamento, sem rede externa (ADR-013). Roteiro humano após execução terá comando exato com --prefix do worktree criado; nenhum caminho de tarefa inventado nesta fase.
+
+### Reuso, habilidades, riscos e tamanho
+
+Reuso: reducer/useRouteBuilder, cursor/capture e checkpoint de cancelamento atuais, autosave/aviso/retry, Button e UI_LABELS; nenhum novo sistema de estado. Skills consultadas: planejamento, consistencia-do-projeto, ui-design, data-modeling e roteirizacao-geoespacial. Execução acrescenta test-design; padrões React, TypeScript, Leaflet, idb e Vitest. ADR-012: dez arquivos mantidos previstos, entrega G coesa por confirmação/serialização/renderização do mesmo contrato; ADR-013: fixtures locais. Sem decisão arquitetural nova ou ADR proposta.
+
+Proporcionalidade: pediram prosseguir na edição fluida; proponho confirmação direta e limpeza coerente, do tamanho da solicitação porque retirar apenas o botão deixaria perda de geometria e estado residual já demonstrados. Não incluir corte de sufixo Pn nem refazer global nesta entrega. Cadastro de uma tarefa e worktree somente após Portão 1.
+
+Planejamento M/Alta: incerteza moderada, raciocínio alto, acoplamento alto dominante, validação alta; execução G/Alta nas mesmas dimensões, perfil avançado/effort alto recomendado, sem troca de modelo ou delegação. Riscos: eco de props restaurar cursor antigo, autosave obsoleto ressuscitar caminho, perda de metadados na captura e histórico de sessão inválido após edição externa. Cobrir explicitamente; se dez arquivos não bastarem ou compatibilidade mudar, reavaliar divisão antes de ampliar.
+
+Varredura obrigatória: perda da ponta parcial e limpeza local sem efeito canônico são requisitos contraditos dentro do escopo. Revisão geral está atrasada segundo doctor; desempenho em aparelho e vulnerabilidades históricas já reportados permanecem, sem auditoria nova nesta análise. Nenhuma exposição pessoal nova ou gate vazio demonstrado. Gates desta proposta não executados; ainda é planejamento.
