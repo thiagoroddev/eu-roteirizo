@@ -7,14 +7,9 @@
  * and the Escape ownership (the page's staged handler, not RouteMap's legacy
  * one).
  *
- * Since TASK-TEST-003 this file is also THE real-zoom contract of the
- * composition: two zoom defects (RF-006.4.19/.4.20) crossed a green suite
- * because MapPage.test only asserts the `focusMaxZoom` PROP against a stub and
- * RouteMap.test only asserts fitBounds options under hand-made props. The
- * suite below drives the real gestures and asserts the `maxZoom` the REAL
- * `fitBounds` receives. It deliberately pins the current knobs (DEFAULT 16 /
- * FOCUS 17 / ADDRESS 18 / MAX 19 — ⚙️ MANUAL KNOB): recalibrating a knob means
- * updating these tests with it.
+ * Auto-zoom is off. The map frames the whole set once (padding clears the
+ * collapsed panel). Creating, deleting, selecting, expanding or editing a stop
+ * must not call `fitBounds` again.
  *
  * Leaflet itself is mocked (jsdom has no canvas) — `fitBounds` is a vi.fn()
  * spy, `latLngBounds` echoes the points it receives, and every L.marker() call
@@ -26,7 +21,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
-import { UI_LABELS, COLUMN_NAMES, MAP_CONFIG, FOCUS_MAX_ZOOM, ADDRESS_MAX_ZOOM } from "../../constants";
+import { UI_LABELS, COLUMN_NAMES, MAP_CONFIG } from "../../constants";
 import type { RowData } from "../../types";
 
 // --- Leaflet mock (same shape as RouteMap.test.tsx, markers as a FACTORY) ----
@@ -267,12 +262,12 @@ describe("MapPage + real RouteMap (integration)", () => {
     renderPage();
     expect(screen.getByTestId("vaul-root")).toHaveAttribute("data-active-snap", `${PANEL_COLLAPSED_PX}px`);
 
+    const fits = mapMethods.fitBounds.mock.calls.length;
     // Stop click FOCUSES it (grouped — RF-006.4.10), selecting its first address; panel untouched.
     clickLastMarker();
     expect(screen.getByTestId("vaul-root")).toHaveAttribute("data-active-snap", `${PANEL_COLLAPSED_PX}px`);
     expect(addressCard(/Rua Integração, 1/)).toHaveAttribute("aria-expanded", "false");
-    // Focus refit centers the stop at DEFAULT padding, still clearing the panel.
-    expect(mapMethods.fitBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ paddingBottomRight: [50, 50 + PANEL_COLLAPSED_PX] }));
+    expect(mapMethods.fitBounds).toHaveBeenCalledTimes(fits);
 
     // Only the PANEL tap raises it and shows the drill-down.
     fireEvent.click(addressCard(/Rua Integração, 1/));
@@ -296,97 +291,29 @@ describe("MapPage + real RouteMap (integration)", () => {
     expect(screen.getByTestId("rotas-page-stub")).toBeInTheDocument();
   });
 
-  // ==========================================================================
-  // Zoom REAL por contexto (TASK-TEST-003) — o maxZoom que o fitBounds recebe.
-  // MapPage.test prova a PROP contra um stub; aqui a precedência de foco da
-  // página flui até o efeito de fit do RouteMap real (o buraco das .4.19/.4.20).
-  // ==========================================================================
+  it("roteiro: the opening frame is the whole set, and tracing does not move the camera", () => {
+    enterRoteiro();
 
-  describe("real focus zoom per context (TASK-TEST-003)", () => {
-    it("roteiro: nothing selected → whole route (with the start) at ZOOM.DEFAULT (.4.20)", () => {
-      enterRoteiro();
+    const { options } = lastFitBounds();
+    const fits = mapMethods.fitBounds.mock.calls.length;
+    expect(options.maxZoom).toBe(MAP_CONFIG.ZOOM.DEFAULT);
+    expect(options.paddingBottomRight).toEqual([50, 50 + PANEL_COLLAPSED_PX]);
 
-      const { bounds, options } = lastFitBounds();
-      expect(options.maxZoom).toBe(MAP_CONFIG.ZOOM.DEFAULT);
-      expect(options.paddingBottomRight).toEqual([50, 50 + PANEL_COLLAPSED_PX]);
-      expect(bounds.points).toHaveLength(4); // p1 + p2 + p3 + the start
-    });
+    createFirstStop();
+    dblTapMarkerAt(-22.9, -43.2);
+    fireEvent.click(screen.getByRole("button", { name: STOP_LABELS.EDIT }));
+    expect(screen.getByText(UI_LABELS.MAP_PANEL.MODE_DRAFT)).toBeInTheDocument();
+    expect(mapMethods.fitBounds).toHaveBeenCalledTimes(fits);
+  });
 
-    it("roteiro: tapped free address → ADDRESS_MAX_ZOOM on that single point (.4.21/.4.22)", () => {
-      enterRoteiro();
-      tapMarkerAt(-22.9, -43.2); // p1 → preview (Prévia de parada)
+  it("original: click and double-click do not move the camera", () => {
+    renderPage();
+    const fits = mapMethods.fitBounds.mock.calls.length;
 
-      const { bounds, options } = lastFitBounds();
-      expect(options.maxZoom).toBe(ADDRESS_MAX_ZOOM);
-      expect(options.paddingBottomRight).toEqual([40, 40 + PANEL_COLLAPSED_PX]);
-      expect(bounds.points).toHaveLength(1);
-    });
+    clickLastMarker();
+    dblTapMarkerAt(-22.9, -43.2);
 
-    it("roteiro: firmed GROUPED stop → FOCUS_MAX_ZOOM over its members (.4.19/.4.20)", () => {
-      enterRoteiro();
-      createFirstStop(); // firms p1 + p2; the stop stays selected
-
-      const { bounds, options } = lastFitBounds();
-      expect(options.maxZoom).toBe(FOCUS_MAX_ZOOM);
-      expect(bounds.points).toHaveLength(2); // p1 + p2
-    });
-
-    it("roteiro: UNGROUPING (double-tap) keeps the frame and goes to ZOOM.MAX (.4.20)", () => {
-      enterRoteiro();
-      createFirstStop();
-      // The stop square sits ON its anchor, and the anchor is the seed chosen by
-      // the user (RF-52) — p1 (-22.9, -43.2).
-      dblTapMarkerAt(-22.9, -43.2);
-
-      const { bounds, options } = lastFitBounds();
-      expect(options.maxZoom).toBe(MAP_CONFIG.ZOOM.MAX);
-      expect(bounds.points).toHaveLength(2); // same frame, only closer
-    });
-
-    it("roteiro: tapping a MEMBER of the ungrouped stop → ADDRESS_MAX_ZOOM on it (.4.21)", () => {
-      enterRoteiro();
-      createFirstStop();
-      dblTapMarkerAt(-22.9, -43.2); // the square sits on the anchor (= p1)
-      tapMarkerAt(-22.90015, -43.2); // p2's member circle
-
-      const { bounds, options } = lastFitBounds();
-      expect(options.maxZoom).toBe(ADDRESS_MAX_ZOOM);
-      expect(bounds.points).toHaveLength(1);
-    });
-
-    it("roteiro: entering 'Editar parada' keeps the stop frame + zoom (.4.24)", () => {
-      enterRoteiro();
-      createFirstStop();
-
-      fireEvent.click(screen.getByRole("button", { name: STOP_LABELS.EDIT }));
-      expect(screen.getByText(UI_LABELS.MAP_PANEL.MODE_DRAFT)).toBeInTheDocument();
-
-      // A refit DOES fire (REOPEN swaps the stop square for member circles, so
-      // the model-set signature changes) but with the frozen draftFrame it is a
-      // visual no-op: SAME 2-point frame, SAME zoom. The .4.24 regression
-      // (focus dropping to null) would land here as the whole route — 4 points
-      // at ZOOM.DEFAULT.
-      const { bounds, options } = lastFitBounds();
-      expect(options.maxZoom).toBe(FOCUS_MAX_ZOOM);
-      expect(bounds.points).toHaveLength(2);
-    });
-
-    it("original: clicked marker (focused, still grouped) → FOCUS_MAX_ZOOM (.4.19)", () => {
-      renderPage();
-      clickLastMarker();
-
-      const { options } = lastFitBounds();
-      expect(options.maxZoom).toBe(FOCUS_MAX_ZOOM);
-      expect(options.paddingBottomRight).toEqual([40, 40 + PANEL_COLLAPSED_PX]);
-    });
-
-    it("original: UNGROUPED stop (double-click) → ZOOM.MAX (.4.19/.4.20)", () => {
-      renderPage();
-      dblTapMarkerAt(-22.9, -43.2);
-
-      const { options } = lastFitBounds();
-      expect(options.maxZoom).toBe(MAP_CONFIG.ZOOM.MAX);
-    });
+    expect(mapMethods.fitBounds).toHaveBeenCalledTimes(fits);
   });
 });
 

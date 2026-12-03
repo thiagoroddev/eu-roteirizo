@@ -1,0 +1,155 @@
+{
+  "id": "TASK-BG-105",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Desligar o enquadramento automatico do mapa ao criar, apagar ou selecionar parada",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/12/26 15:02",
+  "iniciada_em": "03/12/26 15:02",
+  "commit_base": "fb115f12dbc28b4265f7492e55c60b4d32b8cb4b",
+  "concluida_em": "03/12/26 15:05",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "src/components/RouteMap.tsx - o mapa nasce com centro no Rio e enquadra o conjunto uma vez por instancia; criar, apagar, selecionar ou expandir parada nao chama fitBounds de novo",
+      "src/components/map/GestureRouteOverlay.tsx - o traçado nao forca mais o zoom 16 ao montar",
+      "src/__tests__/components/RouteMap.test.tsx - a camera nao acompanha foco, expansao nem troca de chaves dos marcadores",
+      "src/__tests__/pages/MapPage.integration.test.tsx - criar, editar e clicar no roteiro e no original nao disparam novo fitBounds",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx - abrir o traçado afastado nao chama setZoom"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Criar, apagar, selecionar, expandir ou editar parada nao move a camera.",
+        "teste": "src/__tests__/pages/MapPage.integration.test.tsx > roteiro: the opening frame is the whole set, and tracing does not move the camera"
+      },
+      {
+        "texto": "O mapa nasce com centro no Rio e zoom padrao, para os tiles terem vista.",
+        "teste": "src/__tests__/components/RouteMap.test.tsx > initializes the map with the Rio bounds and zoom limits"
+      },
+      {
+        "texto": "Abrir o traçado com o mapa afastado nao sobe o zoom.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > does not raise the zoom when the trace opens below the street level"
+      }
+    ],
+    "pedido_original": "toda vez que uma parada e criada ou deletada, o auto zoom e acionado e atrapalha o fluxo do traçado. remova o auto zoom de tudo. Desabilite na verdade.",
+    "solucao_sugerida": "Desligar o enquadramento automatico em todo o mapa do produto.",
+    "impacto": "A camera do mapa em Original e em Meu roteiro. O laboratorio nao entra. Pinch e os botoes + e - continuam.",
+    "riscos": [
+      "Sem a vista inicial o Leaflet fica cinza. O centro do Rio cobre a instancia que o StrictMode descarta e a que permanece.",
+      "Um ponto de partida definido depois da abertura nao puxa a camera. O marcador aparece, a vista fica onde estava."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediu desligar o auto zoom. A proposta tira o fitBounds repetido e o setZoom do traçado, e deixa uma vista inicial. O tamanho e o do pedido, porque o mecanismo ja era o fitBounds do RouteMap.",
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma ADR exige enquadrar ao mudar a parada. ADR-009 segue valendo: Original e Meu roteiro compartilham o RouteMap, e a camera para nos dois."
+    },
+    "reuso": {
+      "existentes": [
+        "RouteMap",
+        "Leaflet fitBounds e center/zoom",
+        "GestureRouteOverlay"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "A correcao ja estava no codigo e precisava entrar no ciclo com plano e worktree.",
+          "origem": "skill"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "A mudanca e a camera da tela do mapa.",
+          "origem": "skill"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Os testes de fitBounds precisavam travar a camera parada.",
+          "origem": "skill"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao",
+        "justificativa": "A causa era o fitBounds ao mudar o conjunto de marcadores. O risco era a tela cinza, nao um desenho novo.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao",
+        "justificativa": "Quatro arquivos. A armadilha foi o StrictMode recriar o mapa depois do unico enquadramento.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      }
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "O teste prova que fitBounds nao repete. So a tela mostra se os tiles aparecem e se o traçado continua no zoom em que o operador deixou.",
+      "roteiro": "npm --prefix /run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/eu-roteirizo-wt/task-TASK-BG-105 run dev — Meu roteiro, gestos: o mapa abre com ruas; criar e apagar parada nao mudam o zoom; pinch e +/− continuam.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "No Meu roteiro o mapa ficou cinza e, depois da vista inicial, o operador aprovou: criar e apagar parada nao move mais a camera.",
+      "executado_em": "03/12/26 15:05",
+      "commit_execucao": "fb115f12dbc28b4265f7492e55c60b4d32b8cb4b",
+      "arvore_hash": "bffafebadea871f8406203551811602a3bf7123a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "03/12/26 15:05",
+  "validacao_motivo": "No Meu roteiro o mapa ficou cinza e, depois da vista inicial, o operador aprovou: criar e apagar parada nao move mais a camera.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-03--15h05--TASK-BG-105--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "O mapa abre com vista do Rio, enquadra o conjunto uma vez e nao move a camera ao criar, apagar, selecionar ou editar parada. O traçado tambem nao sobe o zoom.",
+    "aprendizados": [
+      "Um flag de enquadramento unico sobrevive ao StrictMode, que descarta o primeiro mapa e deixa a instancia da tela sem vista.",
+      "A correcao foi escrita na pasta de integracao antes da tarefa. O diff teve de ir para o worktree task/TASK-BG-105."
+    ],
+    "limites_conhecidos": [
+      "O laboratorio continua com fitBounds proprio.",
+      "Um ponto de partida definido depois da abertura nao puxa a camera."
+    ]
+  }
+}

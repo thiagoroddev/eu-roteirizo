@@ -412,17 +412,6 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     };
   }, [subMode]);
 
-  // Auto-adjust initial zoom if zoomed out too far for comfortable street drawing
-  useEffect(() => {
-    try {
-      if (map && typeof map.getZoom === "function" && map.getZoom() < 16) {
-        map.setZoom?.(16, { animate: true });
-      }
-    } catch {
-      // Ignore in headless/mock environment
-    }
-  }, [map]);
-
   // Auto-initialize rail cursor from last confirmed stop checkpoint if available
   useEffect(() => {
     if (subMode === "rail" && !railState) {

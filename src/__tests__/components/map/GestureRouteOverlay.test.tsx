@@ -51,6 +51,7 @@ const mockMap = {
     lng: (pt.x - 100) / 100000,
   })),
   getZoom: vi.fn(() => 16),
+  setZoom: vi.fn(),
   getSize: vi.fn(() => ({ x: 800, y: 600 })),
   on: vi.fn((events: string, handler: () => void) => {
     for (const event of events.split(" ")) mapEvents.addEventListener(event, handler);
@@ -429,6 +430,12 @@ describe("GestureRouteOverlay · navegação de câmera e ferramentas", () => {
     // Leaflet tem movimentação e zoom habilitados
     expect(mockMap.dragging.enable).toHaveBeenCalled();
     expect(mockMap.touchZoom.enable).toHaveBeenCalled();
+  });
+
+  it("does not raise the zoom when the trace opens below the street level", () => {
+    mockMap.getZoom.mockReturnValue(14);
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={vi.fn()} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} onClose={vi.fn()} />);
+    expect(mockMap.setZoom).not.toHaveBeenCalled();
   });
 
   it("drawing modes keep zoom controls active", () => {

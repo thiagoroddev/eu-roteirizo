@@ -154,6 +154,8 @@ describe("RouteMap (controlled embedded map)", () => {
       expect.objectContaining({
         maxBounds: expect.any(Object),
         maxBoundsViscosity: 1.0,
+        center: [-22.88, -43.25],
+        zoom: MAP_CONFIG.ZOOM.DEFAULT,
         maxZoom: 19,
         minZoom: 14,
         bounceAtZoomLimits: false,
@@ -264,15 +266,14 @@ describe("RouteMap (controlled embedded map)", () => {
     expect(onChange).toHaveBeenCalledWith({ expandedStopKey: null, selectedAddressKey: null });
   });
 
-  it("refits to the expanded stop when the controlled interaction changes", () => {
+  it("does NOT move the camera when the controlled interaction changes", () => {
     const { rerender } = renderRouteMap();
-    vi.clearAllMocks();
+    const fits = mapMethods.fitBounds.mock.calls.length;
+    expect(fits).toBeGreaterThan(0);
 
     rerender(<RouteMap rows={mockRowsWithCoordinates} interaction={{ expandedStopKey: "0", selectedAddressKey: "0:0" }} onInteractionChange={vi.fn()} />);
 
-    // An EXPANDED stop shows its individual addresses, so it frames them at the
-    // map's max zoom (RF-006.4.20). Only a GROUPED focus stops short (see below).
-    expect(mapMethods.fitBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ paddingTopLeft: [40, 40], maxZoom: MAP_CONFIG.ZOOM.MAX }));
+    expect(mapMethods.fitBounds).toHaveBeenCalledTimes(fits);
   });
 
   // ==========================================================================
@@ -308,17 +309,17 @@ describe("RouteMap (controlled embedded map)", () => {
     expect(L.marker).toHaveBeenCalledWith([-22.96, -43.16], expect.anything());
   });
 
-  it("focusBounds zooms CLOSE to the focused stop at MAX zoom (RF-006.4.11)", () => {
+  it("ignores focusBounds: the only frame is the whole set, once", () => {
     renderRouteMap(mockRowsWithCoordinates, {
       models: externalModels,
       focusBounds: [
         { lat: -22.95, lng: -43.15 },
         { lat: -22.951, lng: -43.151 },
       ],
+      focusMaxZoom: MAP_CONFIG.ZOOM.MAX,
     });
-    // The last fit targets the focus at FOCUS zoom (close, but not maxed out),
-    // not the whole-route DEFAULT (RF-006.4.19).
-    expect(mapMethods.fitBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: MAP_CONFIG.ZOOM.MAX - 2 }));
+    expect(mapMethods.fitBounds).toHaveBeenCalledTimes(1);
+    expect(mapMethods.fitBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: MAP_CONFIG.ZOOM.DEFAULT }));
   });
 
   it("does NOT bind marker click handlers for external models (no-op until RF-006.3/.4)", () => {
@@ -626,9 +627,9 @@ describe("RouteMap (controlled embedded map)", () => {
     rerender(<RouteMap rows={mockRowsWithCoordinates} interaction={collapsed} onInteractionChange={vi.fn()} models={recolored} />);
     expect(mapMethods.fitBounds).toHaveBeenCalledTimes(1);
 
-    // A stop commits (keys change) → refit is expected.
+    // A stop commits (keys change) → the camera stays put.
     rerender(<RouteMap rows={mockRowsWithCoordinates} interaction={collapsed} onInteractionChange={vi.fn()} models={externalModels.slice(0, 1)} />);
-    expect(mapMethods.fitBounds).toHaveBeenCalledTimes(2);
+    expect(mapMethods.fitBounds).toHaveBeenCalledTimes(1);
   });
 
   // ==========================================================================
