@@ -23,7 +23,7 @@ import { nearestEdge } from "../../utils/routing/match";
 import { addressFront } from "../../utils/routing/vehicleStop";
 import { UI_LABELS } from "../../constants/uiLabels";
 import { assignedPointIds, indexPointsById } from "../../utils/routing/selectors";
-import { Hand, Lasso, Route, Undo2, RotateCcw, Check, X, AlertTriangle } from "lucide-react";
+import { Car, Hand, Lasso, Undo2, RotateCcw, X, AlertTriangle, MapPin } from "lucide-react";
 
 export type GestureSubMode = "pan" | "lasso" | "rail";
 
@@ -33,7 +33,12 @@ export interface GestureRouteOverlayProps {
   points: DeliveryPoint[];
   stops: RouteStop[];
   initialRailPath?: GestureRailSegment[];
-  onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[], railPath?: GestureRailSegment[]) => void;
+  onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[], railPath?: GestureRailSegment[], releasedStopIds?: string[]) => void;
+  /** Short tap on the car, or the menu button. The position is where the car already sits. */
+  onParkHere?: (position: LatLng) => void;
+  parkDisabled?: boolean;
+  /** Park draft is open: one black car, and the trace does not move until save or cancel. */
+  traceLocked?: boolean;
   onCreateGroup: (group: LassoGroup) => void;
   onRemoveGroups: (groupIds: string[]) => void;
   onClose: () => void;
@@ -70,6 +75,9 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   onSubModeChange,
   startPoint,
   onSetStartPoint,
+  onParkHere,
+  parkDisabled = false,
+  traceLocked = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -117,8 +125,16 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   useEffect(() => {
     railStateRef.current = railState;
   }, [railState]);
+  const ownedIdsRef = useRef<string[]>([]);
+  const publishedKeyRef = useRef("");
+  const onApplyStopsRef = useRef(onApplyStops);
+  const captureSuspendedRef = useRef(parkDisabled);
+  const carRef = useRef<HTMLButtonElement>(null);
+  onApplyStopsRef.current = onApplyStops;
+  captureSuspendedRef.current = parkDisabled;
 
   const [capturedGroups, setCapturedGroups] = useState<CapturedGroup[]>([]);
+  const capturedRef = useRef<CapturedGroup[]>(capturedGroups);
   const [blockingBanner, setBlockingBanner] = useState<string | null>(null);
 
   const confirmedStops = useMemo(() => stops.filter((s) => !s.pendingSequence && s.order > 0), [stops]);
@@ -156,7 +172,9 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     if (checkpoint) {
       railStateRef.current = checkpoint.rail;
       setRailState(checkpoint.rail);
+      capturedRef.current = checkpoint.captures;
       setCapturedGroups(checkpoint.captures);
+      publishRail(checkpoint.captures, checkpoint.rail, true);
       gestureCheckpointRef.current = null;
     }
   }, []);
@@ -201,9 +219,10 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   }, [points, roadGraph]);
 
   const existingMaxOrder = useMemo(() => {
-    const sequenced = stops.filter((s) => !s.pendingSequence && s.order > 0);
-    return sequenced.length > 0 ? Math.max(...sequenced.map((s) => s.order)) : 0;
-  }, [stops]);
+    const owned = new Set(capturedGroups.map((capture) => (capture.groupId.startsWith("stop_") ? capture.groupId : `stop_${capture.groupId}`)));
+    const sequenced = stops.filter((stop) => !stop.pendingSequence && stop.order > 0 && !owned.has(stop.id));
+    return sequenced.length > 0 ? Math.max(...sequenced.map((stop) => stop.order)) : 0;
+  }, [stops, capturedGroups]);
 
   const captureOptions = useMemo<CaptureRailOptions>(
     () => ({
@@ -213,6 +232,23 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     }),
     [freePoints, virtualAnchors, existingMaxOrder]
   );
+
+  const publishRail = (captures: CapturedGroup[], rail: RailCursorState | null, forcePath: boolean) => {
+    if (captureSuspendedRef.current) return;
+    const ids = captures.map((capture) => (capture.groupId.startsWith("stop_") ? capture.groupId : `stop_${capture.groupId}`));
+    const key = ids.join(",");
+    if (!forcePath && key === publishedKeyRef.current) return;
+    const released = ownedIdsRef.current.filter((id) => !ids.includes(id));
+    ownedIdsRef.current = ids;
+    publishedKeyRef.current = key;
+    onApplyStopsRef.current(captures, undefined, rail?.committedPath, released);
+  };
+
+  const rememberCaptures = (captures: CapturedGroup[], rail: RailCursorState | null) => {
+    capturedRef.current = captures;
+    setCapturedGroups(captures);
+    publishRail(captures, rail, false);
+  };
 
   // Converts LatLng to canvas pixel coordinates
   const latLngToScreen = useCallback(
@@ -465,8 +501,8 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           const next = stepRailCursor(railState, latLng, roadGraph, railGraphIndex);
           setRailState(next);
           railStateRef.current = next;
-          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
-          setCapturedGroups(newCaptures);
+          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedRef.current, captureOptions);
+          rememberCaptures(newCaptures, next);
         }
       }
     }
@@ -491,8 +527,8 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           setRailState(next);
           railStateRef.current = next;
 
-          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
-          setCapturedGroups(newCaptures);
+          const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedRef.current, captureOptions);
+          rememberCaptures(newCaptures, next);
         }
       }
     }
@@ -503,7 +539,10 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     lastPointerLatLngRef.current = null;
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     if (navigationRef.current) {
-      if (activePointersRef.current.size === 0) navigationRef.current = false;
+      if (activePointersRef.current.size === 0) {
+        navigationRef.current = false;
+        if (subMode === "rail") publishRail(capturedRef.current, railStateRef.current, true);
+      }
       return;
     }
     if (pendingStartRef.current) {
@@ -556,6 +595,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
       }
     }
     activeLassoStrokeRef.current = [];
+    if (subMode === "rail") publishRail(capturedRef.current, railStateRef.current, true);
   };
 
   const handlePointerCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -571,10 +611,12 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
       const removed = lassoGroups[lassoGroups.length - 1]!;
       onRemoveGroups([removed.id]);
       setCapturedGroups((previous) => previous.filter((capture) => capture.groupId !== removed.id));
-    } else if (subMode === "rail") {
+    } else if (railStateRef.current) {
       setRailState(null);
       railStateRef.current = null;
+      capturedRef.current = [];
       setCapturedGroups([]);
+      publishRail([], null, true);
     }
   };
 
@@ -588,16 +630,9 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     }
     setRailState(null);
     railStateRef.current = null;
+    capturedRef.current = [];
     setCapturedGroups([]);
-  };
-
-  // Apply action
-  const handleApply = () => {
-    const capturedIds = new Set(capturedGroups.map((c) => c.groupId));
-    const neutralGroups = lassoGroups.filter((g) => !capturedIds.has(g.id));
-    const committedPath = railState?.committedPath;
-    onApplyStops(capturedGroups, neutralGroups, committedPath);
-    setCapturedGroups([]);
+    publishRail([], null, true);
   };
 
   // 60fps canvas render loop
@@ -619,6 +654,17 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const head = railState?.activeEdge?.point ?? (hasConfirmedStops ? confirmedStops[confirmedStops.length - 1]!.vehicleStop : (startPoint ?? null));
+      if (carRef.current) {
+        if (!head) {
+          carRef.current.style.display = "none";
+        } else {
+          const headScreen = latLngToScreen(head);
+          carRef.current.style.display = "flex";
+          carRef.current.style.transform = `translate(${headScreen.x}px, ${headScreen.y}px) translate(-50%, -50%)`;
+        }
+      }
 
       // Auto-pan viewport if pointer is actively dragging near screen boundaries
       if (activePointersRef.current.size === 1 && !navigationRef.current && !pendingStartRef.current) {
@@ -661,8 +707,8 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
             const next = stepRailCursor(railState, currentLatLng, roadGraph, railGraphIndex);
             setRailState(next);
             railStateRef.current = next;
-            const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedGroups, captureOptions);
-            setCapturedGroups(newCaptures);
+            const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedRef.current, captureOptions);
+            rememberCaptures(newCaptures, next);
           } else if (subMode === "lasso") {
             if (activeLassoStrokeRef.current.length > 0) activeLassoStrokeRef.current.push(pt);
           }
@@ -790,13 +836,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
             ctx.fillStyle = "rgba(16, 185, 129, 0.4)";
             ctx.fill();
 
-            ctx.beginPath();
-            ctx.arc(ptHead.x, ptHead.y, 6, 0, Math.PI * 2);
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fill();
-            ctx.strokeStyle = "#10B981";
-            ctx.lineWidth = 2;
-            ctx.stroke();
+            // The white disc is gone: the car button is the head.
 
             // Resistance shake animation if blocked
             if (railState.status.startsWith("BLOCKED") && railState.blockedAttemptVector) {
@@ -939,26 +979,6 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
         }
       }
 
-      // 4. Draw captured group vehicle stops (feedback temporário exclusivo durante o traçado do trilho)
-      if (subMode === "rail") {
-        capturedGroups.forEach((cap) => {
-          const stopPt = latLngToScreen(cap.vehicleStop);
-
-          // Vehicle Stop square marker
-          ctx.fillStyle = "#F59E0B"; // Amber
-          ctx.fillRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
-          ctx.strokeStyle = "#FFFFFF";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(stopPt.x - 12, stopPt.y - 12, 24, 24);
-
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = "bold 11px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(`P${cap.order}`, stopPt.x, stopPt.y);
-        });
-      }
-
       animId = requestAnimationFrame(renderCanvas);
       return () => cancelAnimationFrame(animId);
     };
@@ -984,19 +1004,97 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     confirmedStops,
   ]);
 
+  const carDragRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
+  const headVisible = railState?.activeEdge?.point ?? (hasConfirmedStops ? confirmedStops[confirmedStops.length - 1]!.vehicleStop : (startPoint ?? null));
+  const headScreen = headVisible ? latLngToScreen(headVisible) : null;
+
+  const headCoordinate = (): LatLng | null => {
+    const rail = railStateRef.current;
+    if (rail?.activeEdge) return rail.activeEdge.point;
+    if (confirmedStops.length > 0) return confirmedStops[confirmedStops.length - 1]!.vehicleStop;
+    return startPoint ?? null;
+  };
+
+  const advanceFromScreen = (pt: ScreenPoint) => {
+    const latLng = screenToLatLng(pt);
+    let current = railStateRef.current;
+    if (!current) {
+      const origin = confirmedStops.length > 0 ? confirmedStops[confirmedStops.length - 1]!.vehicleStop : startPoint;
+      if (!origin) return;
+      current = initRailCursor(origin, roadGraph, { startAnchor: origin });
+    }
+    const next = stepRailCursor(current, latLng, roadGraph, railGraphIndex);
+    railStateRef.current = next;
+    setRailState(next);
+    const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedRef.current, captureOptions);
+    rememberCaptures(newCaptures, next);
+  };
+
+  const handleCarPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (traceLocked) return;
+    if (e.button !== 0 && e.button !== undefined) return;
+    e.stopPropagation();
+    carDragRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Headless tests may not implement capture.
+    }
+    gestureCheckpointRef.current = { rail: railStateRef.current, captures: capturedRef.current };
+  };
+
+  const handleCarPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = carDragRef.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    drag.moved = true;
+    const rect = map.getContainer().getBoundingClientRect();
+    advanceFromScreen({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  const handleCarPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = carDragRef.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    carDragRef.current = null;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!drag.moved) {
+      gestureCheckpointRef.current = null;
+      const head = headCoordinate();
+      if (head && !parkDisabled) onParkHere?.(head);
+      return;
+    }
+    gestureCheckpointRef.current = null;
+    publishRail(capturedRef.current, railStateRef.current, true);
+  };
+
   return (
     <div className="absolute inset-0 z-1200 overflow-hidden pointer-events-none">
+      <button
+        ref={carRef}
+        type="button"
+        data-testid="gesture-car"
+        aria-label={traceLocked ? UI_LABELS.GESTURE_ROUTING.CAR_PARKED : UI_LABELS.GESTURE_ROUTING.CAR}
+        data-parked={traceLocked ? "true" : "false"}
+        className={`absolute left-0 top-0 z-1400 h-8 w-8 items-center justify-center rounded-full border-2 shadow-md ${traceLocked ? "pointer-events-none border-neutral-950 bg-neutral-950 text-white" : "pointer-events-auto border-emerald-600 bg-white text-emerald-700"}`}
+        style={headScreen ? { display: "flex", transform: `translate(${headScreen.x}px, ${headScreen.y}px) translate(-50%, -50%)` } : { display: "none" }}
+        onPointerDown={handleCarPointerDown}
+        onPointerMove={handleCarPointerMove}
+        onPointerUp={handleCarPointerUp}
+        onPointerCancel={handleCarPointerUp}
+      >
+        <Car className="h-4 w-4" aria-hidden />
+      </button>
       {/* 60fps Canvas for gesture drawing and feedback */}
       {createPortal(
         <canvas
           ref={canvasRef}
           data-testid="gesture-canvas"
-          className={`absolute inset-0 z-650 w-full h-full ${subMode === "pan" ? "pointer-events-none cursor-default" : "pointer-events-auto touch-none cursor-crosshair"}`}
-          onPointerDown={subMode !== "pan" ? handlePointerDown : undefined}
-          onPointerMove={subMode !== "pan" ? handlePointerMove : undefined}
-          onPointerUp={subMode !== "pan" ? handlePointerUp : undefined}
-          onPointerCancel={subMode !== "pan" ? handlePointerCancel : undefined}
-          onLostPointerCapture={subMode !== "pan" ? handlePointerCancel : undefined}
+          className={`absolute inset-0 z-650 w-full h-full ${subMode === "pan" || traceLocked ? "pointer-events-none cursor-default" : "pointer-events-auto touch-none cursor-crosshair"}`}
+          onPointerDown={subMode !== "pan" && !traceLocked ? handlePointerDown : undefined}
+          onPointerMove={subMode !== "pan" && !traceLocked ? handlePointerMove : undefined}
+          onPointerUp={subMode !== "pan" && !traceLocked ? handlePointerUp : undefined}
+          onPointerCancel={subMode !== "pan" && !traceLocked ? handlePointerCancel : undefined}
+          onLostPointerCapture={subMode !== "pan" && !traceLocked ? handlePointerCancel : undefined}
         />,
         map.getContainer()
       )}
@@ -1031,6 +1129,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           variant={subMode === "lasso" ? "default" : "ghost"}
           data-state={subMode === "lasso" ? "active" : "inactive"}
           onClick={() => handleSubModeChange("lasso")}
+          disabled={traceLocked}
           className="h-9 w-9 p-0 rounded-xl relative group"
           aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
         >
@@ -1043,21 +1142,20 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           </span>
         </Button>
 
-        {/* Mode 2: Trilho */}
         <Button
           size="icon"
-          variant={subMode === "rail" ? "default" : "ghost"}
-          data-state={subMode === "rail" ? "active" : "inactive"}
-          onClick={() => handleSubModeChange("rail")}
-          className="h-9 w-9 p-0 rounded-xl relative group"
-          aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL}
+          variant="ghost"
+          onClick={() => {
+            const head = railState?.activeEdge?.point ?? (hasConfirmedStops ? confirmedStops[confirmedStops.length - 1]!.vehicleStop : (startPoint ?? null));
+            if (head) onParkHere?.(head);
+          }}
+          disabled={parkDisabled || !(railState?.activeEdge || hasConfirmedStops || startPoint)}
+          className="h-9 w-9 p-0 rounded-xl relative group text-muted-foreground hover:text-foreground"
+          aria-label={UI_LABELS.GESTURE_ROUTING.PARK_HERE}
         >
-          <Route className="h-4 w-4" />
-          <span
-            data-state={subMode === "rail" ? "active" : "inactive"}
-            className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400"
-          >
-            {UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL}
+          <MapPin className="h-4 w-4" />
+          <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400">
+            {UI_LABELS.GESTURE_ROUTING.PARK_HERE}
           </span>
         </Button>
 
@@ -1068,7 +1166,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           size="icon"
           variant="ghost"
           onClick={handleUndo}
-          disabled={subMode === "pan" || (subMode === "lasso" ? lassoGroups.length === 0 : !railState)}
+          disabled={traceLocked || (subMode === "lasso" ? lassoGroups.length === 0 : !railState)}
           className="h-9 w-9 p-0 rounded-xl relative group text-muted-foreground hover:text-foreground"
           aria-label={subMode === "lasso" ? UI_LABELS.GESTURE_ROUTING.UNDO_GROUP : UI_LABELS.GESTURE_ROUTING.UNDO}
         >
@@ -1083,7 +1181,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           size="icon"
           variant="ghost"
           onClick={handleClear}
-          disabled={subMode === "pan" || (subMode === "lasso" ? lassoGroups.length === 0 : !railState)}
+          disabled={traceLocked || (subMode === "lasso" ? lassoGroups.length === 0 : !railState)}
           className="h-9 w-9 p-0 rounded-xl relative group text-muted-foreground hover:text-foreground"
           aria-label={subMode === "lasso" ? UI_LABELS.GESTURE_ROUTING.CLEAR_GROUPS : UI_LABELS.GESTURE_ROUTING.CLEAR}
         >
@@ -1092,21 +1190,6 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
             {subMode === "lasso" ? UI_LABELS.GESTURE_ROUTING.CLEAR_GROUPS : UI_LABELS.GESTURE_ROUTING.CLEAR}
           </span>
         </Button>
-
-        {subMode === "rail" && (
-          <Button
-            size="icon"
-            variant="default"
-            onClick={handleApply}
-            className="h-9 w-9 p-0 rounded-xl relative group bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
-            aria-label={UI_LABELS.GESTURE_ROUTING.APPLY}
-          >
-            <Check className="h-4 w-4 stroke-[2.5]" />
-            <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400">
-              {UI_LABELS.GESTURE_ROUTING.APPLY}
-            </span>
-          </Button>
-        )}
 
         <div className="w-6 h-px bg-border my-0.5" />
 
@@ -1137,9 +1220,15 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
 
       {/* Contextual instruction hint at top, positioned below MapModeToggle (top-3) without overlapping */}
       <div className="absolute top-16 left-1/2 -translate-x-1/2 z-1300 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-card/90 border border-border px-4 py-1.5 text-xs font-medium shadow-md backdrop-blur pointer-events-none text-foreground/85 text-center">
-        {subMode === "pan" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PAN}
-        {subMode === "lasso" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_LASSO}
-        {subMode === "rail" && instructionRailText}
+        {traceLocked ? (
+          UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PARK_EDIT
+        ) : (
+          <>
+            {subMode === "pan" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_DRIVE}
+            {subMode === "lasso" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_LASSO}
+            {subMode === "rail" && instructionRailText}
+          </>
+        )}
       </div>
 
       {/* Floating blocking alert banner */}

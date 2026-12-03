@@ -151,6 +151,8 @@ interface BodyProps {
   onMakeAnchor: (pointId: string) => void;
   /** Anchor left its default → "Resetar âncora" shows (RF-006.6). */
   anchorMoved: boolean;
+  /** Parked on the street, away from a delivery door: the anchor stays put. */
+  anchorFixed?: boolean;
   /** The chosen member selected on the map (RF-006.19) — highlighted + scrolled to. */
   selectedMemberKey?: string | null;
 }
@@ -189,6 +191,7 @@ export const RoteiroDraftBody = ({
   onReverseOrder,
   onMakeAnchor,
   anchorMoved,
+  anchorFixed = false,
   selectedMemberKey = null,
 }: BodyProps) => (
   <div className="pb-2">
@@ -197,7 +200,7 @@ export const RoteiroDraftBody = ({
       /* Edit actions ride the label's line (RF-006.16): "Resetar local do
          veículo" (only when the anchor left its default) and "Inverter ordem". */
       actions={
-        chosen.length === 0 ? undefined : (
+        chosen.length === 0 || anchorFixed ? undefined : (
           <>
             {anchorMoved && (
               <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-xs" data-vaul-no-drag onClick={onResetAnchor}>
@@ -227,10 +230,10 @@ export const RoteiroDraftBody = ({
                 {/* "Como chegar" à âncora enquanto edita (RF-006.9): direções para onde o carro está. */}
                 <VehicleNavLink mapsUrl={anchorItem.mapsUrl} />
               </div>
-              <p className="px-4 pb-2 text-xs text-muted-foreground">{STOP.MOVE_ANCHOR_HINT}</p>
+              <p className="px-4 pb-2 text-xs text-muted-foreground">{anchorFixed ? STOP.PARK_ANCHOR_FIXED : STOP.MOVE_ANCHOR_HINT}</p>
             </div>
           )}
-          <StopItemList items={chosen} selectedKey={selectedMemberKey} neon itemTrailing={(item) => memberActions(item, onMakeAnchor, onTogglePoint)} />
+          <StopItemList items={chosen} selectedKey={selectedMemberKey} neon itemTrailing={(item) => (anchorFixed ? toggleAction(item, "remove", onTogglePoint) : memberActions(item, onMakeAnchor, onTogglePoint))} />
         </>
       )}
     </PanelSection>

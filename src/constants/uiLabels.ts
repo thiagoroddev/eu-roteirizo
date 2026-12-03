@@ -314,6 +314,7 @@ export const UI_LABELS = {
       // Gestos da âncora — SÓ no modo edição (TASK-RF-006.15 reverteu a .5:
       // a parada firmada é read-only; editar âncora = reabrir como rascunho).
       MOVE_ANCHOR_HINT: "Arraste o carro no mapa para mover a parada do veículo.",
+      PARK_ANCHOR_FIXED: "O veículo fica neste ponto. Inclua ou tire endereços desta parada.",
       /** Só aparece com a âncora FORA do padrão (RF-006.6) — resetar o que já
           está no lugar não faz sentido. */
       RESET_ANCHOR: "Resetar local do veículo",
@@ -634,6 +635,11 @@ export const UI_LABELS = {
     CLEAR_GROUPS: "Limpar grupos neutros",
     UNDO: "Desfazer",
     APPLY: "Aplicar ao roteiro",
+    CAR: "Carro do traçado",
+    CAR_PARKED: "Carro parado",
+    PARK_HERE: "Criar parada aqui",
+    INSTRUCTION_DRIVE: "Pressione o carro e puxe. Toque no carro para criar parada. Zoom: roda ou pinça; mover: botão direito",
+    INSTRUCTION_PARK_EDIT: "Parada em edição. Inclua um endereço e salve, ou cancele, para voltar a puxar o traço.",
     CLEAR: "Limpar",
     BLOCKED_WRONG_WAY: "Contramão",
     BLOCKED_TURN: "Conversão proibida",

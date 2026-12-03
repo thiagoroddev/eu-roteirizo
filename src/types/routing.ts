@@ -97,6 +97,12 @@ export interface RouteStop {
   pendingSequence?: boolean;
   /** Preserved polygon geometry for neutral groups created via gesture lasso. */
   polygon?: LatLng[];
+  /**
+   * List title when the vehicle was parked on the street before any door
+   * number existed for that point. Street of the edge plus distance to the
+   * nearest romaneio address. Absent on stops born from an address.
+   */
+  anchorLabel?: string;
 }
 
 /** User-configurable speeds/times used for the estimates (fluxo §6/§8). */

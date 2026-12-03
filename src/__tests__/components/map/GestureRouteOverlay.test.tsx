@@ -217,7 +217,7 @@ it.each(["short", "complete"])("draws only the active lasso and leaves no persis
     fireEvent.pointerCancel(canvas, { pointerId: 2 });
     act(() => frame(48));
     expect(ctx.stroke).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL }));
+    expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL })).not.toBeInTheDocument();
     act(() => frame(64));
     expect(ctx.stroke).not.toHaveBeenCalled();
     expect(ctx.fillText).not.toHaveBeenCalled();
@@ -234,17 +234,12 @@ describe("GestureRouteOverlay", () => {
 
     render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} onClose={onClose} />);
 
-    // Botões dos submodos presentes
     const lassoBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO);
-    const railBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL);
     expect(lassoBtn).toBeInTheDocument();
-    expect(railBtn).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.PARK_HERE })).toBeInTheDocument();
 
-    // Alterna para Trilho
-    fireEvent.click(railBtn);
-    expect(railBtn).toHaveAttribute("data-state", "active");
-
-    // Alterna de volta para Laço
     fireEvent.click(lassoBtn);
     expect(lassoBtn).toHaveAttribute("data-state", "active");
 
@@ -276,12 +271,9 @@ describe("GestureRouteOverlay", () => {
         onCreateGroup={vi.fn()}
         onRemoveGroups={vi.fn()}
         onClose={onClose}
+        subMode="rail"
       />
     );
-
-    // Muda para trilho
-    const railBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL);
-    fireEvent.click(railBtn);
 
     const canvas = screen.getByTestId("gesture-canvas");
 
@@ -295,21 +287,15 @@ describe("GestureRouteOverlay", () => {
     expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.BLOCKED_WRONG_WAY)).toBeInTheDocument();
   });
 
-  it("botão Aplicar consolida grupos capturados no routeBuilderReducer e encerra o modo de gestos", () => {
-    const onApply = vi.fn();
+  it("não há botão Aplicar; fechar o modo continua no menu", () => {
     const onClose = vi.fn();
 
     render(
-      <GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} subMode="rail" onApplyStops={onApply} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} onClose={onClose} />
+      <GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} subMode="rail" onApplyStops={vi.fn()} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} onClose={onClose} />
     );
 
-    // Clica em aplicar
-    const applyBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.APPLY);
-    fireEvent.click(applyBtn);
+    expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY })).not.toBeInTheDocument();
 
-    expect(onApply).toHaveBeenCalledTimes(1);
-
-    // Clica em fechar
     const closeBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.EXIT_MODE);
     fireEvent.click(closeBtn);
 
@@ -335,11 +321,7 @@ describe("GestureRouteOverlay · checkpoint continuity", () => {
       },
     ];
 
-    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={existingStops} onApplyStops={onApply} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} onClose={onClose} />);
-
-    // Entra em modo trilho
-    const railBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL);
-    fireEvent.click(railBtn);
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={existingStops} onApplyStops={onApply} onCreateGroup={vi.fn()} onRemoveGroups={vi.fn()} onClose={onClose} subMode="rail" />);
 
     const canvas = screen.getByTestId("gesture-canvas");
 
@@ -348,11 +330,7 @@ describe("GestureRouteOverlay · checkpoint continuity", () => {
     fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
     fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
 
-    // Clica em aplicar
-    const applyBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.APPLY);
-    fireEvent.click(applyBtn);
-
-    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(onApply).toHaveBeenCalled();
   });
 
   it("numera paradas capturadas em continuidade às já salvas (ex: P15 em diante)", () => {
@@ -408,12 +386,8 @@ describe("GestureRouteOverlay · checkpoint continuity", () => {
     fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
     fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
 
-    // Aplica paradas
-    const applyBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.APPLY);
-    fireEvent.click(applyBtn);
-
-    expect(onApply).toHaveBeenCalledTimes(1);
-    const captured = onApply.mock.calls[0][0];
+    expect(onApply).toHaveBeenCalled();
+    const captured = onApply.mock.calls[onApply.mock.calls.length - 1][0];
     expect(captured.length).toBeGreaterThan(0);
     // Primeira parada nova recebe order 15 em continuidade às 14 salvas
     expect(captured[0].order).toBe(15);
@@ -548,10 +522,8 @@ describe("GestureRouteOverlay · marcador veicular temporário", () => {
       />
     );
 
-    // O botão Aplicar deve estar habilitado porque há trilho inicial
-    const applyBtn = screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY });
-    expect(applyBtn).toBeInTheDocument();
-    expect(applyBtn).not.toBeDisabled();
+    expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY })).not.toBeInTheDocument();
+    expect(screen.getByTestId("gesture-car")).toBeInTheDocument();
   });
 
   it("desenha âncoras fictícias na via no Canvas para endereços livres no modo trilho", async () => {
@@ -866,8 +838,8 @@ it("pinch restores the stable rail path and does not resume on the remaining fin
   fireEvent.pointerUp(canvas, { pointerId: 2, pointerType: "touch" });
   fireEvent.pointerMove(canvas, { pointerId: 1, pointerType: "touch", clientX: 300, clientY: 200 });
   fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "touch" });
-  fireEvent.click(screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY }));
-  expect(onApplyStops.mock.calls[0][2]).toEqual(initialRailPath);
+  const lastPath = onApplyStops.mock.calls.at(-1)?.[2];
+  expect(lastPath).toEqual(initialRailPath);
 });
 
 it("wheel immediately cancels lasso before Leaflet's delayed zoom", () => {
@@ -907,4 +879,66 @@ it.each(["pointerCancel", "lostPointerCapture", "blur"] as const)("right pan end
   fireEvent.pointerDown(mapHost, { pointerId: 3, button: 2, clientX: 100, clientY: 200 });
   fireEvent.pointerMove(mapHost, { pointerId: 3, buttons: 2, clientX: 200, clientY: 200 });
   expect(mockMap.panBy).not.toHaveBeenCalled();
+});
+
+it("toque curto no carro pede parada e arrastar publica o trilho sem botão de aplicar", () => {
+  const onPark = vi.fn();
+  const onApply = vi.fn();
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[]}
+      startPoint={{ lat: 0, lng: 0 }}
+      subMode="pan"
+      onApplyStops={onApply}
+      onParkHere={onPark}
+      onCreateGroup={vi.fn()}
+      onRemoveGroups={vi.fn()}
+      onClose={vi.fn()}
+    />
+  );
+  const car = screen.getByTestId("gesture-car");
+  expect(screen.getByTestId("gesture-canvas")).toHaveClass("pointer-events-none");
+  fireEvent.pointerDown(car, { pointerId: 1, clientX: 100, clientY: 200 });
+  fireEvent.pointerUp(car, { pointerId: 1, clientX: 102, clientY: 201 });
+  expect(onPark).toHaveBeenCalledWith({ lat: 0, lng: 0 });
+  expect(onApply).not.toHaveBeenCalled();
+
+  fireEvent.pointerDown(car, { pointerId: 2, clientX: 100, clientY: 200 });
+  fireEvent.pointerMove(car, { pointerId: 2, clientX: 160, clientY: 200 });
+  fireEvent.pointerUp(car, { pointerId: 2, clientX: 160, clientY: 200 });
+  expect(onApply).toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.APPLY })).not.toBeInTheDocument();
+});
+
+it("com a parada em edição o carro fica preto e o traço não anda", () => {
+  const onApply = vi.fn();
+  const onPark = vi.fn();
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[]}
+      startPoint={{ lat: 0, lng: 0 }}
+      subMode="pan"
+      traceLocked
+      onApplyStops={onApply}
+      onParkHere={onPark}
+      onCreateGroup={vi.fn()}
+      onRemoveGroups={vi.fn()}
+      onClose={vi.fn()}
+    />
+  );
+  const car = screen.getByTestId("gesture-car");
+  expect(car).toHaveAttribute("data-parked", "true");
+  expect(car.className).toContain("bg-neutral-950");
+  fireEvent.pointerDown(car, { pointerId: 1, clientX: 100, clientY: 200 });
+  fireEvent.pointerMove(car, { pointerId: 1, clientX: 180, clientY: 200 });
+  fireEvent.pointerUp(car, { pointerId: 1, clientX: 180, clientY: 200 });
+  expect(onApply).not.toHaveBeenCalled();
+  expect(onPark).not.toHaveBeenCalled();
+  expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PARK_EDIT)).toBeInTheDocument();
 });

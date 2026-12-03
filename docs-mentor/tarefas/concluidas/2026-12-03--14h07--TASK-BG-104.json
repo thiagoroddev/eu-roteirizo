@@ -1,0 +1,194 @@
+{
+  "id": "TASK-BG-104",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "No Meu roteiro o carro puxa o trilho, a captura vira parada numerada e o toque curto abre parada no ponto parado",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/12/26 11:24",
+  "iniciada_em": "03/12/26 11:25",
+  "commit_base": "5f850b2a4fa44d64d2032370ffcf5f274f1b9842",
+  "concluida_em": "03/12/26 14:07",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "src/components/map/GestureRouteOverlay.tsx - carro na ponta; pressionar puxa e soltar para; toque curto e botão Criar parada aqui; sem Aplicar, sem quadrado âmbar, sem botão de trilho; parada em edição trava o carro preto",
+      "src/components/map/panel/RoteiroDraftSection.tsx - parada criada fora do endereço não move a âncora; só inclui e tira endereços",
+      "src/pages/MapPage.tsx - captura grava parada numerada e o recuo desfaz; o mapa recebe toque fora do laço; abre o rascunho no ponto do carro e ergue o painel",
+      "src/utils/routing/builder.ts - rascunho estacionado sem semente; APPLY aceita releasedStopIds e preserveDraft",
+      "src/utils/markers/roteiroModels.ts - rótulo rua, a N m de endereço",
+      "src/constants/uiLabels.ts - rótulos do carro, do botão e da instrução",
+      "src/types/routing.ts - anchorLabel opcional na parada",
+      "src/__tests__/utils/routing/builder.test.ts - rascunho sem endereço, semente no primeiro endereço, recuo",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx - toque curto não grava; arrastar publica; menu sem Aplicar"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Arrastar o carro e soltar não cria parada no ponto em que o dedo parou.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > toque curto no carro pede parada e arrastar publica o trilho sem botão de aplicar"
+      },
+      {
+        "texto": "O endereço capturado no trilho entra numerado e sai se o traço volta.",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > retracting the rail drops the captured stop and keeps the open park draft"
+      },
+      {
+        "texto": "Não há botão Aplicar nem quadrado âmbar.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > não há botão Aplicar; fechar o modo continua no menu"
+      },
+      {
+        "texto": "Toque curto no carro abre o raio no ponto; os endereços dentro do raio entram na parada, e salvar sem endereço não grava.",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > detects the addresses inside the park radius and saves them"
+      },
+      {
+        "texto": "O nome da parada estacionada é a rua e a distância até o endereço.",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > detects the addresses inside the park radius and saves them"
+      }
+    ],
+    "pedido_original": "A bolinha branca vira o carro. Os rascunhos amarelos viram parada numerada na hora, e voltar o traçado desfaz. Sem botão Aplicar. Pressionar o carro puxa o traço e soltar para. Toque curto ou botão no menu cria parada onde o carro está. Só o laço continua com botão.",
+    "solucao_sugerida": "Um roteiro: o carro puxa o trilho, a captura vira parada clássica, e o toque curto abre a edição de raio no ponto parado.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manter dois modos e só esconder o Aplicar dentro do modo trilho.",
+        "pegaria_o_caso": "Não. O operador já recusou o entra-e-sai entre desenhar e editar.",
+        "custo": "Diff menor, o uso continua partido."
+      },
+      {
+        "pratica": "Gesto direto no carro, com a captura do trilho que já existe gravando a parada e o toque curto abrindo o rascunho.",
+        "pegaria_o_caso": "Sim. Separa pausa para pensar de parada, e o endereço que a linha cobre entra numerado.",
+        "custo": "O canvas deixa de cobrir o mapa e o redutor aprende a desfazer a captura."
+      }
+    ],
+    "problema_canonico": "sem nome canonico",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar quanto ao gesto. O duplo toque foi recusado porque no telefone ele erra.",
+      "o_que_preocupa": "A gravação ao vivo da captura pode brigar com um rascunho aberto. preserveDraft segura a edição; o risco que sobra é o canvas em algum caminho ainda comer o toque.",
+      "o_que_existe_pronto_80_porcento": "gestureRail, captureGroupsAlongRail, APPLY_GESTURE_STOPS, StopDraft, wayName e o ícone do carro."
+    },
+    "impacto": "Meu roteiro no método por gestos. O clássico, o laço e a busca de rota não mudam de regra.",
+    "riscos": [
+      "O canvas continuar comendo o toque fora do laço.",
+      "Recuar o traço apagar parada que não nasceu desta sessão. Os ids liberados são só os que esta sessão publicou."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediu um fluxo só para traçar, desfazer e estacionar. A proposta usa o trilho, o rascunho e o nome da aresta. O tamanho é o do fluxo, porque o estado e a edição já existiam.",
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "O estado continua o RouteBuilder. ADR-009 já separa Original e Meu roteiro; esta tarefa não muda essa fronteira."
+    },
+    "reuso": {
+      "existentes": [
+        "gestureRail.ts",
+        "gestureCapture.ts",
+        "APPLY_GESTURE_STOPS",
+        "StopDraft",
+        "nearestWayName",
+        "ícone do carro"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "O desenho já estava aprovado e precisava virar plano da tarefa.",
+          "origem": "skill"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "O carro, o menu e o toque no mapa mudam a tela.",
+          "origem": "skill"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "O trilho continua preso à malha e a captura usa o raio que já existe.",
+          "origem": "skill"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "O redutor e o gesto do carro precisavam de prova que separa toque de arraste.",
+          "origem": "skill"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "media",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "O canvas do trilho e os toques do mapa disputam o mesmo ponteiro.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "media",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "A prova é o botão, o rascunho vazio e o recuo da captura, sem motor novo.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "O gesto no mapa (pressionar, soltar, recuar, toque curto) só o operador confere na tela.",
+      "roteiro": "npm --prefix /run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/eu-roteirizo-wt/task-TASK-BG-104 run dev — Meu roteiro, gestos: puxar o carro cria parada numerada; recuar desfaz; soltar não cria; toque curto abre o raio e salvar exige endereço.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "No mapa, o operador criou a parada no carro. Ficou um carro so, preto, com o painel de edicao aberto. Os enderecos dentro do raio entraram na parada e ele aprovou o envio.",
+      "executado_em": "03/12/26 14:07",
+      "commit_execucao": "5f850b2a4fa44d64d2032370ffcf5f274f1b9842",
+      "arvore_hash": "d5a755b979ec9cce341ea156f69d2868486105ac",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "03/12/26 14:07",
+  "validacao_motivo": "No mapa, o operador criou a parada no carro. Ficou um carro so, preto, com o painel de edicao aberto. Os enderecos dentro do raio entraram na parada e ele aprovou o envio.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-03--14h07--TASK-BG-104--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "O operador aprovou no mapa: um carro, branco em movimento e preto na parada fora do endereço, com o traço travado até salvar ou cancelar e os endereços do raio já na parada.",
+    "aprendizados": [
+      "Soltar o dedo conserva a captura; recuar o traço apaga. O rascunho aberto sobrevive a essa gravação.",
+      "No laço o painel não existe. A parada criada no carro precisa trocar para a mão.",
+      "Sem endereço-semente, aumentar o raio só mudava o contador. O centro da parada estacionada é o carro."
+    ],
+    "limites_conhecidos": [
+      "Unir o laço sem Aplicar e comparar este roteiro com o algoritmo ficam para outra tarefa.",
+      "Parar fora da malha continua impossível. Um rascunho por vez."
+    ]
+  }
+}

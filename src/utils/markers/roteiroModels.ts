@@ -281,8 +281,34 @@ export interface FormattedVehicleStopAddress {
   fullTitle: string;
 }
 
+/** Street of the parked edge, plus the distance to the nearest romaneio address. No network. */
+export const formatParkAnchorLabel = (wayName: string, nearest: { address: string; meters: number } | null): string => {
+  const street = wayName.trim() || "via";
+  if (!nearest) return street;
+  const parts = nearest.address
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const place = parts.slice(0, 2).join(", ") || nearest.address.trim();
+  return `${street}, a ${nearest.meters} m de ${place}`;
+};
+
 export const formatVehicleStopAddress = (stop: RouteStop, pointsById: Map<string, DeliveryPoint>, graph?: RoadGraph | null): FormattedVehicleStopAddress => {
   const prefix = stop.pendingSequence || stop.order === 0 ? "Grupo" : `P${stop.order}`;
+  if (stop.anchorLabel) {
+    return {
+      streetLine: stop.anchorLabel,
+      baseStreetLine: stop.anchorLabel,
+      distLabel: "",
+      placeLine: "",
+      distanceMeters: 0,
+      isSameStreet: true,
+      isEdited: true,
+      deliveryStreet: "",
+      deliveryNumber: "",
+      fullTitle: `${prefix} - ${stop.anchorLabel}`,
+    };
+  }
   const coAnchor = pointsById.get(stop.pointIds[0]);
   if (!coAnchor) {
     return {

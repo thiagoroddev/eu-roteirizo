@@ -14,6 +14,7 @@ import {
   type RouteBuilderState,
 } from "../../../utils/routing/builder";
 import { unassignedPoints } from "../../../utils/routing/selectors";
+import { formatParkAnchorLabel } from "../../../utils/markers/roteiroModels";
 import { nearestFirstOrder } from "../../../utils/routing/walkOrder";
 import type { DeliveryPoint, LatLng, RouteStop } from "../../../types/routing";
 
@@ -1119,5 +1120,62 @@ describe("routeBuilderReducer · estimates with neutral stops", () => {
 
     // Agora g1 é a origem do veículo
     expect(suggestionOrigin(captured)).toEqual({ lat: -22.98005, lng: -43.2 });
+  });
+});
+
+describe("park draft on the car", () => {
+  it("detects the addresses inside the park radius and saves them", () => {
+    const empty = run(initial(), {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_far",
+      vehicleStop: { lat: 0, lng: 0 },
+      anchorLabel: "Rua Vazia",
+    });
+    expect(empty.draft?.pointIds).toEqual([]);
+    const refused = run(empty, { type: "COMMIT_STOP" });
+    expect(refused.stops).toEqual([]);
+    expect(refused.draft?.stopId).toBe("stop_park_far");
+
+    const opened = run(initial(), {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    expect(opened.draft?.pointIds).toEqual(["a", "e", "b"]);
+    expect(opened.draft?.seedPointId).toBe("a");
+    expect(draftCandidateIds(opened)).toEqual([]);
+
+    const wider = run(opened, { type: "SET_DRAFT_RADIUS", radiusMeters: 60 });
+    expect(wider.draft?.pointIds).toContain("c");
+    const narrower = run(wider, { type: "SET_DRAFT_RADIUS", radiusMeters: 30 });
+    expect(narrower.draft?.pointIds).toEqual(["a", "e", "b"]);
+
+    const label = formatParkAnchorLabel("Rua Visconde de Pirajá", { address: "Visconde de Pirajá, 623", meters: 40 });
+    expect(label).toBe("Rua Visconde de Pirajá, a 40 m de Visconde de Pirajá, 623");
+    const saved = run(opened, { type: "SET_DRAFT_ANCHOR_LABEL", label }, { type: "COMMIT_STOP" });
+    expect(saved.draft).toBeNull();
+    expect(saved.stops[0]).toMatchObject({ id: "stop_park_1", pointIds: ["a", "e", "b"], anchorLabel: label, order: 1 });
+  });
+
+  it("retracting the rail drops the captured stop and keeps the open park draft", () => {
+    const parked = run(initial(), { type: "OPEN_PARK_DRAFT", stopId: "stop_park_1", vehicleStop: { lat: 0, lng: 0 }, anchorLabel: "Rua Reta" });
+    const captured = run(parked, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [{ groupId: "point_b", seedPointId: "b", pointIds: ["b"], vehicleStop: { lat: b.lat, lng: b.lng } }],
+      preserveDraft: true,
+    });
+    expect(captured.draft?.stopId).toBe("stop_park_1");
+    expect(captured.stops.map((stop) => stop.id)).toContain("stop_point_b");
+    const retracted = run(captured, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [],
+      releasedStopIds: ["stop_point_b"],
+      railPath: [],
+      preserveDraft: true,
+    });
+    expect(retracted.stops.map((stop) => stop.id)).not.toContain("stop_point_b");
+    expect(retracted.draft?.stopId).toBe("stop_park_1");
+    expect(retracted.gestureRailPath).toEqual([]);
   });
 });

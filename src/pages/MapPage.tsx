@@ -45,6 +45,7 @@ import {
   walkEstimateLabel,
   orderedStopPoints,
   formatVehicleStopAddress,
+  formatParkAnchorLabel,
   type FormattedVehicleStopAddress,
   stopColor,
 } from "../utils/markers/roteiroModels";
@@ -407,7 +408,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const [redefining, setRedefining] = useState(false);
   const routingMethod = deliverySettings.routingMethod ?? "classic";
   const gestureModeActive = mode === "roteiro" && routingMethod === "gestures";
-  const [gestureSubMode, setGestureSubMode] = useState<GestureSubMode>("lasso");
+  const [gestureSubMode, setGestureSubMode] = useState<GestureSubMode>("pan");
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
 
   const resetStartUi = useCallback(() => {
@@ -714,6 +715,28 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
     // No auto-raise: the collapsed snap now FITS the summary (RF-006.4.12).
   };
 
+  const handleParkHere = (position: LatLng) => {
+    if (draft) {
+      showMapNotice(UI_LABELS.GESTURE_ROUTING.FINISH_EDIT);
+      return;
+    }
+    const way = nearestWayName(graph, position) ?? UI_LABELS.MAP_PANEL.VEHICLE_STOP_STREET_FALLBACK;
+    dispatch({
+      type: "OPEN_PARK_DRAFT",
+      stopId: `stop_park_${Math.round(position.lat * 1e6)}_${Math.round(position.lng * 1e6)}`,
+      vehicleStop: position,
+      anchorLabel: way,
+    });
+    setSelectedPointId(null);
+    setSelectedStopId(null);
+    setExpandedRoteiroStopId(null);
+    setStartSelected(false);
+    setCardExpanded(false);
+    setGestureSubMode("pan");
+    setPanelView("selected");
+    setPanelSnap("half");
+  };
+
   /** Committed-stop actions (RF-006.4.2 — fluxo §9; REOPEN/DISSOLVE were ready). */
   const handleEditStop = () => {
     if (!selectedStop) return;
@@ -928,15 +951,18 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       suggestionFaded: draft !== null,
       // The radius circle also PREVIEWS on the selected orphan, before creating (U6).
       radiusCircle:
-        draft && draftSeed
-          ? { center: { lat: draftSeed.lat, lng: draftSeed.lng }, meters: draft.radiusMeters }
-          : selectedPoint
-            ? { center: { lat: selectedPoint.lat, lng: selectedPoint.lng }, meters: previewRadiusMeters }
-            : null,
-      // The car shows for the draft OR an expanded firmed stop (RF-006.16) OR selected stop in gesture pan mode;
-      // it drags in the draft or directly when selected in gesture pan mode.
-      anchor: draft?.vehicleStop ?? expandedStop?.vehicleStop ?? (gestureModeActive && gestureSubMode === "pan" ? selectedStop?.vehicleStop : null) ?? null,
-      anchorDraggable: draft !== null || (gestureModeActive && gestureSubMode === "pan" && (selectedStop !== null || expandedStop !== null)),
+        draft?.parked
+          ? { center: draft.vehicleStop, meters: draft.radiusMeters }
+          : draft && draftSeed
+            ? { center: { lat: draftSeed.lat, lng: draftSeed.lng }, meters: draft.radiusMeters }
+            : selectedPoint
+              ? { center: { lat: selectedPoint.lat, lng: selectedPoint.lng }, meters: previewRadiusMeters }
+              : null,
+      // A stop parked on the street keeps the gesture car (it turns black). The
+      // map must not draw a second vehicle marker, and that anchor does not move.
+      // Address-born drafts still show the draggable car (RF-006.16).
+      anchor: draft?.parked ? null : (draft?.vehicleStop ?? expandedStop?.vehicleStop ?? (gestureModeActive && gestureSubMode !== "lasso" ? selectedStop?.vehicleStop : null) ?? null),
+      anchorDraggable: !draft?.parked && (draft !== null || (gestureModeActive && gestureSubMode !== "lasso" && (selectedStop !== null || expandedStop !== null))),
     }),
     [
       builderState.startPoint,
@@ -1037,7 +1063,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const buildAnchorItem = (basePoint: DeliveryPoint, anchorCoord: LatLng): StopItemData => ({
     ...pointToStopItemData(basePoint),
     complement: UI_LABELS.ROUTE_MAP.ADDRESS_SHEET.NO_COMPLEMENT,
-    addressLine: nearestWayName(graph, anchorCoord) ?? UI_LABELS.MAP_PANEL.VEHICLE_STOP_STREET_FALLBACK,
+    addressLine: draft?.parked && draft.anchorLabel ? draft.anchorLabel : (nearestWayName(graph, anchorCoord) ?? UI_LABELS.MAP_PANEL.VEHICLE_STOP_STREET_FALLBACK),
     mapsUrl: mapsDirectionsUrl(anchorCoord),
   });
   /** The draft's ANCHOR row (RF-006.6) — the circuit's start AND end. */
@@ -1045,6 +1071,20 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const draftPackages = chosenPoints.reduce((sum, p) => sum + p.packageCount, 0);
   /** "~min · m a pé" of the draft's walking circuit: by the streets once the graph loads, the same as the totals (TASK-BG-050). */
   const draftEstimate = draft && chosenPoints.length > 0 ? stopWalkEstimate(draft.vehicleStop, chosenPoints, estimateConfig, pedGraph) : null;
+  useEffect(() => {
+    if (!draft?.parked) return;
+    const way = nearestWayName(graph, draft.vehicleStop) ?? UI_LABELS.MAP_PANEL.VEHICLE_STOP_STREET_FALLBACK;
+    let nearest: { address: string; meters: number } | null = null;
+    for (const id of draft.pointIds) {
+      const point = pointsById.get(id);
+      if (!point) continue;
+      const meters = Math.round(haversine(draft.vehicleStop, point));
+      if (!nearest || meters < nearest.meters) nearest = { address: point.address, meters };
+    }
+    const label = formatParkAnchorLabel(way, nearest);
+    if (label !== draft.anchorLabel) dispatch({ type: "SET_DRAFT_ANCHOR_LABEL", label });
+  }, [draft, graph, pointsById]);
+
   const draftMetrics: PanelMetric[] = [
     { label: UI_LABELS.MAP_PANEL.METRIC_ADDRESSES(chosenPoints.length) },
     { label: UI_LABELS.MAP_PANEL.METRIC_PACKAGES(draftPackages) },
@@ -1561,12 +1601,12 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         // WHAT to frame and HOW CLOSE, by selection context (RF-006.4.20).
         focusBounds={mode === "roteiro" && roteiroFocus ? roteiroFocus.bounds : undefined}
         focusMaxZoom={mode === "roteiro" && roteiroFocus ? roteiroFocus.maxZoom : undefined}
-        onMapTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleMapTap : undefined}
-        onModelTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleModelTap : undefined}
-        onModelExpand={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleModelExpand : undefined}
-        onStartTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleStartTap : undefined}
-        onAnchorDragEnd={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleAnchorDragEnd : undefined}
-        onAnchorTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleAnchorTap : undefined}
+        onMapTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleMapTap : undefined}
+        onModelTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleModelTap : undefined}
+        onModelExpand={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleModelExpand : undefined}
+        onStartTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleStartTap : undefined}
+        onAnchorDragEnd={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleAnchorDragEnd : undefined}
+        onAnchorTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleAnchorTap : undefined}
         roteiroOverlay={mode === "roteiro" ? roteiroOverlay : undefined}
         onMapReady={setMapInstance}
       >
@@ -1581,7 +1621,10 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
             onSubModeChange={setGestureSubMode}
             startPoint={builderState.startPoint}
             onSetStartPoint={defineStart}
-            onApplyStops={(capturedGroups, neutralGroups, railPath) => {
+            onParkHere={handleParkHere}
+            parkDisabled={draft !== null}
+            traceLocked={draft?.parked === true}
+            onApplyStops={(capturedGroups, neutralGroups, railPath, releasedStopIds) => {
               const mappedNeutrals = neutralGroups?.map((g) => ({
                 groupId: g.id,
                 pointIds: g.pointIds,
@@ -1595,6 +1638,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                 capturedGroups,
                 neutralGroups: mappedNeutrals,
                 railPath,
+                releasedStopIds,
+                preserveDraft: true,
               });
             }}
             onCreateGroup={(group) => {
@@ -1670,7 +1715,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       )}
 
       {/* Persistent bottom panel. Hidden during active gesture drawing (lasso/rail) to grant full-screen canvas. */}
-      {(!gestureModeActive || gestureSubMode === "pan") && (
+      {(!gestureModeActive || gestureSubMode !== "lasso") && (
         <MapPanel
           snap={panelSnap}
           onSnapChange={handleSnapChange}
@@ -1870,6 +1915,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                 onReverseOrder={handleReverseDraftOrder}
                 onMakeAnchor={handleMakeDraftAnchor}
                 anchorMoved={!draft.vehicleStopIsDefault}
+                anchorFixed={draft.parked === true}
                 selectedMemberKey={draftSelectedIsMember ? draftSelectedPointId : null}
               />
             ) : panelView === "overview" ? (
