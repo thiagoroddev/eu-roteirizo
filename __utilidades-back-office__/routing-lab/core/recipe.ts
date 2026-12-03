@@ -70,6 +70,11 @@ export interface RecipeExecutionResult {
   readonly decisionTrace?: readonly StepDecisionTrace[];
   /** Paradas formadas pela própria receita; `sequence` então lista os ids delas (TASK-BG-082). */
   readonly stops?: readonly LabStop[];
+  /**
+   * Duração de veículo entre paradas, na matriz que a receita já montou.
+   * Extremo `null` é partida ou chegada ausente. Não persiste.
+   */
+  readonly travelSeconds?: (fromId: string | null, toId: string | null) => number | null;
 }
 
 export interface RecipeStageDescription {

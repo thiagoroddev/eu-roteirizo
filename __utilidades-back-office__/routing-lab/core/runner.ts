@@ -36,6 +36,8 @@ import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners }
 import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, resolveReferenceStops, type ReferenceRunAttempt } from "./referenceEvaluation";
 import { LabRunEventSinkError, type LabRunEventPublisher } from "./runEvents";
 import { describeMissingLegs, describeRequiredPointGaps, findRequiredPointGaps, type GapPointLabel, type MissingLegInfo } from "./networkGaps";
+import { resolveOperatorRouteAnchorsParameters } from "../algorithms/operatorRouteAnchors";
+import { buildRouteReadingFromAttempt, DEFAULT_DOOR_PASS_METERS } from "./routeReading";
 
 /** Ponto obrigatório sem caminho na malha: a receita não é calculada (TASK-BG-093). */
 class NetworkGapError extends Error {}
@@ -609,6 +611,19 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
 
       // Avaliação independente e neutra sob a régua comum de comparação da rodada
       const formulaResult = evaluateFormula(metrics, request.formula);
+      const doorMeters = recipe.id === "operator-route-anchors-v1"
+        ? resolveOperatorRouteAnchorsParameters(recipe.parameters).maxWalkFromStopMeters
+        : DEFAULT_DOOR_PASS_METERS;
+      const routeReading = buildRouteReadingFromAttempt(
+        {
+          routeSequence: execResult.sequence,
+          stops: isGrouped ? evaluatedAdapter?.stops : undefined,
+          legs,
+          diagnostics: execResult.diagnostics,
+        },
+        request.scenario,
+        { doorMeters, travelSeconds: execResult.travelSeconds },
+      ) ?? undefined;
 
       let attempt: LabRunAttempt = {
         attemptId,
@@ -634,6 +649,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         stopMetrics: isGrouped ? stopMetrics : undefined,
         constraintEvidence,
         ...(execResult.warnings?.length ? { warnings: execResult.warnings } : {}),
+        ...(routeReading ? { routeReading } : {}),
       };
 
       // Rota escolhida com trecho sem caminho na malha: falha com o motivo, nunca estimativa (TASK-BG-093).

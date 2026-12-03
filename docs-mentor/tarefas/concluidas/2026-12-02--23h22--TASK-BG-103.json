@@ -1,0 +1,185 @@
+{
+  "id": "TASK-BG-103",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Mostrar ruas que voltam e paradas que o tracado cruza sem parar",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "02/12/26 21:15",
+  "iniciada_em": "02/12/26 21:16",
+  "commit_base": "8dfa212751eaada52f83fa353a8ac57de52e31d4",
+  "concluida_em": "02/12/26 23:22",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/routeReading.ts - leitura pura: rua que continua, rua que volta, parada pendente perto da polilinha e delta de antecipar",
+      "__utilidades-back-office__/routing-lab/core/routeReading.test.ts - casos da continuacao, do retorno, da passagem com delta e da polilinha ausente",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts - devolve a consulta da matriz ja calculada, sem mudar a busca",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts - a receita pode devolver travelSeconds",
+      "__utilidades-back-office__/routing-lab/core/registry.ts - repassa travelSeconds da receita de ancoras",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts - a tentativa guarda routeReading",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - monta a leitura depois dos trechos, com a matriz quando a receita a oferece",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - secao Leitura da rota no dossie e aviso na secao 5 quando a trilha e reconstruida",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteReadingPanel.tsx - a mesma leitura na tela, com copiar",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteReadingPanel.test.tsx - painel com retorno, delta e estados vazios",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - o painel no bloco de explicabilidade"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Rua que segue no trecho seguinte conta como continuacao; rua que some e volta conta como retorno",
+        "teste": "routing-lab/core/routeReading.test.ts > retorno"
+      },
+      {
+        "texto": "Parada ainda nao atendida perto da polilinha sai com o delta de antecipar; longe da polilinha nao sai",
+        "teste": "routing-lab/core/routeReading.test.ts > passagem"
+      },
+      {
+        "texto": "Sem polilinha, a leitura diz que nao houve geometria e nao inventa passagem",
+        "teste": "routing-lab/core/routeReading.test.ts > sem geometria"
+      },
+      {
+        "texto": "O dossie traz a leitura e avisa que a secao 5 reconstruida nao e a busca",
+        "teste": "routing-lab/core/routeReading.test.ts > dossie"
+      }
+    ],
+    "pedido_original": "autorizado",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "auditoria da solucao de roteirizacao (solution audit)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "O delta de antecipar uma parada que ja existe nao soma de novo os 30 s. A tela precisa dizer isso, senao o numero mente.",
+      "o_que_existe_pronto_80_porcento": "Os trechos ja tem rua e polilinha; a receita de ancoras ja tem a matriz na memoria no fim da busca"
+    },
+    "impacto": "Laboratorio: painel novo na explicabilidade, secao nova no dossie e um campo na tentativa. A busca e a rota nao mudam.",
+    "riscos": [
+      "Medir a porta pelo pino e a ancora a 15 m pode listar uma passagem que o operador nao viu, ou omitir uma que ele viu. Os dois limiares ficam escritos na secao."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram ver rua repetida e passagem sem parar, na tela e no dossie. Proponho a leitura da rota pronta e o delta com a matriz que a receita ja calculou. Nao gravo as 200 mil avaliacoes e nao mudo a busca.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Leitura de uma rota que o laboratorio ja calculou. Nenhuma ADR de produto muda.",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        "RouteLeg.streetNames e vehiclePathCoordinates",
+        "DirectedDistanceMatrix da receita de ancoras",
+        "generateFullLabReport e o botao de copiar do RouteDetailsList",
+        "haversine em src/utils/routing/geo.ts"
+      ],
+      "novos": [
+        {
+          "artefato": "routeReading.ts",
+          "local": "__utilidades-back-office__/routing-lab/core/routeReading.ts",
+          "motivo": "A conta da leitura nao existe; a secao 5 reconstruida nao mede passagem nem rua."
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Onda 1 ja aprovada, com a onda 2 e a 3 de fora",
+          "origem": ".mentor/skills/planejamento"
+        },
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "A leitura nao pode fingir que a busca escolhe o proximo passo",
+          "origem": ".mentor/skills/solvers-de-roteirizacao"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Painel no bloco que ja existe, com o mesmo copiar das outras secoes",
+          "origem": ".mentor/skills/ui-design"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Casos que separam continuacao, retorno, passagem e geometria ausente",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "justificativa": "A pergunta mistura o que a rota fez com o que a busca decidiu. A onda 1 so mede a rota.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "O teste tem de falhar se uma parada longe entrar ou se o delta somar os 30 s de novo.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "O operador rodou Ancoras no laboratorio em Copacabana e em Ipanema. A leitura mostrou passagens e grupos; os deltas foram zero ou positivos, e o grupo do trecho 22 de Copacabana ficou em 0 s.",
+      "executado_em": "02/12/26 23:22",
+      "commit_execucao": "8dfa212751eaada52f83fa353a8ac57de52e31d4",
+      "arvore_hash": "84a01d9a73f8918f268541566e72ecced85b5a70",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "02/12/26 23:22",
+  "validacao_motivo": "O operador rodou Ancoras no laboratorio em Copacabana e em Ipanema. A leitura mostrou passagens e grupos; os deltas foram zero ou positivos, e o grupo do trecho 22 de Copacabana ficou em 0 s.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-02--23h22--TASK-BG-103--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "A rota pronta ganhou leitura de rua que volta e de passagem sem parar, na tela e no dossie, com o delta de veiculo quando a receita de ancoras entrega a matriz.",
+    "aprendizados": [
+      "A matriz morre no fim da receita; a tentativa guarda a leitura, nao a funcao.",
+      "Trecho sem polilinha tem de ser geometria ausente, senao a leitura apaga a falha de trecho sem caminho.",
+      "O trecho entre paradas aponta para a primeira entrega, nao para o id da parada."
+    ],
+    "limites_conhecidos": [
+      "Rodada ja salva mede rua e passagem, e o delta sai sem matriz ate uma rodada nova.",
+      "A onda 2 e a onda 3 nao foram feitas: a busca nao mudou."
+    ]
+  }
+}
