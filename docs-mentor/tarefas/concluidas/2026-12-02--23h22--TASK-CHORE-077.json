@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Atualizar mentor-agent para v0.18.0",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "02/12/26 19:50",
   "iniciada_em": "02/12/26 19:52",
   "commit_base": "ffba9226fe35fb097c0f07fb86fa127a3f95886f",
-  "concluida_em": null,
+  "concluida_em": "02/12/26 23:22",
   "plano": {
     "versao": 2,
     "muda": [
@@ -125,16 +125,42 @@
       }
     }
   },
-  "gates": {},
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "No worktree, patch listar ficou na 0.18.0 sem patch local e o teste de integridade passou. O operador autorizou fechar e enviar.",
+      "executado_em": "02/12/26 23:22",
+      "commit_execucao": "66ad9f5a7dfedeb504b7c5530a5a75af4a4152fe",
+      "arvore_hash": "9ed900de8bb89a4b6f3db87cc659d78f3189dbdb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "02/12/26 23:22",
+  "validacao_motivo": "No worktree, patch listar ficou na 0.18.0 sem patch local e o teste de integridade passou. O operador autorizou fechar e enviar.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "2026-12-02--23h22--TASK-CHORE-077--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "O worktree da TASK-CHORE-077 ficou no mentor-agent 0.18.0, sem patch local e sem entrada aplicada aqui.",
+    "aprendizados": [
+      "Os cinco patches locais ja eram identicos a tag; cmd-auditar.ts e sensivel.ts e que a versao ainda precisava trazer.",
+      "Esvaziar patches-do-pacote.json faz parte da atualizacao: o patch listar nao apaga o registro velho sozinho."
+    ],
+    "limites_conhecidos": [
+      "A pasta principal so recebe a 0.18.0 quando a tarefa for fechada e integrada.",
+      "TASK-BG-102 e TASK-SPIKE-009 continuam abertas; so a posse orfa delas foi liberada."
+    ]
+  }
 }

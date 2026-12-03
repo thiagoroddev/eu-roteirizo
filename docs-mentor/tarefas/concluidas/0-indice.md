@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 02/12/26 23:22 | [`TASK-CHORE-077`](./2026-12-02--23h22--TASK-CHORE-077--estudo-humano.md) | CHORE | Atualizar mentor-agent para v0.18.0 | - | concluida | aprovado |
 | 02/12/26 23:22 | [`TASK-BG-103`](./2026-12-02--23h22--TASK-BG-103--estudo-humano.md) | BG | Mostrar ruas que voltam e paradas que o tracado cruza sem parar | - | concluida | aprovado |
 | 01/11/26 13:35 | [`TASK-BG-101`](./2026-11-01--13h35--TASK-BG-101--estudo-humano.md) | BG | Corrigir continuidade do cursor de tracado em cruzamentos sem bloquear direcoes permitidas nem aceitar movimentos viarios proibidos | - | concluida | aprovado |
 | 31/10/26 22:35 | [`TASK-BG-100`](./2026-10-31--22h35--TASK-BG-100--estudo-humano.md) | BG | Permitir zoom em Agrupar e Tracar por roda, controles e pinca, com arraste do botao direito para mover mapa sem desenhar | - | concluida | aprovado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 08/10/26 17:34 | [`TASK-BG-069`](./2026-10-08--17h34--TASK-BG-069--estudo-humano.md) | BG | Laboratorio: motor de roteamento do dossie e do card pela evidencia da rodada, nao pela selecao da tela | 4/6 de TASK-BG-062 | concluida | nao_requer |
 | 08/10/26 17:23 | [`TASK-BG-067`](./2026-10-08--17h23--TASK-BG-067--estudo-humano.md) | BG | Laboratorio: card Resultados da Rodada e log com parcelas separadas e sem coluna Status | 2/6 de TASK-BG-062 | concluida | nao_requer |
 | 08/10/26 06:27 | [`TASK-BG-066`](./2026-10-08--06h27--TASK-BG-066--estudo-humano.md) | BG | Laboratorio: formato de tempo unico (formatador compartilhado e arredondamento correto) | 1/6 de TASK-BG-062 | concluida | nao_requer |
-| 08/10/26 05:36 | [`TASK-BG-065`](./2026-10-08--05h36--TASK-BG-065--estudo-humano.md) | BG | Laboratorio: numeracao unica de parada no dossie inteiro (explicabilidade e relacao de trechos viarios) | - | concluida | nao_requer |
