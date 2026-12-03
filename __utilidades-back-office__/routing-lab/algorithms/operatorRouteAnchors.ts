@@ -130,6 +130,8 @@ export interface OperatorRouteAnchorsResult {
   readonly diagnostics: readonly string[];
   /** Paradas candidatas sem caminho na malha, descartadas antes da busca, por endereço (TASK-BG-093). */
   readonly warnings: readonly string[];
+  /** Duração de veículo entre paradas, na matriz desta execução. Extremo ausente vale 0. */
+  readonly travelSeconds: (fromId: string | null, toId: string | null) => number | null;
 }
 
 const DRIVABLE = new Set([
@@ -953,5 +955,16 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
     }),
   ];
 
-  return { stops, sequence: stops.map((s) => s.id), operationsCount: evaluations, budgetExhausted, objectiveSeconds: current, diagnostics, warnings };
+  const anchorOfStop = new Map(stops.map((stop, index) => [stop.id, `a${route[index].anchor}`]));
+  const travelSeconds = (fromId: string | null, toId: string | null): number | null => {
+    const from = fromId === null ? (startPoint ? START_ID : null) : anchorOfStop.get(fromId);
+    const to = toId === null ? (endPoint ? END_ID : null) : anchorOfStop.get(toId);
+    if (from === undefined || to === undefined) return null;
+    if (from === null || to === null) return 0;
+    if (from === to) return 0;
+    if (!matrix.isConnected(from, to)) return null;
+    return matrix.getDuration(from, to);
+  };
+
+  return { stops, sequence: stops.map((s) => s.id), operationsCount: evaluations, budgetExhausted, objectiveSeconds: current, diagnostics, warnings, travelSeconds };
 };

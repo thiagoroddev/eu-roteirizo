@@ -28,6 +28,7 @@ import { resolveOperatorRouteAnchorsParameters } from "../algorithms/operatorRou
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
 import { routeWalkMeters } from "./walkBreakdown";
+import { buildRouteReadingFromAttempt, formatRouteReading, mergeStoredDeltas } from "./routeReading";
 import { formatDuration } from "./formatDuration";
 import { buildComparisonMatrix, COMPARISON_SECTIONS, type ComparisonMatrix, type ComparisonRuler } from "./comparisonColumns";
 import { summarizeDeliveryService, type DeliveryServiceSummary } from "./evaluateGrouped";
@@ -586,6 +587,10 @@ export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], r
   const lines: string[] = [];
   lines.push(`### Explicabilidade Algorítmica Passo a Passo${recipeName ? ` (${recipeName})` : ""}`);
   lines.push("");
+  if (traces.some((trace) => trace.kind === "reconstructed_sequence")) {
+    lines.push("> Sequência explicada a posteriori. Não é a busca e não mostra o que foi descartado.");
+    lines.push("");
+  }
   lines.push(`Total de decisões sequenciais registradas: **${traces.length} passos**.`);
   lines.push("");
 
@@ -1147,6 +1152,16 @@ export function generateFullLabReport(params: LabReportParams): string {
       return pos ?? id;
     };
     lines.push(...anchorWalkLines(focusedAttempt, rotulosDeParada));
+
+    const doorMeters = focusedAttempt.recipeId === "operator-route-anchors-v1"
+      ? resolveOperatorRouteAnchorsParameters(focusedAttempt.recipeSnapshot?.parameters).maxWalkFromStopMeters
+      : undefined;
+    const rebuilt = buildRouteReadingFromAttempt(focusedAttempt, scenario, { doorMeters });
+    const reading = rebuilt ? mergeStoredDeltas(rebuilt, focusedAttempt.routeReading) : focusedAttempt.routeReading;
+    if (reading) {
+      lines.push(formatRouteReading(reading));
+      lines.push("");
+    }
 
     // 5. Explicabilidade Algorítmica Passo a Passo
     const tracesToUse = activeTraces ?? focusedAttempt.decisionTrace;

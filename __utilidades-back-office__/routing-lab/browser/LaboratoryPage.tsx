@@ -71,6 +71,7 @@ import { ObservedTravelCalibration } from "./components/ObservedTravelCalibratio
 import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
 import { RouteDetailsList } from "./components/RouteDetailsList";
+import { RouteReadingPanel } from "./components/RouteReadingPanel";
 
 import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, getScenario, loadLabAssumptions, saveLabAssumptions, saveScenario } from "./storage";
 
@@ -2099,6 +2100,7 @@ export const LaboratoryPage = () => {
                 }}
               />
             </div>
+            <RouteReadingPanel scenario={activeExecutedScenario} attempt={focusedAttempt} />
           </div>
         )}
       </main>

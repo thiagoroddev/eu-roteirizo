@@ -10,6 +10,7 @@ import type { AttemptEligibility, CanonicalRouteMetrics, LabStop, OperationalAss
 import type { FormulaDefinition } from "../formulas/definition";
 import type { FormulaEvaluationResult } from "../formulas/evaluate";
 import type { RecipeSnapshot } from "./recipe";
+import type { RouteReading } from "./routeReading";
 import type { StepDecisionTrace } from "./trace";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { GroupingConfig } from "./grouping";
@@ -88,6 +89,8 @@ export interface LabRunAttempt {
   readonly warnings?: readonly string[];
   readonly stops?: readonly LabStop[];
   readonly stopMetrics?: readonly StopMetrics[];
+  /** Leitura da rota pronta (ruas que voltam, passagem sem parar). Não é a busca. */
+  readonly routeReading?: RouteReading;
 }
 
 export interface LabRunManifest {
