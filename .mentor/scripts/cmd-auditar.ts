@@ -14,7 +14,7 @@ import {
   DESTINOS_DE_ACHADO, ID_DE_TAREFA_NO_TITULO, MARCA_LIGHT_NO_TITULO, MARCADOR, NIVEIS_DE_AUDITORIA, VEREDITOS_DE_REVISAO,
 } from './tipos.ts'
 import type {
-  Auditoria, Contexto, DestinoDeAchado, NivelDeAuditoria, Requisito, Tarefa,
+  Auditoria, Contexto, CriterioDeAceite, DestinoDeAchado, NivelDeAuditoria, Requisito, Tarefa,
 } from './tipos.ts'
 
 /**
@@ -434,6 +434,44 @@ export function contextoIncremental(id: string, flags: Flags): number {
   return 0
 }
 
+/** Evidência gravada por `task criterio`. Sem comando, é declaração, não execução. */
+function temComando(cr: CriterioDeAceite): boolean {
+  return Boolean(cr.evidencia?.comando)
+}
+
+/**
+ * "nao se aplica" sem evidência é o único caso NAO VERIFICADO. Com comando, o fato mostra o
+ * código de saída para o auditor conferir se a falha era a esperada.
+ */
+export function fatosDeCriterioSemTeste(id: string, criterios: CriterioDeAceite[]): string[] {
+  const semNome = criterios.filter((cr) => cr.teste.startsWith('nao se aplica'))
+  const semEvidencia = semNome.filter((cr) => !cr.evidencia)
+  const soTexto = semNome.filter((cr) => cr.evidencia && !temComando(cr))
+  const falhos = semNome.filter((cr) => temComando(cr) && cr.evidencia?.codigo_saida != null && cr.evidencia.codigo_saida !== 0)
+  const fatos: string[] = []
+  if (semEvidencia.length) {
+    fatos.push(`${id}: ${semEvidencia.length} criterio(s) "nao se aplica" sem evidencia. Criterio sem verificacao reproduzivel e' criterio NAO VERIFICADO`)
+  }
+  if (soTexto.length) {
+    fatos.push(`${id}: ${soTexto.length} criterio(s) "nao se aplica" so com evidencia em texto, sem comando executado`)
+  }
+  for (const cr of falhos) {
+    fatos.push(`${id}: criterio "nao se aplica" executou com codigo ${cr.evidencia?.codigo_saida}: ${cr.texto}`)
+  }
+  return fatos
+}
+
+/** Abaixo de cada critério, a evidência gravada. Sem ela, o dossiê diz isso em vez de omitir. */
+export function linhasDoCriterioNoDossie(cr: CriterioDeAceite): string {
+  const base = `- ${cr.texto}\n  → teste: \`${cr.teste}\``
+  if (!cr.evidencia) return `${base}\n  → evidencia: sem evidencia`
+  const ev = cr.evidencia
+  const primeiras = (ev.saida ?? '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 4).join(' | ')
+  const quando = ev.executado_em ? `, ${ev.executado_em}` : ''
+  const saida = primeiras ? `; ${primeiras}` : ''
+  return `${base}\n  → evidencia: comando \`${ev.comando ?? 'null'}\`, codigo ${ev.codigo_saida ?? 'null'}${quando}${saida}`
+}
+
 /** Fatos, nunca julgamento: o script mede, o auditor decide o nivel. */
 function fatosMecanicos(pacote: Array<{ d: DiffDaTarefa; patch: Patch }>): string[] {
   const fatos: string[] = []
@@ -477,10 +515,7 @@ function fatosMecanicos(pacote: Array<{ d: DiffDaTarefa; patch: Patch }>): strin
     if (t.produto_tocado_motivo) {
       fatos.push(`⚠️ ${t.id}: spike fechou mudando arquivo fora do laboratorio (--produto-tocado): ${t.produto_tocado_motivo}`)
     }
-    const semTeste = t.plano.criterios_aceite.filter((cr) => cr.teste.startsWith('nao se aplica'))
-    if (semTeste.length) {
-      fatos.push(`${t.id}: ${semTeste.length} criterio(s) de aceite sem teste nomeado ("nao se aplica"). Criterio sem verificacao reproduzivel e' criterio NAO VERIFICADO`)
-    }
+    fatos.push(...fatosDeCriterioSemTeste(t.id, t.plano.criterios_aceite))
     for (const [nome, g] of Object.entries(t.gates)) {
       if (!g) continue
       if (g.rotulo === 'NÃO EXECUTADO' || g.rotulo === 'INVÁLIDO como gate') {
@@ -634,7 +669,7 @@ function dossie(
     l.push('')
     l.push('**Criterios de aceite, e o teste que cada um nomeia:**')
     l.push('')
-    for (const cr of t.plano.criterios_aceite) l.push(`- ${cr.texto}\n  → teste: \`${cr.teste}\``)
+    for (const cr of t.plano.criterios_aceite) l.push(linhasDoCriterioNoDossie(cr))
     l.push('')
     if (t.plano.pedido_original !== undefined) {
       l.push("**Pedido e alternativas (a solucao sugerida pelo humano e' hipotese):**")

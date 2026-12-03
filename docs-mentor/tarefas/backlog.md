@@ -10,4 +10,5 @@
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
 | 1 | `TASK-BG-102` | Mostrar o tempo de calculo na secao Execucao dos resultados da rodada 🔍 | - | importante | normal | P/P | - | titulo-autossuficiente |
-| 2 | `TASK-SPIKE-009` | Medir o calculo da receita Ancoras em Rust compilado para WASM contra o TypeScript no mesmo romaneio 🔍 | - | importante | normal | M/M | - | titulo-autossuficiente |
+| 2 | `TASK-CHORE-077` | Atualizar mentor-agent para v0.18.0 🔍 | - | importante | normal | P/P | - | titulo-autossuficiente |
+| 3 | `TASK-SPIKE-009` | Medir o calculo da receita Ancoras em Rust compilado para WASM contra o TypeScript no mesmo romaneio 🔍 | - | importante | normal | M/M | - | titulo-autossuficiente |

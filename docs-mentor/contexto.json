@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema": "contexto-projeto/1",
-    "versao_do_pacote": "0.17.0",
+    "versao_do_pacote": "0.18.0",
     "versao_nota": "Gravada no init a partir de .mentor/manifesto.json. Sem ela, o relatorio de campo nao consegue atribuir nada a uma versao.",
     "leia_antes": "Campo null = decisao que o guia exige e ninguem tomou ainda. Nao e' erro: e' a pauta do mentor. Nunca preencher por deducao; perguntar ao humano ou marcar dispensado com motivo.",
     "gerado_em": "2026-09-01T01:32:23.662Z",
@@ -878,9 +878,9 @@
     "_gerado_por_script": true,
     "tarefas_concluidas": 246,
     "tarefas_abertas": 40,
-    "tarefas_no_ciclo": 2,
-    "tarefas_na_reserva": 38,
-    "validacoes_pendentes": 4,
+    "tarefas_no_ciclo": 3,
+    "tarefas_na_reserva": 37,
+    "validacoes_pendentes": 5,
     "requisitos_total": 55,
     "requisitos_implementados": 37,
     "requisitos_pendentes": 18,

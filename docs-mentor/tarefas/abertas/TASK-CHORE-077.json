@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Atualizar mentor-agent para v0.18.0",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,26 +15,119 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "02/12/26 19:50",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "02/12/26 19:52",
+  "commit_base": "ffba9226fe35fb097c0f07fb86fa127a3f95886f",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "versao": 2,
+    "muda": [
+      "package.json - mentor-agent de github:thiagoroddev/mentor-agent#v0.17.0 para #v0.18.0",
+      "package-lock.json - resolucao do mentor-agent 0.18.0",
+      ".mentor/ e mentor.mjs - sobrescritos por npx mentor instalar --forcar; as copias das skills em .agents/skills e .claude/skills sao regeneradas",
+      "docs-mentor/patches-do-pacote.json - versao_pacote 0.18.0 e lista de patches vazia: os cinco arquivos locais agora sao os do pacote",
+      "docs-mentor/melhorias-do-pacote.md - saem as tres entradas ainda aplicadas aqui (TASK-DOC-006, TASK-BG-097, TASK-BG-095), porque a v0.18.0 as trouxe",
+      "docs-mentor/melhorias-do-pacote.test.ts - saem D006-1 a D006-5 e C095-1 e C095-2; o bloco de integridade passa a esperar 0.18.0",
+      "docs-mentor/contexto.json - _meta.versao_do_pacote 0.18.0, gravada pelo instalar",
+      "AGENTS.md - bloco gerado do nucleo, alinhado pelo instalar e por entrada migrar"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "node_modules/mentor-agent e .mentor/manifesto.json na versao 0.18.0",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > o pacote instalado e manifesto correspondem a versao v0.18.0"
+      },
+      {
+        "texto": "patch listar sem patch local e verificar sem divergencia do pacote",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > nenhum patch local fora do registro depois da v0.18.0"
+      },
+      {
+        "texto": "verificar e doctor rodam com saida 0",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > node mentor.mjs verificar aprova marcadores, tetos, integridade referencial e carregamento"
+      },
+      {
+        "texto": "nenhuma entrada com estado aplicada aqui em melhorias-do-pacote.md",
+        "teste": "nao se aplica: conferido por grep e registrado no Desfecho"
+      }
+    ],
+    "pedido_original": "pode trazer pra o eu roteirizo",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "atualizacao de dependencia vendorizada (vendored dependency upgrade)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "O instalar --forcar sobrescreve .mentor/. Conferi antes: os cinco patches locais sao identicos aos arquivos da v0.18.0.",
+      "o_que_existe_pronto_80_porcento": "O proprio instalar --forcar do pacote, o mesmo caminho da v0.17.0"
+    },
+    "impacto": "so o Mentor: .mentor/, mentor.mjs, copias de skills, registros em docs-mentor/ e a versao da dependencia de desenvolvimento",
+    "riscos": [
+      "Regra 7 manda remover a entrada e o teste quando a versao traz a correcao. As entradas antigas, ja marcadas incorporadas, ficam como historico."
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram trazer a v0.18.0. Proponho so instalar, zerar o registro de patches e retirar as tres entradas e os testes que a versao absorveu. Nenhum artefato novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Atualizacao do pacote de processo. Nenhuma ADR de produto muda de aplicacao.",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        "npx mentor instalar --forcar",
+        "node mentor.mjs entrada migrar",
+        "node mentor.mjs resolver-gerados",
+        "docs-mentor/melhorias-do-pacote.test.ts, bloco de integridade"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano da atualizacao vendorizada, no mesmo formato da TASK-CHORE-076",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "A atualizacao nao pode contradizer o contexto nem as ADRs",
+          "origem": ".mentor/skills/consistencia-do-projeto"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "O procedimento ja foi usado na v0.17.0. A incerteza era se algum patch local ainda nao estava na tag.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao discriminatoria",
+        "justificativa": "A prova e a versao instalada, a ausencia de patch local e o verificar.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      }
+    }
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],

@@ -32,33 +32,6 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
-### O fechamento valida o tipo do catálogo de casos e identifica chaves ausentes da discordância (TASK-DOC-006)
-
-- **Estado:** aplicada aqui em 26/10/26 na TASK-DOC-006, sobre o pacote v0.17.0.
-- **Caso real:** em 26/10/26, ao finalizar a TASK-DOC-006, `meio_de_validacao.casos` continha uma lista de cenários em vez do caminho textual de um catálogo definido por `MeioDeValidacao`. Também faltava no plano a chave canônica `o_que_existe_pronto_80_porcento`: havia sido escrita como `o_que_existe_pronto_80_por_cento`, e o diagnóstico original apenas dizia que a seção estava incompleta.
-- **O que mudou:** antes de resolver o caminho, o fechamento confirma que `casos` é texto; valores de outro tipo viram um impedimento específico, e caminhos textuais continuam sujeitos à verificação de existência. A validação da discordância agora é aplicada mesmo quando a seção inteira está ausente e lista as chaves canônicas ausentes ou vazias. O plano da tarefa foi corrigido para usar `o_que_existe_pronto_80_porcento`.
-- **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`, `docs-mentor/melhorias-do-pacote.test.ts`, `docs-mentor/patches-do-pacote.json`.
-- **Testes:** D006-1 reproduz a lista no campo e espera o impedimento legível; D006-2 confirma que um caminho relativo continua sendo resolvido a partir da raiz do projeto e aceito quando existe; D006-3 aceita valores válidos; D006-4 identifica a variante de chave como ausente; D006-5 cobre seção ausente e dispensa do perfil compacto.
-- **No pacote:** levado ao repositório do mentor-agent em 01/12/26, com os testes D006-1 a D006-5. Ainda sem versão: a 0.17.0 instalada aqui não contém a correção.
-
-### Pre-push barrava planilhas e dados como arquivos de código não commitados (TASK-BG-097)
-
-- **Estado:** aplicada aqui em 22/10/26 na TASK-BG-097, sobre o pacote v0.17.0.
-- **Caso real:** em 21/10/26 e 22/10/26, o `finalizar` tentou enviar commits e foi barrado com "Envio barrado: working tree possui alteracoes nao commitadas em arquivos de codigo: __utilidades-back-office__/romaneios/13-10-2026 THIAGO SILVA RODRIGUES.xlsx". A lista `EXTENSOES_NAO_CODIGO` em `cmd-hooks.ts` listava imagens, vídeos, áudios e PDFs, mas omitia planilhas (`.xlsx`, `.xls`, `.csv`, `.ods`). Como resultado, arquivos de dados ou romaneios colocados pelo usuário para testes eram considerados arquivos de código fonte modificados.
-- **O que mudou:** `EXTENSOES_NAO_CODIGO` em `.mentor/scripts/cmd-hooks.ts` passou a incluir `.xlsx`, `.xls`, `.csv`, `.ods`. `arquivoEhCodigo` retorna `false` para esses arquivos, permitindo o push mesmo quando há planilhas de teste na working tree.
-- **Arquivos:** `.mentor/scripts/cmd-hooks.ts`, `docs-mentor/patches-do-pacote.json`.
-- **Testes:** validado por asserção direta de `arquivoEhCodigo` e execução do hook `pre-push`.
-- **No pacote:** levado ao repositório do mentor-agent em 01/12/26, inclusive o caminho entre aspas que o git emite quando o nome tem espaço. Ainda sem versão: a 0.17.0 instalada aqui não contém a correção.
-
-### O finalizar e a revisão de task mediam a tarefa desde o commit_base depois de trazer a main (TASK-BG-095)
-
-- **Estado:** aplicada aqui em 18/10/26 na TASK-BG-095, sobre o pacote v0.17.0.
-- **Caso real:** em 18/10/26 a TASK-CHORE-076 só atualizava o mentor-agent para a 0.17.0. O `finalizar` trouxe a `main` com a TASK-RF-105 e passou a cobrar validação manual, o gate de testes do produto e o vermelho do TDD: contou como desta tarefa a UI do Lab que veio no merge. A tarefa fechou com as duas dispensas e com o gate rodado à parte.
-- **O que mudou:** `baseDoEscopoDaTarefa` (TASK-RF-091) foi do `cmd-tarefa.ts` para o `cobertura-incremental.ts`, onde o `cmd-revisar.ts` também a alcança; o `cmd-tarefa.ts` a reexporta. No `finalizar`, a decisão de melhoria do Mentor, a política da tarefa e a cobertura da revisão incremental medem desde essa base. No `task revisar`, o `montarPacote` e o `estadoDaRevisao` recortam o escopo desde ela, com o ramo principal do contexto. Revisão registrada antes da correção pode vencer, porque o escopo muda.
-- **Arquivos:** `.mentor/scripts/cobertura-incremental.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/patches-do-pacote.json`.
-- **Testes:** C095-1 e C095-2 em `docs-mentor/melhorias-do-pacote.test.ts`, com git temporário. A tarefa mexe só em `.mentor/`, e a `main` avança com o código de outra tarefa e entra no ramo. O C095-1 confere que a tarefa continua sendo melhoria do Mentor, que o escopo da revisão não contém o código da outra e que a revisão registrada sobre esse escopo segue atual (sem a correção, sai `vencida`). O C095-2 confere que, sem merge e na pasta principal, a base continua sendo o `commit_base`.
-- **No pacote:** levado ao repositório do mentor-agent em 01/12/26, com os testes C095-1 e C095-2. Ainda sem versão: a 0.17.0 instalada aqui não contém a correção. A decisão de 18/10/26 era esperar um lote; o mantenedor pediu o envio em 01/12/26.
-
 ### Merge que nem começa parava em silêncio no fechamento (TASK-CHORE-073)
 
 - **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-073). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.

@@ -5,19 +5,16 @@
  * "Quando uma versão do pacote trouxer a correção, a tarefa que atualizar o mentor-agent
  * remove a entrada daqui e o teste dela."
  *
- * A v0.17.0 trouxe todas as correções da TASK-CHORE-044 à TASK-CHORE-073; os testes delas vivem
- * no pacote (testes/correcoes-de-campo-0-17.test.ts) e saíram daqui na TASK-CHORE-076. Fica o que
- * confere este projeto: a versão instalada e a configuração de habilidades do contexto.
+ * A v0.17.0 trouxe as correções da TASK-CHORE-044 à TASK-CHORE-073; os testes delas saíram daqui
+ * na TASK-CHORE-076. A v0.18.0 trouxe TASK-DOC-006, TASK-BG-097 e TASK-BG-095; os testes delas
+ * saíram daqui na TASK-CHORE-077 e vivem no pacote. Fica o que confere este projeto: a versão
+ * instalada e a configuração de habilidades do contexto.
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { digestDoCodigo, escopoDaTarefa, estadoDaRevisao, selecionarCarga } from "../.mentor/scripts/cmd-revisar.ts";
-import { baseDoEscopoDaTarefa, problemasDaDiscordancia, problemasDoCatalogoDeCasos } from "../.mentor/scripts/cmd-tarefa.ts";
-import { escopoExclusivoDoMentor, nomesAlteradosLocais } from "../.mentor/scripts/cobertura-incremental.ts";
-import type { Tarefa } from "../.mentor/scripts/tipos.ts";
+import { selecionarCarga } from "../.mentor/scripts/cmd-revisar.ts";
 import { tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
 
 function mentor(...args: string[]): { status: number; saida: string } {
@@ -32,18 +29,18 @@ function mentor(...args: string[]): { status: number; saida: string } {
 const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
 
 describe("integridade do mentor-agent no projeto piloto", () => {
-  it("o pacote instalado e manifesto correspondem a versao v0.17.0", () => {
+  it("o pacote instalado e manifesto correspondem a versao v0.18.0", () => {
     const pkg = JSON.parse(ler("node_modules/mentor-agent/package.json"));
-    expect(pkg.version).toBe("0.17.0");
+    expect(pkg.version).toBe("0.18.0");
 
     const manifesto = JSON.parse(ler(".mentor/manifesto.json"));
-    expect(manifesto.versao).toBe("0.17.0");
+    expect(manifesto.versao).toBe("0.18.0");
   });
 
-  it("nenhum patch local fora do registro depois da v0.17.0", () => {
+  it("nenhum patch local fora do registro depois da v0.18.0", () => {
     const res = mentor("patch", "listar");
     expect(res.status).toBe(0);
-    expect(res.saida).toContain("versao base 0.17.0");
+    expect(res.saida).toContain("versao base 0.18.0");
     expect(res.saida).not.toContain("Sem Registro de Patch");
     expect(res.saida).not.toContain("Modificacao Alem do Registrado");
   });
@@ -78,106 +75,3 @@ describe("configuracao de habilidades do projeto (TASK-CHORE-059/060)", () => {
   });
 });
 
-describe("TASK-DOC-006: validacao do catalogo de casos no fechamento", () => {
-  it("D006-1: lista no campo casos produz impedimento legivel, sem falha de path.resolve", () => {
-    const problemas = problemasDoCatalogoDeCasos(["cenário A", "cenário B"], "/projeto");
-    expect(problemas).toEqual(["meio_de_validacao.casos invalido: esperado caminho textual do catalogo; recebido lista de cenarios"]);
-  });
-
-  it("D006-2: caminho textual relativo continua validado contra a raiz do projeto", () => {
-    const caminhos: string[] = [];
-    const problemas = problemasDoCatalogoDeCasos("docs/casos.json", "/projeto", (caminho) => {
-      caminhos.push(caminho);
-      return true;
-    });
-    expect(caminhos).toEqual(["/projeto/docs/casos.json"]);
-    expect(problemas).toEqual([]);
-  });
-});
-
-describe("TASK-DOC-006: validacao das chaves da discordancia", () => {
-  it("D006-3: aceita as tres chaves canonicas e 'Nada a objetar'", () => {
-    expect(
-      problemasDaDiscordancia("completo", {
-        o_que_faria_diferente: "Nada a objetar",
-        o_que_preocupa: "Nada a objetar",
-        o_que_existe_pronto_80_porcento: "Nada conhecido",
-      })
-    ).toEqual([]);
-  });
-
-  it("D006-4: identifica a chave canonica quando a variante com underscore e enviada", () => {
-    expect(
-      problemasDaDiscordancia("completo", {
-        o_que_faria_diferente: "Diferente",
-        o_que_preocupa: "Preocupa",
-        o_que_existe_pronto_80_por_cento: "Existe algo pronto",
-      })
-    ).toEqual(['plano sem secao "discordancia" completa; campos ausentes ou vazios: o_que_existe_pronto_80_porcento']);
-  });
-
-  it("D006-5: trata uma secao ausente como incompleta e preserva a dispensa do perfil compacto", () => {
-    expect(problemasDaDiscordancia("completo", undefined)).toEqual([
-      'plano sem secao "discordancia" completa; campos ausentes ou vazios: o_que_faria_diferente, o_que_preocupa, o_que_existe_pronto_80_porcento',
-    ]);
-    expect(problemasDaDiscordancia("compacto", undefined)).toEqual([]);
-  });
-});
-
-describe("TASK-BG-095: finalizar e revisao medem a tarefa desde o merge-base depois de trazer a main", () => {
-  const g = (cwd: string, ...args: string[]) => {
-    const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, encoding: "utf8" });
-    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
-    return r.stdout.trim();
-  };
-  const commitar = (raiz: string, arquivo: string, texto: string) => {
-    mkdirSync(join(raiz, arquivo, ".."), { recursive: true });
-    writeFileSync(join(raiz, arquivo), texto);
-    g(raiz, "add", "-A");
-    g(raiz, "commit", "-q", "-m", arquivo);
-  };
-  // Caso real de 18/10/26: a TASK-CHORE-076 so atualizava o mentor e o finalizar contou a UI da RF-105, vinda da main.
-  const cenario = (comMerge: boolean) => {
-    const base = mkdtempSync(join(tmpdir(), "bg-095-"));
-    const principal = join(base, "principal");
-    mkdirSync(principal);
-    g(principal, "init", "-q", "-b", "main");
-    commitar(principal, "inicio.ts", "1\n");
-    const inicio = g(principal, "rev-parse", "HEAD");
-    const wt = join(base, "wt");
-    g(principal, "worktree", "add", "-q", wt, "-b", "task/x", "main");
-    commitar(principal, "src/outra-tarefa.ts", "export const outra = 1\n");
-    if (comMerge) g(wt, "merge", "-q", "main");
-    mkdirSync(join(wt, ".mentor/scripts"), { recursive: true });
-    writeFileSync(join(wt, ".mentor/scripts/x.ts"), "export const x = 1\n");
-    const tarefa = { id: "TASK-X", commit_base: inicio, revisao_de_task: null } as unknown as Tarefa;
-    return { base, principal, wt, inicio, tarefa, limpar: () => rmSync(base, { recursive: true, force: true }) };
-  };
-
-  it("C095-1: com a main trazida, a tarefa so de .mentor/ segue melhoria do Mentor e a revisao nao ve o codigo da outra", () => {
-    const c = cenario(true);
-    try {
-      const baseDaTarefa = baseDoEscopoDaTarefa(c.wt, c.inicio, "main");
-      expect(baseDaTarefa).not.toBe(c.inicio);
-      expect(escopoExclusivoDoMentor(nomesAlteradosLocais(c.wt, baseDaTarefa))).toBe(true);
-      const escopo = escopoDaTarefa(c.wt, baseDaTarefa);
-      expect(escopo.map((a) => a.caminho)).toEqual([".mentor/scripts/x.ts"]);
-      expect(escopoDaTarefa(c.wt, c.inicio).map((a) => a.caminho)).toContain("src/outra-tarefa.ts");
-      // Revisao registrada sobre o escopo da tarefa: com a base antiga ela saia vencida.
-      const revisada = { ...c.tarefa, revisao_de_task: { digest_do_codigo: digestDoCodigo(c.wt, escopo), achados: [] } } as unknown as Tarefa;
-      expect(estadoDaRevisao(c.wt, revisada, "main").situacao).toBe("atual");
-    } finally {
-      c.limpar();
-    }
-  });
-
-  it("C095-2: sem trazer a main, e na pasta principal, a base continua o commit_base", () => {
-    const c = cenario(false);
-    try {
-      expect(baseDoEscopoDaTarefa(c.wt, c.inicio, "main")).toBe(c.inicio);
-      expect(baseDoEscopoDaTarefa(c.principal, c.inicio, "main")).toBe(c.inicio);
-    } finally {
-      c.limpar();
-    }
-  });
-});
