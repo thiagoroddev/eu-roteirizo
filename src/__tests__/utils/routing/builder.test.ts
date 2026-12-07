@@ -793,6 +793,50 @@ describe("routeBuilderReducer · APPLY_GESTURE_STOPS", () => {
     expect(free.map((p) => p.id).sort()).toEqual(["d", "e"]);
   });
 
+  it("regravar o traco conserva enderecos incluidos depois da captura", () => {
+    const captured = run(initial(), {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [
+        {
+          groupId: "g1",
+          seedPointId: "a",
+          pointIds: ["a", "b"],
+          vehicleStop: { lat: -22.98005, lng: -43.2 },
+          radiusMeters: 40,
+        },
+      ],
+    });
+    const edited = {
+      ...captured,
+      stops: captured.stops.map((stop) => (stop.id === "stop_g1" ? { ...stop, pointIds: ["a", "b", "e"], vehicleStop: { lat: -22.981, lng: -43.201 } } : stop)),
+    };
+
+    const again = run(edited, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [
+        {
+          groupId: "g1",
+          seedPointId: "a",
+          pointIds: ["a", "b"],
+          vehicleStop: { lat: -22.98005, lng: -43.2 },
+          radiusMeters: 40,
+        },
+        {
+          groupId: "g2",
+          seedPointId: "c",
+          pointIds: ["c"],
+          vehicleStop: { lat: -22.97955, lng: -43.2 },
+          radiusMeters: 30,
+        },
+      ],
+    });
+
+    expect(again.stops.find((stop) => stop.id === "stop_g1")?.pointIds).toEqual(["a", "b", "e"]);
+    expect(again.stops.find((stop) => stop.id === "stop_g1")?.vehicleStop).toEqual({ lat: -22.981, lng: -43.201 });
+    expect(again.stops.find((stop) => stop.id === "stop_g2")?.pointIds).toEqual(["c"]);
+    expect(unassignedPoints(again.points, again.stops).map((point) => point.id)).toEqual(["d"]);
+  });
+
   it("persiste gestureRailPath em state e plannedRoute", () => {
     const state = initial();
     const railPath = [

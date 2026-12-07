@@ -1040,6 +1040,32 @@ describe("MapPage (focus screen)", () => {
     expect(map).toHaveAttribute("data-vehicle-highlight", "none");
   });
 
+  it("gestos: clicar a parada nao mostra a ancora; editar mostra", async () => {
+    uploaderState.routes = { "A-1": rowsThreePoints };
+    routeStorageState.saved = savedRoute([P1]);
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ routingMethod: "gestures" }), setItem: vi.fn() });
+    try {
+      render(
+        <DeliverySettingsProvider>
+          <MemoryRouter initialEntries={["/mapa?romaneio=hash-1&rota=A-1&modo=roteiro"]}>
+            <Routes>
+              <Route path="/mapa" element={<MapPage />} />
+            </Routes>
+          </MemoryRouter>
+        </DeliverySettingsProvider>
+      );
+      const stub = screen.getByTestId("route-map-stub");
+      await waitFor(() => expect(stub.getAttribute("data-models-summary")).toContain("stop"));
+      expect(stub).toHaveAttribute("data-anchor", "none");
+      fireEvent.click(screen.getByRole("button", { name: "stub-first-point-tap" }));
+      expect(stub).toHaveAttribute("data-anchor", "none");
+      fireEvent.click(screen.getByRole("button", { name: UI_LABELS.MAP_PANEL.ROTEIRO_STOP.EDIT }));
+      expect(stub).toHaveAttribute("data-anchor", "-22.9,-43.2");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([{ railPath: undefined }, { railPath: [{ from: 1, to: 2 }] }])("gestos: agrupar pelo painel preserva grupos e tracado ($railPath)", async ({ railPath }) => {
     uploaderState.routes = { "A-1": rowsThreePoints };
     roadGraphState.graph = squareGraph;

@@ -972,8 +972,10 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       // A stop parked on the street keeps the gesture car (it turns black). The
       // map must not draw a second vehicle marker, and that anchor does not move.
       // Address-born drafts still show the draggable car (RF-006.16).
-      anchor: draft?.parked ? null : (draft?.vehicleStop ?? expandedStop?.vehicleStop ?? (gestureModeActive && gestureSubMode !== "lasso" ? selectedStop?.vehicleStop : null) ?? null),
-      anchorDraggable: !draft?.parked && (draft !== null || (gestureModeActive && gestureSubMode !== "lasso" && (selectedStop !== null || expandedStop !== null))),
+      // In Meu roteiro the car shows only while editing. Selecting a saved stop
+      // does not. Classic mode still shows it when the stop is ungrouped.
+      anchor: draft?.parked ? null : (draft?.vehicleStop ?? (gestureModeActive ? null : (expandedStop?.vehicleStop ?? null))),
+      anchorDraggable: !draft?.parked && (draft !== null || (!gestureModeActive && expandedStop !== null)),
     }),
     [
       builderState.startPoint,
@@ -990,7 +992,6 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       vehicleRouteHighlight,
       footCircuit,
       gestureModeActive,
-      gestureSubMode,
     ]
   );
 

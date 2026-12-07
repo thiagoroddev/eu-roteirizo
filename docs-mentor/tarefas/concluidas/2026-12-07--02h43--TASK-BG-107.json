@@ -1,0 +1,149 @@
+{
+  "id": "TASK-BG-107",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "A ancora so aparece na edicao e o traco conserva os enderecos salvos",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/12/26 02:33",
+  "iniciada_em": "07/12/26 02:36",
+  "commit_base": "53d3830fb0ac4e961af1767b1b373defc4596098",
+  "concluida_em": "07/12/26 02:43",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "src/pages/MapPage.tsx - no Meu roteiro o carro da parada so aparece com a parada em edicao; no modo classico o carro do desagrupar continua",
+      "src/utils/routing/builder.ts - ao regravar o traco, a parada que ja existe conserva os enderecos, a ancora e o raio salvos",
+      "src/__tests__/utils/routing/builder.test.ts - a foto antiga do traco nao tira o endereco incluido depois",
+      "src/__tests__/pages/MapPage.test.tsx - clicar a parada no Meu roteiro nao mostra o carro; editar mostra"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "No Meu roteiro, clicar uma parada ja criada nao mostra o carro. O carro aparece ao editar a parada.",
+        "teste": "src/__tests__/pages/MapPage.test.tsx > gestos: clicar a parada nao mostra a ancora; editar mostra"
+      },
+      {
+        "texto": "No modo classico, a parada agrupada segue sem carro e o desagrupar continua mostrando o carro.",
+        "teste": "src/__tests__/pages/MapPage.test.tsx > desagrupar a parada firmada (2 cliques) MOSTRA o carro da ancora no mapa (RF-006.16)"
+      },
+      {
+        "texto": "Quando o traco cria a parada seguinte, a parada anterior conserva o endereco incluido pelo laco depois da captura. O endereco do raio tambem fica.",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > regravar o traco conserva enderecos incluidos depois da captura"
+      }
+    ],
+    "pedido_original": "Ao clicar uma parada ja criada, a ancora aparece e so deveria aparecer ao edita-la. Os enderecos incluidos com o laco saem da parada anterior quando o traco cria uma parada nova; os do raio permanecem.",
+    "solucao_sugerida": "Esconder o carro fora da edicao no Meu roteiro. Na regravacao do traco, a parada que ja existe fica com a lista salva, nao com a foto da captura.",
+    "impacto": "Meu roteiro: o carro da parada e a lista de enderecos quando o traco regrava uma parada ja salva. O modo classico, o laco de agrupar e o motor de rota nao mudam.",
+    "riscos": [
+      "A foto do traco deixa de atualizar a lista de uma parada ja salva. Endereco novo capturado vira parada nova, nao entra sozinho numa parada antiga.",
+      "No modo classico o carro do desagrupar precisa continuar. A regra nova vale so com o Meu roteiro ativo."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediu dois consertos pontuais. A proposta mexe na escolha do carro e na regravacao da parada, porque a causa esta nesses dois pontos. O teste de acerto do laco nao entra, porque esse caso ja foi resolvido.",
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma ADR trata do carro na consulta da parada nem da foto do traco. A restricao de nao alterar custo, ranking, selecao, agrupamento ou motores continua de fora: esta tarefa nao mexe nisso."
+    },
+    "reuso": {
+      "existentes": [
+        "APPLY_GESTURE_STOPS",
+        "carro do rascunho em MapPage",
+        "carro do desagrupar no modo classico"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "O pedido corrige dois comportamentos da tela e precisava de causa antes do codigo.",
+          "origem": "skill"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Cada conserto tem um teste que falharia no comportamento antigo.",
+          "origem": "skill"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "A foto do traco e o carro ja existem. O cuidado e nao apagar o desagrupar do modo classico.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao",
+        "justificativa": "Dois pontos no codigo e dois testes. A prova visual fica no Meu roteiro.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      }
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "O teste prova a lista e o atributo do carro. So o mapa mostra se o carro some ao clicar e se o endereco do laco continua na parada quando o traco segue.",
+      "roteiro": "npm --prefix /run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/eu-roteirizo-wt/task-TASK-BG-107 run dev:lab — Meu roteiro: clicar a parada nao mostra o carro; editar mostra. Incluir endereco pelo laco, salvar, passar por outro endereco: o endereco do laco continua na parada anterior.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "No Meu roteiro, clicar a parada salva nao mostra o carro e editar mostra. O endereco incluido pelo laco permanece na parada anterior quando o traco cria a seguinte. Operador confirmou: corrigido.",
+      "executado_em": "07/12/26 02:43",
+      "commit_execucao": "53d3830fb0ac4e961af1767b1b373defc4596098",
+      "arvore_hash": "443bf73328f7e153b3cebb36b2d671a269c00a6f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/12/26 02:43",
+  "validacao_motivo": "No Meu roteiro, clicar a parada salva nao mostra o carro e editar mostra. O endereco incluido pelo laco permanece na parada anterior quando o traco cria a seguinte. Operador confirmou: corrigido.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-07--02h43--TASK-BG-107--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "No Meu roteiro o carro so aparece na edicao, e a parada regravada pelo traco conserva os enderecos salvos.",
+    "aprendizados": [
+      "A foto do traco nao recebe o que o laco incluiu depois. Regravar pela foto apaga so esses enderecos.",
+      "O carro ao clicar vinha da parada selecionada, nao do rascunho."
+    ],
+    "limites_conhecidos": [
+      "Endereco capturado depois nao entra sozinho numa parada ja salva. Ele vira parada nova.",
+      "O acerto do laco que pegava uns enderecos e ignorava outros nao foi alterado."
+    ]
+  }
+}

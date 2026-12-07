@@ -652,12 +652,21 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
       }
       preservedSequencedStops.sort((a, b) => a.order - b.order);
 
-      // 2. Build new sequenced stops from action.capturedGroups
+      // 2. Build new sequenced stops from action.capturedGroups.
+      // A stop already saved keeps the addresses, the anchor and the radius from
+      // the edit. The rail photo only remembers the stop as it was when the car
+      // first passed, so rewriting from it would drop addresses added later.
       const newSequencedStops: RouteStop[] = [];
       for (let i = 0; i < action.capturedGroups.length; i++) {
         const group = action.capturedGroups[i]!;
+        const provisionalSeed = group.seedPointId && byId.has(group.seedPointId) ? group.seedPointId : group.pointIds.find((id) => byId.has(id));
+        const stopId = group.groupId ? (group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`) : provisionalSeed ? `stop_${provisionalSeed}` : "";
+        if (!stopId) continue;
+        const existing = state.stops.find((s) => s.id === stopId);
+        const saved = existing && !existing.pendingSequence && existing.order > 0 ? existing : null;
+        const sourceIds = saved ? saved.pointIds : group.pointIds;
         const validPointIds: string[] = [];
-        for (const id of group.pointIds) {
+        for (const id of sourceIds) {
           if (byId.has(id) && !ignored.has(id) && !assignedIds.has(id)) {
             validPointIds.push(id);
             assignedIds.add(id);
@@ -666,21 +675,20 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
 
         if (validPointIds.length === 0) continue;
 
-        const seedId = group.seedPointId && byId.has(group.seedPointId) ? group.seedPointId : validPointIds[0]!;
-        const stopId = group.groupId ? (group.groupId.startsWith("stop_") ? group.groupId : `stop_${group.groupId}`) : `stop_${seedId}`;
-        const isPending = group.pendingSequence === true;
+        const isPending = saved ? false : group.pendingSequence === true;
 
         newSequencedStops.push({
           id: stopId,
           order: isPending ? 0 : preservedSequencedStops.length + newSequencedStops.filter((s) => !s.pendingSequence).length + 1,
-          vehicleStop: group.vehicleStop,
+          vehicleStop: saved ? saved.vehicleStop : group.vehicleStop,
           pointIds: validPointIds,
-          radiusMeters: Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
-          reversed: false,
-          vehicleStopIsDefault: true,
-          colorIndex: group.colorIndex,
+          radiusMeters: saved ? saved.radiusMeters : Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
+          reversed: saved ? (saved.reversed ?? false) : false,
+          vehicleStopIsDefault: saved ? (saved.vehicleStopIsDefault ?? true) : true,
+          anchorLabel: saved ? saved.anchorLabel : undefined,
+          colorIndex: saved ? (saved.colorIndex ?? group.colorIndex) : group.colorIndex,
           pendingSequence: isPending || undefined,
-          polygon: group.polygon,
+          polygon: saved ? (saved.polygon ?? group.polygon) : group.polygon,
         });
       }
 
