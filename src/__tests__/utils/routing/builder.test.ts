@@ -837,6 +837,51 @@ describe("routeBuilderReducer · APPLY_GESTURE_STOPS", () => {
     expect(unassignedPoints(again.points, again.stops).map((point) => point.id)).toEqual(["d"]);
   });
 
+  it("o traco acrescenta a porta seguinte e o recuo tira so ela", () => {
+    const captured = run(initial(), {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [
+        {
+          groupId: "point_a",
+          seedPointId: "a",
+          pointIds: ["a"],
+          vehicleStop: { lat: a.lat, lng: a.lng },
+          radiusMeters: 10,
+        },
+      ],
+    });
+
+    const grown = run(captured, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [
+        {
+          groupId: "point_a",
+          seedPointId: "a",
+          pointIds: ["a", "b"],
+          vehicleStop: { lat: a.lat, lng: a.lng },
+          radiusMeters: 20,
+        },
+      ],
+    });
+    expect(grown.stops.find((stop) => stop.id === "stop_point_a")?.pointIds).toEqual(["a", "b"]);
+    expect(grown.stops.find((stop) => stop.id === "stop_point_a")?.vehicleStop).toEqual({ lat: a.lat, lng: a.lng });
+
+    const retracted = run(grown, {
+      type: "APPLY_GESTURE_STOPS",
+      capturedGroups: [
+        {
+          groupId: "point_a",
+          seedPointId: "a",
+          pointIds: ["a"],
+          vehicleStop: { lat: a.lat, lng: a.lng },
+          radiusMeters: 10,
+        },
+      ],
+      releasedPointIds: ["b"],
+    });
+    expect(retracted.stops.find((stop) => stop.id === "stop_point_a")?.pointIds).toEqual(["a"]);
+  });
+
   it("persiste gestureRailPath em state e plannedRoute", () => {
     const state = initial();
     const railPath = [

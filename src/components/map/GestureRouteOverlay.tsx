@@ -18,7 +18,7 @@ import type { DeliveryPoint, RouteStop, LatLng, GestureRailSegment } from "../..
 import type { RoadGraph } from "../../utils/routing/graph";
 import { type LassoGroup, type ScreenPoint, simplifyLassoPolygon, isLassoClosed, isPointInPolygon } from "../../utils/routing/gestureLasso";
 import { type RailCursorState, type RailSegment, createRailGraphIndex, initRailCursor, stepRailCursor, evaluateIntersectionCandidates } from "../../utils/routing/gestureRail";
-import { type CapturedGroup, type CaptureRailOptions, captureGroupsAlongRail } from "../../utils/routing/gestureCapture";
+import { type CapturedGroup, type CaptureRailOptions, captureGroupsAlongRail, foldAddressCaptures } from "../../utils/routing/gestureCapture";
 import { nearestEdge } from "../../utils/routing/match";
 import { addressFront } from "../../utils/routing/vehicleStop";
 import { UI_LABELS } from "../../constants/uiLabels";
@@ -33,7 +33,7 @@ export interface GestureRouteOverlayProps {
   points: DeliveryPoint[];
   stops: RouteStop[];
   initialRailPath?: GestureRailSegment[];
-  onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[], railPath?: GestureRailSegment[], releasedStopIds?: string[]) => void;
+  onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[], railPath?: GestureRailSegment[], releasedStopIds?: string[], releasedPointIds?: string[]) => void;
   /** Short tap on the car, or the menu button. The position is where the car already sits. */
   onParkHere?: (position: LatLng) => void;
   parkDisabled?: boolean;
@@ -139,6 +139,9 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   }, [railState]);
   const ownedIdsRef = useRef<string[]>([]);
   const publishedKeyRef = useRef("");
+  const publishedAddressIdsRef = useRef<Set<string>>(new Set());
+  const pointsByIdRef = useRef(pointsById);
+  pointsByIdRef.current = pointsById;
   const onApplyStopsRef = useRef(onApplyStops);
   const captureSuspendedRef = useRef(parkDisabled);
   const carRef = useRef<HTMLButtonElement>(null);
@@ -247,13 +250,19 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
 
   const publishRail = (captures: CapturedGroup[], rail: RailCursorState | null, forcePath: boolean) => {
     if (captureSuspendedRef.current) return;
-    const ids = captures.map((capture) => (capture.groupId.startsWith("stop_") ? capture.groupId : `stop_${capture.groupId}`));
-    const key = ids.join(",");
-    if (!forcePath && key === publishedKeyRef.current) return;
+    const folded = foldAddressCaptures(captures, pointsByIdRef.current);
+    const ids = folded.map((capture) => (capture.groupId.startsWith("stop_") ? capture.groupId : `stop_${capture.groupId}`));
+    const key = folded.map((capture, index) => `${ids[index]}:${capture.pointIds.join("+")}`).join(",");
+    const nextAddressIds = new Set<string>();
+    for (const capture of captures) for (const id of capture.pointIds) nextAddressIds.add(id);
+    const releasedPoints: string[] = [];
+    for (const id of publishedAddressIdsRef.current) if (!nextAddressIds.has(id)) releasedPoints.push(id);
+    publishedAddressIdsRef.current = nextAddressIds;
+    if (!forcePath && releasedPoints.length === 0 && key === publishedKeyRef.current) return;
     const released = ownedIdsRef.current.filter((id) => !ids.includes(id));
     ownedIdsRef.current = ids;
     publishedKeyRef.current = key;
-    onApplyStopsRef.current(captures, undefined, rail?.committedPath, released);
+    onApplyStopsRef.current(folded, undefined, rail?.committedPath, released, releasedPoints);
   };
 
   const rememberCaptures = (captures: CapturedGroup[], rail: RailCursorState | null) => {

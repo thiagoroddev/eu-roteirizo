@@ -1645,7 +1645,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                 if (!members.has(pointId)) dispatch({ type: "TOGGLE_DRAFT_POINT", pointId });
               }
             }}
-            onApplyStops={(capturedGroups, neutralGroups, railPath, releasedStopIds) => {
+            onApplyStops={(capturedGroups, neutralGroups, railPath, releasedStopIds, releasedPointIds) => {
               const mappedNeutrals = neutralGroups?.map((g) => ({
                 groupId: g.id,
                 pointIds: g.pointIds,
@@ -1660,6 +1660,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
                 neutralGroups: mappedNeutrals,
                 railPath,
                 releasedStopIds,
+                releasedPointIds,
                 preserveDraft: true,
               });
             }}

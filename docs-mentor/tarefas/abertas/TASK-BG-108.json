@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "No traco, portas da mesma calçada entram na parada em escada de 30, 15 e 5 metros",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": "compacto",
   "valor": "importante",
@@ -15,29 +15,129 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "07/12/26 03:42",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "07/12/26 03:43",
+  "commit_base": "5411103c514b95014f16be98c191c27b506a24d2",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "src/utils/routing/gestureCapture.ts - junta portas seguidas da mesma calçada em 30, 15 e 5 metros e marca o lado da via",
+      "src/components/map/GestureRouteOverlay.tsx - publica a parada já agrupada e avisa quando o recuo solta uma porta",
+      "src/utils/routing/builder.ts - a parada do traço recebe a porta nova e solta a que o recuo largou, sem tirar endereço posto à mão",
+      "src/pages/MapPage.tsx - repassa as portas que o traço soltou",
+      "src/__tests__/utils/routing/gestureCapture.test.ts - escada, outro lado, outra rua e laço",
+      "src/__tests__/utils/routing/builder.test.ts - a porta seguinte entra e o recuo tira só ela"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Na mesma calçada, a segunda porta entra a menos de 30 m, a terceira a menos de 15 m e a quarta a menos de 5 m. A quinta abre outra parada.",
+        "teste": "src/__tests__/utils/routing/gestureCapture.test.ts > junta portas da mesma calçada em 30, depois 15, depois 5 metros"
+      },
+      {
+        "texto": "O outro lado entra a menos de 30 m da última porta do mesmo lado. A 30 m ou mais, ou outra rua, abre parada nova.",
+        "teste": "src/__tests__/utils/routing/gestureCapture.test.ts > o outro lado entra a menos de 30 metros"
+      },
+      {
+        "texto": "A porta seguinte entra na parada do traço e o recuo tira só ela. A âncora fica na primeira.",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > o traco acrescenta a porta seguinte e o recuo tira so ela"
+      }
+    ],
+    "impacto": "Meu roteiro, no traçado pelo carro. O laço, o modo clássico e o agrupamento do laboratório não mudam.",
+    "riscos": [
+      "Porta a menos de 3 m do eixo da via não conta como outro lado.",
+      "Os três limites ficam fixos. Ajuste pede outra leva."
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediu menos cliques no traçado, com a escada 30, 15 e 5. A proposta é essa escada na captura que já existe, porque a parada e o recuo já estão no roteiro.",
+    "pedido_original": "Ao traçar, se a porta estiver a menos de 30 m da anterior, entra na parada; a seguinte a menos de 15; a seguinte a menos de 5. Sem atravessar rua: atravessar zera e volta a 30. Pode executar e ajustar depois.",
+    "solucao_sugerida": "Escada de distâncias de porta a porta, na ordem do traçado, zerada ao mudar de rua ou de lado.",
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma ADR trata da escada do traçado. O agrupamento do laboratório permanece como está."
+    },
+    "reuso": {
+      "existentes": [
+        "captureGroupsAlongRail",
+        "haversine",
+        "isSameStreetName",
+        "APPLY_GESTURE_STOPS"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "A escada substitui o limiar único e precisava ser fechada antes do código.",
+          "origem": "skill"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "A distância é em metros e o lado é em relação ao sentido do carro.",
+          "origem": "skill"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Cada degrau, o outro lado e o recuo têm um caso que falharia na parada única.",
+          "origem": "skill"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "A captura continua presa à via e a escada só decide se a porta entra na última parada.",
+          "origem": "skill"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "moderada",
+        "dimensao_dominante": "acoplamento",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "moderada",
+        "dimensao_dominante": "acoplamento",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "A captura do traço já cria uma parada por porta e o recuo já solta a última. A distância em metros é o haversine do projeto."
+      ],
+      "motivo_descarte": "Campo de configuração e limiar único de 30 m foram deixados de lado: a escada 30, 15 e 5 ficou fixa, como pedido.",
+      "o_que_resta_construir": "Na tela, o 23 da Francisco Otaviano ficou fora do grupo do 15 e do 17, e a Nossa Senhora de Copacabana 1344 e 1335 continuaram separadas. Isso fica para a tarefa seguinte."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Captura por porta, recuo e publicação da parada já existiam. O agrupamento do laboratório não serve a este traço.",
+      "custo_estimado": "A escada entrou na captura que já existe, sem serviço pago nem dependência nova.",
+      "dependencias_ou_infra": "Nenhuma dependência nova. Vitest e a malha já usados no traço.",
+      "tempo_substituido": "Sem motor novo: a conta é de porta a porta, na ordem em que o carro passa."
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
-  "tarefas_geradas": [],
+  "tarefas_geradas": ["TASK-BG-109"],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],

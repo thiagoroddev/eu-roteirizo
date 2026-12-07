@@ -3,7 +3,8 @@ import type { DeliveryPoint } from "../../../types/routing";
 import type { LassoGroup } from "../../../utils/routing/gestureLasso";
 import { initRailCursor, createRailGraphIndex, stepRailCursor, type RailCursorState } from "../../../utils/routing/gestureRail";
 import type { RoadGraph } from "../../../utils/routing/graph";
-import { captureGroupsAlongRail } from "../../../utils/routing/gestureCapture";
+import { captureGroupsAlongRail, foldAddressCaptures, travelSideOf, type CapturedGroup } from "../../../utils/routing/gestureCapture";
+import { haversine } from "../../../utils/routing/geo";
 
 describe("gestureCapture · captureGroupsAlongRail", () => {
   // Grafo sintético:
@@ -632,4 +633,152 @@ it.each([1, 5, 10])("recovers from a curb through a %s m entrance and captures o
     expect(captures.map(({ groupId, order, pointIds }) => ({ groupId, order, pointIds }))).toEqual([{ groupId: group.id, order: 1, pointIds: [point.id] }]);
     expect(captures[0]!.capturedAtEdge).toMatchObject({ from: "C", to: "D" });
   }
+});
+
+describe("gestureCapture · foldAddressCaptures", () => {
+  const north = (id: string, meters: number): DeliveryPoint => ({
+    id,
+    lat: meters / 111_320,
+    lng: 0,
+    address: id,
+    packageCount: 1,
+    packages: [],
+  });
+
+  const door = (id: string, meters: number, street = "Rua A", side: CapturedGroup["travelSide"] = "left"): CapturedGroup => ({
+    groupId: `point_${id}`,
+    order: 1,
+    seedPointId: id,
+    pointIds: [id],
+    vehicleStop: { lat: meters / 111_320, lng: 0 },
+    radiusMeters: 10,
+    pendingSequence: false,
+    streetName: street,
+    travelSide: side,
+    capturedAtEdge: { from: "A", to: "B", segmentIndex: 0 },
+  });
+
+  const points = (...doors: DeliveryPoint[]) => new Map(doors.map((point) => [point.id, point]));
+
+  it("junta portas da mesma calçada em 30, depois 15, depois 5 metros", () => {
+    const a = north("a", 0);
+    const b = north("b", 20);
+    const c = north("c", 32);
+    const d = north("d", 36);
+    const folded = foldAddressCaptures([door("a", 0), door("b", 20), door("c", 32), door("d", 36)], points(a, b, c, d));
+
+    expect(folded).toHaveLength(1);
+    expect(folded[0]!.groupId).toBe("point_a");
+    expect(folded[0]!.vehicleStop).toEqual({ lat: 0, lng: 0 });
+    expect(folded[0]!.pointIds).toContain("a");
+    expect(folded[0]!.pointIds).toContain("b");
+    expect(folded[0]!.pointIds).toContain("c");
+    expect(folded[0]!.pointIds).toContain("d");
+    expect(haversine(a, d)).toBeLessThan(50);
+  });
+
+  it("a quinta porta abre outra parada e a distância seguinte volta a 30", () => {
+    const doors = [0, 20, 32, 36, 39, 50].map((meters, index) => north(String.fromCharCode(97 + index), meters));
+    const folded = foldAddressCaptures(
+      doors.map((point, index) => door(point.id, [0, 20, 32, 36, 39, 50][index]!)),
+      points(...doors)
+    );
+
+    expect(folded.map((group) => group.pointIds)).toEqual([
+      ["a", "b", "c", "d"],
+      ["e", "f"],
+    ]);
+  });
+
+  it("um salto maior que o degrau abre parada nova", () => {
+    const a = north("a", 0);
+    const b = north("b", 20);
+    const c = north("c", 40);
+    const folded = foldAddressCaptures([door("a", 0), door("b", 20), door("c", 40)], points(a, b, c));
+
+    expect(folded.map((group) => group.seedPointId)).toEqual(["a", "c"]);
+    expect(folded[0]!.pointIds).toEqual(expect.arrayContaining(["a", "b"]));
+    expect(folded[1]!.pointIds).toEqual(["c"]);
+  });
+
+  it("o outro lado entra a menos de 30 metros", () => {
+    const a = north("a", 0);
+    const b = north("b", 28);
+    const folded = foldAddressCaptures([door("a", 0, "Rua A", "left"), door("b", 28, "Rua A", "right")], points(a, b));
+
+    expect(folded).toHaveLength(1);
+    expect(folded[0]!.pointIds).toEqual(expect.arrayContaining(["a", "b"]));
+  });
+
+  it("o numero do outro lado nao vira a referencia do mesmo lado", () => {
+    const a = north("a", 0);
+    const b = north("b", 10);
+    const c = north("c", 16);
+    const d = north("d", 24);
+    const folded = foldAddressCaptures(
+      [door("a", 0, "Rua A", "left"), door("b", 10, "Rua A", "left"), door("c", 16, "Rua A", "right"), door("d", 24, "Rua A", "left")],
+      points(a, b, c, d)
+    );
+
+    expect(folded).toHaveLength(1);
+    expect(folded[0]!.pointIds).toEqual(expect.arrayContaining(["a", "b", "c", "d"]));
+  });
+
+  it("a travessia curta continua valendo no ultimo degrau", () => {
+    const a = north("a", 0);
+    const b = north("b", 10);
+    const c = north("c", 20);
+    const d = north("d", 28);
+    const folded = foldAddressCaptures(
+      [door("a", 0, "Rua A", "left"), door("b", 10, "Rua A", "left"), door("c", 20, "Rua A", "left"), door("d", 28, "Rua A", "right")],
+      points(a, b, c, d)
+    );
+
+    expect(folded).toHaveLength(1);
+    expect(folded[0]!.pointIds).toContain("d");
+  });
+
+  it("o outro lado longe abre parada nova", () => {
+    const a = north("a", 0);
+    const b = north("b", 35);
+    const c = north("c", 45);
+    const folded = foldAddressCaptures([door("a", 0, "Rua A", "left"), door("b", 35, "Rua A", "right"), door("c", 45, "Rua A", "right")], points(a, b, c));
+
+    expect(folded.map((group) => group.pointIds)).toEqual([["a"], ["b", "c"]]);
+  });
+
+  it("mudar de rua zera a escada", () => {
+    const a = north("a", 0);
+    const b = north("b", 10);
+    const folded = foldAddressCaptures([door("a", 0, "Rua A"), door("b", 10, "Rua B")], points(a, b));
+
+    expect(folded).toHaveLength(2);
+    expect(folded[1]!.seedPointId).toBe("b");
+  });
+
+  it("um grupo de laço não entra na escada", () => {
+    const a = north("a", 0);
+    const b = north("b", 10);
+    const lasso: CapturedGroup = {
+      groupId: "lasso_1",
+      order: 2,
+      seedPointId: "z",
+      pointIds: ["z"],
+      vehicleStop: { lat: 0, lng: 0 },
+      radiusMeters: 10,
+      pendingSequence: false,
+      capturedAtEdge: { from: "A", to: "B", segmentIndex: 0 },
+    };
+    const folded = foldAddressCaptures([door("a", 0), lasso, door("b", 10)], points(a, b, north("z", 5)));
+
+    expect(folded.map((group) => group.groupId)).toEqual(["point_a", "lasso_1", "point_b"]);
+  });
+
+  it("o lado do carro: norte é esquerda, sul é direita, a faixa é centro", () => {
+    const from = { lat: 0, lng: 0 };
+    const to = { lat: 0, lng: 0.001 };
+    expect(travelSideOf(from, to, { lat: 0.0001, lng: 0.0005 })).toBe("left");
+    expect(travelSideOf(from, to, { lat: -0.0001, lng: 0.0005 })).toBe("right");
+    expect(travelSideOf(from, to, { lat: 0, lng: 0.0005 })).toBe("center");
+  });
 });

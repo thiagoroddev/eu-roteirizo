@@ -35,6 +35,10 @@ export interface CapturedGroup {
     to: NodeId;
     segmentIndex: number;
   };
+  /** Street the car was on when this door was captured. */
+  streetName?: string;
+  /** Side of the door relative to the car's direction of travel. */
+  travelSide?: "left" | "right" | "center";
 }
 
 export interface CaptureRailOptions {
@@ -49,6 +53,114 @@ export interface CaptureRailOptions {
 }
 
 const DEFAULT_CAPTURE_RADIUS_METERS = 18;
+
+/** Consecutive doors on the same sidewalk join under these gaps, in order. The sum is the longest stop. */
+export const STREET_GROUP_GAPS_METERS = [30, 15, 5] as const;
+
+/**
+ * Door-to-door to the opposite sidewalk.
+ * Under 30 m it joins the current stop. A wider gap starts a new one.
+ */
+export const OPPOSITE_SIDE_JOIN_METERS = 30;
+
+const SIDE_CENTER_METERS = 3;
+const METERS_PER_DEGREE = 111_320;
+
+/**
+ * Which side of the driven segment the door sits on.
+ * A door within a few meters of the centerline is "center" so GPS noise does not split the stop.
+ */
+export const travelSideOf = (from: LatLng, to: LatLng, point: LatLng): "left" | "right" | "center" => {
+  const cos = Math.cos((((from.lat + to.lat) / 2) * Math.PI) / 180);
+  const dx = (to.lng - from.lng) * cos * METERS_PER_DEGREE;
+  const dy = (to.lat - from.lat) * METERS_PER_DEGREE;
+  const px = (point.lng - from.lng) * cos * METERS_PER_DEGREE;
+  const py = (point.lat - from.lat) * METERS_PER_DEGREE;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.5) return "center";
+  const lateral = (dx * py - dy * px) / length;
+  if (Math.abs(lateral) < SIDE_CENTER_METERS) return "center";
+  return lateral > 0 ? "left" : "right";
+};
+
+const isDoorCapture = (capture: CapturedGroup): boolean => capture.groupId.startsWith("point_") || capture.groupId.startsWith("stop_point_");
+
+interface OpenChain {
+  capture: CapturedGroup;
+  /** Last door on the sidewalk the ladder walks. An even number across the street does not replace it. */
+  sameSideTipId: string;
+  /** How many doors on that sidewalk are already in the stop, including the first. */
+  sameSideCount: number;
+  streetName?: string;
+  side?: "left" | "right";
+}
+
+const noteStreet = (chain: OpenChain, capture: CapturedGroup) => {
+  if (capture.streetName) chain.streetName = capture.streetName;
+};
+
+const leavesTheStreet = (chain: OpenChain, capture: CapturedGroup): boolean => {
+  if (chain.streetName && capture.streetName && !isSameStreetName(chain.streetName, capture.streetName)) return true;
+  return false;
+};
+
+const isOppositeSide = (chain: OpenChain, capture: CapturedGroup): boolean => {
+  const side = capture.travelSide;
+  if (!chain.side || (side !== "left" && side !== "right")) return false;
+  return chain.side !== side;
+};
+
+const openChain = (capture: CapturedGroup): OpenChain => {
+  const side = capture.travelSide === "left" || capture.travelSide === "right" ? capture.travelSide : undefined;
+  const chain: OpenChain = {
+    capture: { ...capture, pointIds: [...capture.pointIds] },
+    sameSideTipId: capture.seedPointId || capture.pointIds[capture.pointIds.length - 1] || "",
+    sameSideCount: 1,
+    side,
+  };
+  noteStreet(chain, capture);
+  return chain;
+};
+
+/**
+ * Joins consecutive door captures along the street.
+ * The first gap must be under 30 m, the next under 15 m, the next under 5 m.
+ * The opposite sidewalk joins when the gap to the last same-side door is under 30 m.
+ * That crossing does not spend a ladder step and does not become the door the next same-side number is measured from.
+ * A street change, or a wider crossing, starts a new stop and the next gap is 30 m again.
+ * The car stays at the first door. Lasso groups are left untouched and break the chain.
+ */
+export const foldAddressCaptures = (captures: CapturedGroup[], pointsById: Map<string, DeliveryPoint>): CapturedGroup[] => {
+  const chains: OpenChain[] = [];
+  for (const capture of captures) {
+    const doorId = capture.seedPointId || capture.pointIds[0];
+    const door = doorId ? pointsById.get(doorId) : undefined;
+    const current = chains[chains.length - 1];
+    const opposite = current ? isOppositeSide(current, capture) : false;
+    const tip = current ? pointsById.get(current.sameSideTipId) : undefined;
+    const gap = tip && door ? haversine(tip, door) : Number.POSITIVE_INFINITY;
+    const gapLimit = opposite ? OPPOSITE_SIDE_JOIN_METERS : STREET_GROUP_GAPS_METERS[current ? current.sameSideCount - 1 : 0];
+    const join = current && door && gapLimit !== undefined && isDoorCapture(current.capture) && isDoorCapture(capture) && gap < gapLimit && !leavesTheStreet(current, capture);
+    if (!current || !join || !door) {
+      chains.push(openChain(capture));
+      continue;
+    }
+    const ids = [...current.capture.pointIds, door.id];
+    const members = ids.map((id) => pointsById.get(id)).filter((point): point is DeliveryPoint => point !== undefined);
+    current.capture.pointIds = nearestFirstOrder(current.capture.vehicleStop, members, false, current.capture.seedPointId);
+    let radius = current.capture.radiusMeters;
+    for (const member of members) radius = Math.max(radius, haversine(current.capture.vehicleStop, member));
+    current.capture.radiusMeters = Math.round(radius);
+    noteStreet(current, capture);
+    if (!opposite) {
+      current.sameSideTipId = door.id;
+      current.sameSideCount += 1;
+      if (capture.travelSide === "left" || capture.travelSide === "right") current.side = capture.travelSide;
+    }
+  }
+  const firstOrder = captures.find((capture) => capture.order > 0)?.order ?? 1;
+  return chains.map((chain, index) => ({ ...chain.capture, order: firstOrder + index }));
+};
 
 interface TraversedSegment {
   from: NodeId;
@@ -319,6 +431,8 @@ export function captureGroupsAlongRail(
               radiusMeters: Math.round(Math.max(10, proj.distance)),
               colorIndex: candidate.colorIndex,
               pendingSequence: false,
+              streetName: seg.wayName,
+              travelSide: travelSideOf(seg.fromCoord, seg.toCoord, seed),
               capturedAtEdge: {
                 from: seg.from,
                 to: seg.to,

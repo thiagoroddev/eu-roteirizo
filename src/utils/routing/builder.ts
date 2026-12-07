@@ -113,6 +113,8 @@ export type RouteBuilderAction =
       railPath?: GestureRailSegment[];
       /** Sequenced stops this rail session no longer covers. Retracting the trace drops them. */
       releasedStopIds?: string[];
+      /** Doors the trace no longer covers. They leave the stop; addresses added by hand stay. */
+      releasedPointIds?: string[];
       /** Live sync must not cancel an open edit. The explicit apply used to clear it. */
       preserveDraft?: boolean;
     }
@@ -170,6 +172,14 @@ const normalizeOrders = (stops: RouteStop[]): RouteStop[] => {
     const targetOrder = nextOrder++;
     return stop.order === targetOrder ? stop : { ...stop, order: targetOrder };
   });
+};
+
+/** Keeps a hand-moved anchor's radius. While the car is still the trace's, the circle grows with the group. */
+const radiusCovering = (saved: RouteStop | null, groupRadius: number | undefined, groupAnchor: LatLng, fallback: number): number => {
+  if (!saved) return Math.max(0, groupRadius ?? fallback);
+  const anchorMoved = saved.vehicleStop.lat !== groupAnchor.lat || saved.vehicleStop.lng !== groupAnchor.lng;
+  if (anchorMoved) return saved.radiusMeters;
+  return Math.max(saved.radiusMeters, groupRadius ?? 0);
 };
 
 /** Ids assigned to any stop other than `excludeStopId` (a point lives in ONE stop). */
@@ -612,6 +622,11 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
       const byId = indexPointsById(state.points);
       const ignored = new Set(state.ignoredPointIds);
       const released = new Set(action.releasedStopIds ?? []);
+      const releasedPoints = new Set(action.releasedPointIds ?? []);
+      const incomingPointIds = new Set<string>();
+      for (const group of action.capturedGroups) {
+        for (const id of group.pointIds) incomingPointIds.add(id);
+      }
       const assignedIds = new Set<string>();
 
       // Track incoming captured points and IDs
@@ -653,9 +668,9 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
       preservedSequencedStops.sort((a, b) => a.order - b.order);
 
       // 2. Build new sequenced stops from action.capturedGroups.
-      // A stop already saved keeps the addresses, the anchor and the radius from
-      // the edit. The rail photo only remembers the stop as it was when the car
-      // first passed, so rewriting from it would drop addresses added later.
+      // The trace sends the doors it currently holds. Addresses added by hand stay.
+      // A door the trace lets go of is listed in releasedPointIds and leaves.
+      // The anchor the user moved stays where they left it.
       const newSequencedStops: RouteStop[] = [];
       for (let i = 0; i < action.capturedGroups.length; i++) {
         const group = action.capturedGroups[i]!;
@@ -664,7 +679,8 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         if (!stopId) continue;
         const existing = state.stops.find((s) => s.id === stopId);
         const saved = existing && !existing.pendingSequence && existing.order > 0 ? existing : null;
-        const sourceIds = saved ? saved.pointIds : group.pointIds;
+        const manualIds = saved ? saved.pointIds.filter((id) => !releasedPoints.has(id) && !incomingPointIds.has(id)) : [];
+        const sourceIds = saved ? [...group.pointIds, ...manualIds] : group.pointIds;
         const validPointIds: string[] = [];
         for (const id of sourceIds) {
           if (byId.has(id) && !ignored.has(id) && !assignedIds.has(id)) {
@@ -682,7 +698,7 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
           order: isPending ? 0 : preservedSequencedStops.length + newSequencedStops.filter((s) => !s.pendingSequence).length + 1,
           vehicleStop: saved ? saved.vehicleStop : group.vehicleStop,
           pointIds: validPointIds,
-          radiusMeters: saved ? saved.radiusMeters : Math.max(0, group.radiusMeters ?? state.config.autoRadiusMeters ?? 30),
+          radiusMeters: radiusCovering(saved, group.radiusMeters, group.vehicleStop, state.config.autoRadiusMeters ?? 30),
           reversed: saved ? (saved.reversed ?? false) : false,
           vehicleStopIsDefault: saved ? (saved.vehicleStopIsDefault ?? true) : true,
           anchorLabel: saved ? saved.anchorLabel : undefined,
