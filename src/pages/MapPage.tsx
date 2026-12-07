@@ -410,6 +410,17 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const gestureModeActive = mode === "roteiro" && routingMethod === "gestures";
   const [gestureSubMode, setGestureSubMode] = useState<GestureSubMode>("pan");
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  // While a stop is open the lasso selects addresses for it. Closing the edit
+  // returns the next loop to grouping. The current radius also takes neutral
+  // groups that sit inside it: they are not stops yet.
+  useEffect(() => {
+    if (!draft) {
+      if (gestureSubMode === "pick") setGestureSubMode("pan");
+      return;
+    }
+    if (gestureSubMode === "lasso") setGestureSubMode("pick");
+    dispatch({ type: "SET_DRAFT_RADIUS", radiusMeters: draft.radiusMeters });
+  }, [draft, gestureSubMode]);
 
   const resetStartUi = useCallback(() => {
     setArmedMapTap(false);
@@ -1601,12 +1612,12 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         // WHAT to frame and HOW CLOSE, by selection context (RF-006.4.20).
         focusBounds={mode === "roteiro" && roteiroFocus ? roteiroFocus.bounds : undefined}
         focusMaxZoom={mode === "roteiro" && roteiroFocus ? roteiroFocus.maxZoom : undefined}
-        onMapTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleMapTap : undefined}
-        onModelTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleModelTap : undefined}
-        onModelExpand={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleModelExpand : undefined}
-        onStartTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleStartTap : undefined}
-        onAnchorDragEnd={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleAnchorDragEnd : undefined}
-        onAnchorTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode !== "lasso") ? handleAnchorTap : undefined}
+        onMapTap={mode === "roteiro" && (!gestureModeActive || (gestureSubMode !== "lasso" && gestureSubMode !== "pick")) ? handleMapTap : undefined}
+        onModelTap={mode === "roteiro" && (!gestureModeActive || (gestureSubMode !== "lasso" && gestureSubMode !== "pick")) ? handleModelTap : undefined}
+        onModelExpand={mode === "roteiro" && (!gestureModeActive || (gestureSubMode !== "lasso" && gestureSubMode !== "pick")) ? handleModelExpand : undefined}
+        onStartTap={mode === "roteiro" && (!gestureModeActive || (gestureSubMode !== "lasso" && gestureSubMode !== "pick")) ? handleStartTap : undefined}
+        onAnchorDragEnd={mode === "roteiro" && (!gestureModeActive || (gestureSubMode !== "lasso" && gestureSubMode !== "pick")) ? handleAnchorDragEnd : undefined}
+        onAnchorTap={mode === "roteiro" && (!gestureModeActive || (gestureSubMode !== "lasso" && gestureSubMode !== "pick")) ? handleAnchorTap : undefined}
         roteiroOverlay={mode === "roteiro" ? roteiroOverlay : undefined}
         onMapReady={setMapInstance}
       >
@@ -1624,6 +1635,15 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
             onParkHere={handleParkHere}
             parkDisabled={draft !== null}
             traceLocked={draft?.parked === true}
+            draftOpen={draft !== null}
+            draftPointIds={draft?.pointIds ?? []}
+            onPickAddresses={(pointIds) => {
+              if (!draft) return;
+              const members = new Set(draft.pointIds);
+              for (const pointId of pointIds) {
+                if (!members.has(pointId)) dispatch({ type: "TOGGLE_DRAFT_POINT", pointId });
+              }
+            }}
             onApplyStops={(capturedGroups, neutralGroups, railPath, releasedStopIds) => {
               const mappedNeutrals = neutralGroups?.map((g) => ({
                 groupId: g.id,

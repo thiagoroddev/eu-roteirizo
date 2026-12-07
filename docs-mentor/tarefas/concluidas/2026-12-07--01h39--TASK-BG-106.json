@@ -1,0 +1,179 @@
+{
+  "id": "TASK-BG-106",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Na edicao da parada o botao de laco vira selecionador em massa de enderecos",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/12/26 15:29",
+  "iniciada_em": "03/12/26 15:29",
+  "commit_base": "e36a30df7a5c25de4cf5da0ccb2a3e0b1a33cb28",
+  "concluida_em": "07/12/26 01:39",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "src/components/map/GestureRouteOverlay.tsx - com a parada em edicao o botao do laco fica ativo, troca o icone e o laço fechado inclui enderecos livres no rascunho em vez de criar grupo",
+      "src/pages/MapPage.tsx - recebe os ids cercados e inclui cada um no rascunho, sem tirar quem ja esta na parada",
+      "src/constants/uiLabels.ts - rotulo e instrucao do selecionador, so na edicao",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx - na edicao o risco inclui os enderecos; fora da edicao o laco continua criando grupo",
+      "src/utils/routing/builder.ts - o raio e o laco puxam enderecos de grupo neutro para a parada e tiram esses enderecos do grupo",
+      "src/__tests__/utils/routing/builder.test.ts - grupo dentro do raio entra na parada; parada ja firmada fica de fora"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Fora da edicao, o botao continua o laco de agrupar, com o icone atual, e o laço fechado cria grupo.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > confirms a neutral group on completed lasso without Apply"
+      },
+      {
+        "texto": "Na edicao da parada o botao fica ativo, com outro icone, e o laço fechado pede a inclusao dos enderecos livres de dentro.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > edit mode lasso selects free addresses instead of creating a group"
+      },
+      {
+        "texto": "Endereco que ja esta na parada ou em outra parada nao entra de novo nem sai.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > edit mode lasso ignores addresses already in this stop or in another stop"
+      }
+    ],
+    "pedido_original": "Quando estou editando a parada, o laco de agrupar fica desativado, mas ele seria util pra selecionar quais enderecos eu gostaria que fossem adicionados na parada. Torne o botao de agrupar num selecionador em massa, mas com icone diferente, apenas quando estiver no modo edicao de parada. Mantenha o agrupar no modo normal.",
+    "solucao_sugerida": "O mesmo botao, so na edicao, vira um laço que inclui os enderecos livres cercados na parada aberta. Fora da edicao ele continua agrupando.",
+    "impacto": "Barra de gestos do Meu roteiro, apenas com uma parada em edicao. O agrupamento por laço no modo normal, o trilho e o motor de rota nao mudam.",
+    "riscos": [
+      "TOGGLE_DRAFT_POINT tira o endereco se ele ja esta no rascunho. A inclusao em massa so pode chamar o toggle para quem ainda nao esta na parada.",
+      "Ao sair da edicao com o selecionador ativo, o proximo risco viraria grupo. Ao fechar a edicao o modo volta para navegar."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediu o botao de agrupar como selecionador so na edicao. A proposta reusa o traco do laço e a inclusao que ja existe. O tamanho e o do botao, porque o desenho e o teste de ponto dentro do poligono ja estao prontos.",
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma ADR trata do laço na edicao. A restricao de nao alterar agrupamento do produto vale para custo, ranking e motor. Este botao nao mexe nisso."
+    },
+    "reuso": {
+      "existentes": [
+        "traco do laço em GestureRouteOverlay",
+        "isPointInPolygon e simplifyLassoPolygon",
+        "TOGGLE_DRAFT_POINT",
+        "icone SquareDashedMousePointer do lucide, ja instalado"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "O pedido muda um gesto da tela e precisava de plano antes do codigo.",
+          "origem": "skill"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "O botao, o icone e a instrucao mudam so num estado da mesma barra.",
+          "origem": "skill"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "O estado edicao troca icone, rotulo e o que o laço faz.",
+          "origem": "skill"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "O mesmo gesto tem de provar dois resultados: grupo fora da edicao, inclusao dentro dela.",
+          "origem": "skill"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "O laço e o rascunho ja existem. O cuidado e nao usar o toggle em quem ja esta na parada.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao",
+        "justificativa": "Quatro arquivos. A prova e o gesto no canvas e a lista que chega na pagina.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      }
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "O teste prova o gesto e a lista. So a tela mostra o icone e se os pinos entram na parada aberta.",
+      "roteiro": "npm --prefix /run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/eu-roteirizo-wt/task-TASK-BG-106 run dev — Meu roteiro, gestos: fora da edicao o laço agrupa; na edicao o botao muda de icone e circular inclui os enderecos livres na parada.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "O operador validou na tela do Meu roteiro: com a parada aberta o laco inclui so os enderecos cercados, e grupo dentro do raio entra na parada.",
+      "executado_em": "07/12/26 01:39",
+      "commit_execucao": "e36a30df7a5c25de4cf5da0ccb2a3e0b1a33cb28",
+      "arvore_hash": "cc3e629def734a4dcc682fa37b1702b04764ade1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    },
+    "testes": {
+      "rotulo": "FALHOU",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 1,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [285 linhas omitidas] ...\n     77|     expect(output.sequence).toEqual(EXPECTED_ASYMMETRIC_OPTIMAL_SEQUEN…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯",
+      "executado_em": "07/12/26 01:36",
+      "commit_execucao": "e36a30df7a5c25de4cf5da0ccb2a3e0b1a33cb28",
+      "arvore_hash": "cc3e629def734a4dcc682fa37b1702b04764ade1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-106-testes-1796618214455.log",
+      "chave_cache": null,
+      "digest_insumos": "cc3e629def734a4dcc682fa37b1702b04764ade1",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/12/26 01:39",
+  "validacao_motivo": "O operador validou na tela do Meu roteiro: com a parada aberta o laco inclui so os enderecos cercados, e grupo dentro do raio entra na parada.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-07--01h39--TASK-BG-106--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Na edicao da parada o botao vira selecionador em massa e inclui so enderecos livres.",
+    "aprendizados": [
+      "Reusar o submodo laco esconderia o painel de salvar, entao a inclusao usa o submodo pick.",
+      "TOGGLE_DRAFT_POINT remove o endereco se ele ja esta na parada, entao a inclusao filtra os membros atuais."
+    ],
+    "limites_conhecidos": [
+      "Endereco que ja esta numa parada firmada da rota continua de fora do raio e do laco."
+    ]
+  }
+}

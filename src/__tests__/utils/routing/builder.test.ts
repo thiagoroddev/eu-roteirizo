@@ -298,6 +298,30 @@ describe("stop draft lifecycle", () => {
     expect(stopA?.radiusMeters).toBe(60);
   });
 
+  it("brings a neutral group inside the radius into the stop and leaves a firmed stop alone", () => {
+    const grouped = run(initial(), {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [
+        { groupId: "near", pointIds: ["b"], vehicleStop: { lat: b.lat, lng: b.lng } },
+        { groupId: "far", pointIds: ["c"], vehicleStop: { lat: c.lat, lng: c.lng } },
+      ],
+    });
+    const parked = run(grouped, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    expect(parked.draft?.pointIds).toContain("b");
+    expect(parked.draft?.pointIds).not.toContain("c");
+    expect(parked.stops.some((stop) => stop.pointIds.includes("b"))).toBe(false);
+    expect(parked.stops.some((stop) => stop.pointIds.includes("c"))).toBe(true);
+
+    const saved = run(parked, { type: "COMMIT_STOP" });
+    expect(saved.stops.find((stop) => stop.id === "stop_park_1")?.pointIds).toContain("b");
+    expect(saved.stops.find((stop) => stop.id === "stop_park_1")?.pointIds).not.toContain("c");
+  });
+
   it("TOGGLE_DRAFT_POINT opts a candidate in (re-sweeping the order) and out", () => {
     const added = run(openDraftOnA(initial()), { type: "TOGGLE_DRAFT_POINT", pointId: "e" }, { type: "TOGGLE_DRAFT_POINT", pointId: "b" });
     /** Order from a's anchor (RF-006.17): a is at the anchor (1º); e (~15 m) is a

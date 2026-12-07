@@ -949,3 +949,119 @@ it("com a parada em edição o carro fica preto e o traço não anda", () => {
   expect(onPark).not.toHaveBeenCalled();
   expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PARK_EDIT)).toBeInTheDocument();
 });
+
+it("edit mode lasso selects free addresses instead of creating a group", () => {
+  const onCreateGroup = vi.fn();
+  const onPickAddresses = vi.fn();
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[]}
+      traceLocked
+      onApplyStops={vi.fn()}
+      onClose={vi.fn()}
+      onCreateGroup={onCreateGroup}
+      onRemoveGroups={vi.fn()}
+      onPickAddresses={onPickAddresses}
+    />
+  );
+  const button = screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.SUBMODE_PICK });
+  expect(button).toBeEnabled();
+  expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO })).not.toBeInTheDocument();
+  fireEvent.click(button);
+  expect(screen.getByText(UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PICK)).toBeInTheDocument();
+  const canvas = screen.getByTestId("gesture-canvas");
+  expect(canvas).toHaveClass("pointer-events-auto");
+  drawLasso(canvas);
+  expect(onCreateGroup).not.toHaveBeenCalled();
+  expect(onPickAddresses).toHaveBeenCalledWith([p1.id, p2.id]);
+});
+
+it("edit mode lasso ignores addresses already in this stop or in another stop", () => {
+  const p3: DeliveryPoint = { id: "p3", lat: 0.00015, lng: 0.0005, address: "P3", packageCount: 1, packages: [] };
+  const onPickAddresses = vi.fn();
+  const onCreateGroup = vi.fn();
+  const otherStop: RouteStop = {
+    id: "s-other",
+    order: 1,
+    vehicleStop: { lat: 0, lng: 0 },
+    pointIds: [p2.id],
+    radiusMeters: 30,
+  };
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={[p1, p2, p3]}
+      stops={[otherStop]}
+      traceLocked
+      draftPointIds={[p1.id]}
+      subMode="pick"
+      onApplyStops={vi.fn()}
+      onClose={vi.fn()}
+      onCreateGroup={onCreateGroup}
+      onRemoveGroups={vi.fn()}
+      onPickAddresses={onPickAddresses}
+    />
+  );
+  drawLasso(screen.getByTestId("gesture-canvas"));
+  expect(onCreateGroup).not.toHaveBeenCalled();
+  expect(onPickAddresses).toHaveBeenCalledWith([p3.id]);
+});
+
+it("an open edit turns the lasso into an address picker", () => {
+  const onCreateGroup = vi.fn();
+  const onPickAddresses = vi.fn();
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[]}
+      draftOpen
+      onApplyStops={vi.fn()}
+      onClose={vi.fn()}
+      onCreateGroup={onCreateGroup}
+      onRemoveGroups={vi.fn()}
+      onPickAddresses={onPickAddresses}
+    />
+  );
+  const button = screen.getByRole("button", { name: UI_LABELS.GESTURE_ROUTING.SUBMODE_PICK });
+  expect(button).toBeEnabled();
+  expect(screen.queryByRole("button", { name: UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO })).not.toBeInTheDocument();
+  fireEvent.click(button);
+  drawLasso(screen.getByTestId("gesture-canvas"));
+  expect(onCreateGroup).not.toHaveBeenCalled();
+  expect(onPickAddresses).toHaveBeenCalledWith([p1.id, p2.id]);
+});
+
+it("edit mode lasso takes a neutral group inside the loop", () => {
+  const onPickAddresses = vi.fn();
+  const group: RouteStop = {
+    id: "g-near",
+    order: 0,
+    pendingSequence: true,
+    vehicleStop: { lat: p2.lat, lng: p2.lng },
+    pointIds: [p2.id],
+    radiusMeters: 30,
+  };
+  render(
+    <GestureRouteOverlay
+      map={mockMap}
+      roadGraph={graph}
+      points={points}
+      stops={[group]}
+      draftOpen
+      subMode="pick"
+      onApplyStops={vi.fn()}
+      onClose={vi.fn()}
+      onCreateGroup={vi.fn()}
+      onRemoveGroups={vi.fn()}
+      onPickAddresses={onPickAddresses}
+    />
+  );
+  drawLasso(screen.getByTestId("gesture-canvas"));
+  expect(onPickAddresses).toHaveBeenCalledWith([p1.id, p2.id]);
+});

@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 07/12/26 01:39 | [`TASK-BG-106`](./2026-12-07--01h39--TASK-BG-106--estudo-humano.md) | BG | Na edicao da parada o botao de laco vira selecionador em massa de enderecos | - | concluida | aprovado |
 | 03/12/26 15:05 | [`TASK-BG-105`](./2026-12-03--15h05--TASK-BG-105--estudo-humano.md) | BG | Desligar o enquadramento automatico do mapa ao criar, apagar ou selecionar parada | - | concluida | aprovado |
 | 03/12/26 14:07 | [`TASK-BG-104`](./2026-12-03--14h07--TASK-BG-104--estudo-humano.md) | BG | No Meu roteiro o carro puxa o trilho, a captura vira parada numerada e o toque curto abre parada no ponto parado | - | concluida | aprovado |
 | 02/12/26 23:22 | [`TASK-CHORE-077`](./2026-12-02--23h22--TASK-CHORE-077--estudo-humano.md) | CHORE | Atualizar mentor-agent para v0.18.0 | - | concluida | aprovado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 08/10/26 19:42 | [`TASK-CHORE-057`](./2026-10-08--19h42--TASK-CHORE-057--estudo-humano.md) | CHORE | Adaptar habilidades gerais para persistencia local, testes algoritmicos e contratos | 2/4 de TASK-CHORE-055 | concluida | nao_requer |
 | 08/10/26 19:18 | [`TASK-BG-068`](./2026-10-08--19h18--TASK-BG-068--estudo-humano.md) | BG | Laboratorio: caminhada pela rede por endereco capturada no motor (item 9) | 3/6 de TASK-BG-062 | concluida | nao_requer |
 | 08/10/26 18:00 | [`TASK-CHORE-056`](./2026-10-08--18h00--TASK-CHORE-056--estudo-humano.md) | CHORE | Planejamento: tornar explicita a analise de lacunas de habilidades | 1/4 de TASK-CHORE-055 | concluida | nao_requer |
-| 08/10/26 17:34 | [`TASK-BG-069`](./2026-10-08--17h34--TASK-BG-069--estudo-humano.md) | BG | Laboratorio: motor de roteamento do dossie e do card pela evidencia da rodada, nao pela selecao da tela | 4/6 de TASK-BG-062 | concluida | nao_requer |

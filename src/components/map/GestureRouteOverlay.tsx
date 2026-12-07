@@ -23,9 +23,9 @@ import { nearestEdge } from "../../utils/routing/match";
 import { addressFront } from "../../utils/routing/vehicleStop";
 import { UI_LABELS } from "../../constants/uiLabels";
 import { assignedPointIds, indexPointsById } from "../../utils/routing/selectors";
-import { Car, Hand, Lasso, Undo2, RotateCcw, X, AlertTriangle, MapPin } from "lucide-react";
+import { Car, Hand, Lasso, SquareDashedMousePointer, Undo2, RotateCcw, X, AlertTriangle, MapPin } from "lucide-react";
 
-export type GestureSubMode = "pan" | "lasso" | "rail";
+export type GestureSubMode = "pan" | "lasso" | "rail" | "pick";
 
 export interface GestureRouteOverlayProps {
   map: L.Map;
@@ -39,7 +39,13 @@ export interface GestureRouteOverlayProps {
   parkDisabled?: boolean;
   /** Park draft is open: one black car, and the trace does not move until save or cancel. */
   traceLocked?: boolean;
+  /** Any stop edit is open. The lasso slot selects addresses for it instead of creating a group. */
+  draftOpen?: boolean;
   onCreateGroup: (group: LassoGroup) => void;
+  /** Edit mode: free addresses inside the loop join the open stop. Does not create a group. */
+  onPickAddresses?: (pointIds: string[]) => void;
+  /** Addresses already in the stop being edited. A second loop must not remove them. */
+  draftPointIds?: string[];
   onRemoveGroups: (groupIds: string[]) => void;
   onClose: () => void;
   subMode?: GestureSubMode;
@@ -69,6 +75,8 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   initialRailPath,
   onApplyStops,
   onCreateGroup,
+  onPickAddresses,
+  draftPointIds = [],
   onRemoveGroups,
   onClose,
   subMode: subModeProp,
@@ -78,11 +86,15 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
   onParkHere,
   parkDisabled = false,
   traceLocked = false,
+  draftOpen = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [internalSubMode, setInternalSubMode] = useState<GestureSubMode>(subModeProp ?? "lasso");
   const subMode = subModeProp ?? internalSubMode;
+  const selecting = draftOpen || traceLocked;
+  const areaGesture = subMode === "lasso" || subMode === "pick";
+  const canvasLive = subMode === "pick" || (!traceLocked && subMode !== "pan");
 
   const handleSubModeChange = useCallback(
     (newMode: GestureSubMode) => {
@@ -450,7 +462,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
         }
       }
 
-      if (subMode === "lasso") {
+      if (areaGesture) {
         activeLassoStrokeRef.current = [pt];
       } else if (subMode === "rail") {
         const latLng = screenToLatLng(pt);
@@ -505,7 +517,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     activePointersRef.current.set(e.pointerId, pt);
 
     if (activePointersRef.current.size === 1) {
-      if (subMode === "lasso") {
+      if (areaGesture) {
         if (activeLassoStrokeRef.current.length > 0) activeLassoStrokeRef.current.push(pt);
       } else if (subMode === "rail") {
         const currentRailState = railStateRef.current ?? railState;
@@ -540,7 +552,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
     }
     gestureCheckpointRef.current = null;
 
-    if (subMode === "lasso" && activeLassoStrokeRef.current.length >= 3) {
+    if (areaGesture && activeLassoStrokeRef.current.length >= 3) {
       const stroke = activeLassoStrokeRef.current;
       const simplified = simplifyLassoPolygon(stroke);
 
@@ -563,7 +575,23 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           }
         }
 
-        if (enclosedIds.length > 0) {
+        if (subMode === "pick" || (draftOpen && subMode === "lasso")) {
+          const already = new Set(draftPointIds);
+          const picked = new Set<string>();
+          for (const p of points) {
+            if (already.has(p.id) || assignedInSequencedStops.has(p.id)) continue;
+            if (isPointInPolygon(p, polygonLatLng)) picked.add(p.id);
+          }
+          for (const stop of stops) {
+            if (stop.pendingSequence === true || stop.order === 0) {
+              if (!isPointInPolygon(stop.vehicleStop, polygonLatLng)) continue;
+              for (const id of stop.pointIds) {
+                if (!already.has(id) && !assignedInSequencedStops.has(id)) picked.add(id);
+              }
+            }
+          }
+          if (picked.size > 0) onPickAddresses?.([...picked]);
+        } else if (enclosedIds.length > 0) {
           const center = {
             lat: sumLat / enclosedIds.length,
             lng: sumLng / enclosedIds.length,
@@ -698,7 +726,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
             railStateRef.current = next;
             const newCaptures = captureGroupsAlongRail(lassoGroups, next, roadGraph, pointsById, capturedRef.current, captureOptions);
             rememberCaptures(newCaptures, next);
-          } else if (subMode === "lasso") {
+          } else if (areaGesture) {
             if (activeLassoStrokeRef.current.length > 0) activeLassoStrokeRef.current.push(pt);
           }
         }
@@ -736,7 +764,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
       }
 
       // 2. Draw active lasso stroke in progress
-      if (subMode === "lasso" && activeLassoStrokeRef.current.length >= 2) {
+      if (areaGesture && activeLassoStrokeRef.current.length >= 2) {
         ctx.beginPath();
         const s0 = activeLassoStrokeRef.current[0]!;
         ctx.moveTo(s0.x, s0.y);
@@ -1078,12 +1106,12 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
         <canvas
           ref={canvasRef}
           data-testid="gesture-canvas"
-          className={`absolute inset-0 z-650 w-full h-full ${subMode === "pan" || traceLocked ? "pointer-events-none cursor-default" : "pointer-events-auto touch-none cursor-crosshair"}`}
-          onPointerDown={subMode !== "pan" && !traceLocked ? handlePointerDown : undefined}
-          onPointerMove={subMode !== "pan" && !traceLocked ? handlePointerMove : undefined}
-          onPointerUp={subMode !== "pan" && !traceLocked ? handlePointerUp : undefined}
-          onPointerCancel={subMode !== "pan" && !traceLocked ? handlePointerCancel : undefined}
-          onLostPointerCapture={subMode !== "pan" && !traceLocked ? handlePointerCancel : undefined}
+          className={`absolute inset-0 z-650 w-full h-full ${canvasLive ? "pointer-events-auto touch-none cursor-crosshair" : "pointer-events-none cursor-default"}`}
+          onPointerDown={canvasLive ? handlePointerDown : undefined}
+          onPointerMove={canvasLive ? handlePointerMove : undefined}
+          onPointerUp={canvasLive ? handlePointerUp : undefined}
+          onPointerCancel={canvasLive ? handlePointerCancel : undefined}
+          onLostPointerCapture={canvasLive ? handlePointerCancel : undefined}
         />,
         map.getContainer()
       )}
@@ -1112,24 +1140,42 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
           </span>
         </Button>
 
-        {/* Mode 1: Laço */}
-        <Button
-          size="icon"
-          variant={subMode === "lasso" ? "default" : "ghost"}
-          data-state={subMode === "lasso" ? "active" : "inactive"}
-          onClick={() => handleSubModeChange("lasso")}
-          disabled={traceLocked}
-          className="h-9 w-9 p-0 rounded-xl relative group"
-          aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
-        >
-          <Lasso className="h-4 w-4" />
-          <span
-            data-state={subMode === "lasso" ? "active" : "inactive"}
-            className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400"
+        {/* Mode 1: Laço no traçado; selecionador em massa só na edição da parada */}
+        {selecting ? (
+          <Button
+            size="icon"
+            variant={subMode === "pick" ? "default" : "ghost"}
+            data-state={subMode === "pick" ? "active" : "inactive"}
+            onClick={() => handleSubModeChange("pick")}
+            className="h-9 w-9 p-0 rounded-xl relative group"
+            aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_PICK}
           >
-            {UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
-          </span>
-        </Button>
+            <SquareDashedMousePointer className="h-4 w-4" />
+            <span
+              data-state={subMode === "pick" ? "active" : "inactive"}
+              className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400"
+            >
+              {UI_LABELS.GESTURE_ROUTING.SUBMODE_PICK}
+            </span>
+          </Button>
+        ) : (
+          <Button
+            size="icon"
+            variant={subMode === "lasso" ? "default" : "ghost"}
+            data-state={subMode === "lasso" ? "active" : "inactive"}
+            onClick={() => handleSubModeChange("lasso")}
+            className="h-9 w-9 p-0 rounded-xl relative group"
+            aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
+          >
+            <Lasso className="h-4 w-4" />
+            <span
+              data-state={subMode === "lasso" ? "active" : "inactive"}
+              className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400"
+            >
+              {UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
+            </span>
+          </Button>
+        )}
 
         <Button
           size="icon"
@@ -1209,7 +1255,9 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({
 
       {/* Contextual instruction hint at top, positioned below MapModeToggle (top-3) without overlapping */}
       <div className="absolute top-16 left-1/2 -translate-x-1/2 z-1300 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-card/90 border border-border px-4 py-1.5 text-xs font-medium shadow-md backdrop-blur pointer-events-none text-foreground/85 text-center">
-        {traceLocked ? (
+        {subMode === "pick" ? (
+          UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PICK
+        ) : traceLocked ? (
           UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PARK_EDIT
         ) : (
           <>

@@ -627,6 +627,8 @@ export const UI_LABELS = {
     EXIT_MODE: "Sair dos gestos",
     SUBMODE_PAN: "Navegar e selecionar",
     SUBMODE_LASSO: "1. Laço (Agrupar)",
+    SUBMODE_PICK: "Incluir endereços",
+    INSTRUCTION_PICK: "Circule e solte para incluir os endereços livres nesta parada.",
     SUBMODE_RAIL: "2. Trilho (Traçar rota)",
     REMAINING_POINTS: (count: number) => `Faltam ${count} endereços`,
     GROUP_CREATED: "Grupo criado",

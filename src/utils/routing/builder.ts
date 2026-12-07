@@ -182,6 +182,36 @@ const idsAssignedElsewhere = (stops: RouteStop[], excludeStopId: string | null):
   return ids;
 };
 
+/** A firmed stop on the route. A neutral group is not one: its addresses can still join a stop. */
+const isSequencedStop = (stop: RouteStop): boolean => !stop.pendingSequence && stop.order > 0;
+
+/** Points already in a firmed stop. Neutral groups are left out on purpose. */
+const sequencedPointIds = (stops: RouteStop[], excludeStopId: string | null): Set<string> => {
+  const ids = new Set<string>();
+  for (const stop of stops) {
+    if (stop.id === excludeStopId || !isSequencedStop(stop)) continue;
+    for (const id of stop.pointIds) ids.add(id);
+  }
+  return ids;
+};
+
+/** Drops the given addresses from neutral groups. A group left empty is removed. */
+const withoutNeutralPoints = (stops: RouteStop[], taken: ReadonlySet<string>, keepStopId: string | null): RouteStop[] => {
+  if (taken.size === 0) return stops;
+  let changed = false;
+  const next: RouteStop[] = [];
+  for (const stop of stops) {
+    if (stop.id === keepStopId || isSequencedStop(stop) || !stop.pointIds.some((id) => taken.has(id))) {
+      next.push(stop);
+      continue;
+    }
+    changed = true;
+    const pointIds = stop.pointIds.filter((id) => !taken.has(id));
+    if (pointIds.length > 0) next.push({ ...stop, pointIds });
+  }
+  return changed ? next : stops;
+};
+
 /** Resolves draft point ids to points (drops unknown ids defensively). */
 const draftPoints = (state: RouteBuilderState, pointIds: string[]): DeliveryPoint[] => {
   const byId = indexPointsById(state.points);
@@ -237,7 +267,7 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
     case "OPEN_PARK_DRAFT": {
       if (state.draft) return state;
       const radiusMeters = state.config.autoRadiusMeters;
-      const taken = idsAssignedElsewhere(state.stops, action.stopId);
+      const taken = sequencedPointIds(state.stops, action.stopId);
       const ignored = new Set(state.ignoredPointIds);
       const inside = pointsWithinRadius(action.vehicleStop, state.points, radiusMeters).filter((point) => !taken.has(point.id) && !ignored.has(point.id));
       const pointIds = sweepWithSense(action.vehicleStop, inside, false);
@@ -252,7 +282,7 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         parked: true,
         anchorLabel: action.anchorLabel,
       };
-      return { ...state, draft };
+      return { ...state, stops: withoutNeutralPoints(state.stops, new Set(pointIds), action.stopId), draft };
     }
 
     case "SET_DRAFT_ANCHOR_LABEL": {
@@ -330,10 +360,15 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
       // A parked stop measures the radius from the car. An address-born stop
       // measures it from the seed; without one there is nothing to sweep.
       const center = draft.parked ? draft.vehicleStop : seed;
-      if (!center) return { ...state, draft: { ...draft, radiusMeters: newRadius } };
+      if (!center) return newRadius === oldRadius ? state : { ...state, draft: { ...draft, radiusMeters: newRadius } };
 
-      const assignedElsewhere = idsAssignedElsewhere(state.stops, draft.stopId);
+      const assignedElsewhere = sequencedPointIds(state.stops, draft.stopId);
       const ignoredSet = new Set(state.ignoredPointIds);
+      const neutralIds = new Set<string>();
+      for (const stop of state.stops) {
+        if (stop.id === draft.stopId || isSequencedStop(stop)) continue;
+        for (const id of stop.pointIds) neutralIds.add(id);
+      }
 
       let updatedPointIds = [...draft.pointIds];
 
@@ -356,6 +391,13 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         });
       }
 
+      // A group inside the circle is not a stop yet: its addresses join this one.
+      const groupedInside = pointsWithinRadius(center, state.points, newRadius).filter((p) => neutralIds.has(p.id) && !assignedElsewhere.has(p.id) && !ignoredSet.has(p.id) && !updatedPointIds.includes(p.id));
+      updatedPointIds = [...updatedPointIds, ...groupedInside.map((p) => p.id)];
+
+      const sameMembers = updatedPointIds.length === draft.pointIds.length && updatedPointIds.every((id) => draft.pointIds.includes(id));
+      if (sameMembers && newRadius === oldRadius) return state;
+
       const seedPointId = draft.parked ? (updatedPointIds.includes(draft.seedPointId) ? draft.seedPointId : (updatedPointIds[0] ?? "")) : draft.seedPointId;
       const updatedDraft: StopDraft = {
         ...draft,
@@ -366,6 +408,7 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
 
       return {
         ...state,
+        stops: withoutNeutralPoints(state.stops, new Set(updatedPointIds), draft.stopId),
         draft: resweepDraft(state, updatedDraft),
       };
     }
@@ -379,12 +422,13 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         return { ...state, draft: resweepDraft(state, { ...draft, pointIds, seedPointId }) };
       }
       const point = state.points.find((p) => p.id === action.pointId);
-      if (!point || idsAssignedElsewhere(state.stops, draft.stopId).has(point.id)) return state;
+      if (!point || sequencedPointIds(state.stops, draft.stopId).has(point.id)) return state;
       /** The order is always derived: a new member takes its place in the sweep
        *  (RF-006.6 — the old "append when manual" branch died with manual order).
        *  A park draft has no seed until the first address is included. */
       const seedPointId = draft.seedPointId || point.id;
-      return { ...state, draft: resweepDraft(state, { ...draft, seedPointId, pointIds: [...draft.pointIds, point.id] }) };
+      const stops = withoutNeutralPoints(state.stops, new Set([point.id]), draft.stopId);
+      return { ...state, stops, draft: resweepDraft(state, { ...draft, seedPointId, pointIds: [...draft.pointIds, point.id] }) };
     }
 
     case "MOVE_VEHICLE_STOP": {
@@ -456,8 +500,10 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
     case "COMMIT_STOP": {
       const { draft } = state;
       if (!draft) return state;
-      /** Defensive: a point grabbed by another stop meanwhile can't be committed twice. */
-      const taken = idsAssignedElsewhere(state.stops, draft.stopId);
+      /** Defensive: a point grabbed by another firmed stop meanwhile can't be committed twice.
+       *  Addresses that only sat in a neutral group leave that group and stay. */
+      const stops = withoutNeutralPoints(state.stops, new Set(draft.pointIds), draft.stopId);
+      const taken = sequencedPointIds(stops, draft.stopId);
       const pointIds = draft.pointIds.filter((id) => !taken.has(id));
       if (pointIds.length === 0) return state;
       const original = state.stops.find((stop) => stop.id === draft.stopId);
@@ -473,9 +519,9 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         vehicleStopIsDefault: draft.vehicleStopIsDefault,
         anchorLabel: draft.anchorLabel,
       };
-      const existingIndex = state.stops.findIndex((s) => s.id === draft.stopId);
-      const stops = existingIndex === -1 ? [...state.stops, committed] : state.stops.map((s, i) => (i === existingIndex ? committed : s));
-      return { ...state, stops: normalizeOrders(stops), draft: null, nextSuggestionOverride: null };
+      const existingIndex = stops.findIndex((s) => s.id === draft.stopId);
+      const nextStops = existingIndex === -1 ? [...stops, committed] : stops.map((s, i) => (i === existingIndex ? committed : s));
+      return { ...state, stops: normalizeOrders(nextStops), draft: null, nextSuggestionOverride: null };
     }
 
     case "CANCEL_DRAFT":
@@ -888,7 +934,7 @@ export const draftCandidateIds = (state: RouteBuilderState): string[] => {
   const { draft } = state;
   if (!draft) return [];
   const inRadius = idsWithinDraftRadius(state);
-  const taken = idsAssignedElsewhere(state.stops, draft.stopId);
+  const taken = sequencedPointIds(state.stops, draft.stopId);
   return state.points.filter((p) => inRadius.has(p.id) && !taken.has(p.id) && !draft.pointIds.includes(p.id)).map((p) => p.id);
 };
 
