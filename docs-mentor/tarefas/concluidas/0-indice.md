@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 07/12/26 05:39 | [`TASK-BG-108`](./2026-12-07--05h39--TASK-BG-108--estudo-humano.md) | BG | No traco, portas da mesma calçada entram na parada em escada de 30, 15 e 5 metros | - | concluida | nao_requer |
 | 07/12/26 02:43 | [`TASK-BG-107`](./2026-12-07--02h43--TASK-BG-107--estudo-humano.md) | BG | A ancora so aparece na edicao e o traco conserva os enderecos salvos | - | concluida | aprovado |
 | 07/12/26 01:39 | [`TASK-BG-106`](./2026-12-07--01h39--TASK-BG-106--estudo-humano.md) | BG | Na edicao da parada o botao de laco vira selecionador em massa de enderecos | - | concluida | aprovado |
 | 03/12/26 15:05 | [`TASK-BG-105`](./2026-12-03--15h05--TASK-BG-105--estudo-humano.md) | BG | Desligar o enquadramento automatico do mapa ao criar, apagar ou selecionar parada | - | concluida | aprovado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 08/10/26 20:26 | [`TASK-CHORE-059`](./2026-10-08--20h26--TASK-CHORE-059--estudo-humano.md) | CHORE | Adicionar habilidades de roteirizacao geoespacial e avaliacao com gatilhos de revisao | 4/4 de TASK-CHORE-055 | concluida | nao_requer |
 | 08/10/26 19:49 | [`TASK-BG-071`](./2026-10-08--19h49--TASK-BG-071--estudo-humano.md) | BG | Laboratorio: achados da revisao leve da TASK-BG-068 (ordem da secao de caminhada, velocidade padrao, texto do mapa) | 6/6 de TASK-BG-062 | concluida | nao_requer |
 | 08/10/26 19:42 | [`TASK-CHORE-057`](./2026-10-08--19h42--TASK-CHORE-057--estudo-humano.md) | CHORE | Adaptar habilidades gerais para persistencia local, testes algoritmicos e contratos | 2/4 de TASK-CHORE-055 | concluida | nao_requer |
-| 08/10/26 19:18 | [`TASK-BG-068`](./2026-10-08--19h18--TASK-BG-068--estudo-humano.md) | BG | Laboratorio: caminhada pela rede por endereco capturada no motor (item 9) | 3/6 de TASK-BG-062 | concluida | nao_requer |

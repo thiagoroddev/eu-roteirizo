@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "No traco, portas da mesma calçada entram na parada em escada de 30, 15 e 5 metros",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": "compacto",
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "07/12/26 03:42",
   "iniciada_em": "07/12/26 03:43",
   "commit_base": "5411103c514b95014f16be98c191c27b506a24d2",
-  "concluida_em": null,
+  "concluida_em": "07/12/26 05:39",
   "plano": {
     "muda": [
       "src/utils/routing/gestureCapture.ts - junta portas seguidas da mesma calçada em 30, 15 e 5 metros e marca o lado da via",
@@ -134,14 +134,16 @@
   },
   "gates": {},
   "achados": [],
-  "validacao": "pendente",
+  "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
-  "tarefas_geradas": ["TASK-BG-109"],
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [
+    "TASK-BG-109"
+  ],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "2026-12-07--05h39--TASK-BG-108--estudo-humano.md"
 }
