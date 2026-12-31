@@ -314,12 +314,128 @@ describe("stop draft lifecycle", () => {
     });
     expect(parked.draft?.pointIds).toContain("b");
     expect(parked.draft?.pointIds).not.toContain("c");
-    expect(parked.stops.some((stop) => stop.pointIds.includes("b"))).toBe(false);
+    expect(parked.stops.some((stop) => stop.pointIds.includes("b"))).toBe(true);
     expect(parked.stops.some((stop) => stop.pointIds.includes("c"))).toBe(true);
 
     const saved = run(parked, { type: "COMMIT_STOP" });
     expect(saved.stops.find((stop) => stop.id === "stop_park_1")?.pointIds).toContain("b");
     expect(saved.stops.find((stop) => stop.id === "stop_park_1")?.pointIds).not.toContain("c");
+    expect(saved.stops.some((stop) => stop.pointIds.includes("b") && stop.id !== "stop_park_1")).toBe(false);
+  });
+
+  it("grupo com icone no raio entra inteiro mesmo com endereco fora", () => {
+    const grouped = run(initial(), {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [{ groupId: "bloco", pointIds: ["b", "e", "c"], vehicleStop: { lat: b.lat, lng: b.lng } }],
+    });
+    const parked = run(grouped, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    expect(parked.draft?.pointIds).toEqual(expect.arrayContaining(["b", "e", "c"]));
+    expect(parked.draft?.pointIds).toHaveLength(4);
+    expect(parked.stops.some((stop) => stop.pendingSequence && stop.pointIds.includes("b") && stop.pointIds.includes("e") && stop.pointIds.includes("c"))).toBe(true);
+
+    const saved = run(parked, { type: "COMMIT_STOP" });
+    expect(saved.stops.find((stop) => stop.id === "stop_park_1")?.pointIds).toEqual(expect.arrayContaining(["a", "b", "e", "c"]));
+    expect(saved.stops.some((stop) => stop.id !== "stop_park_1" && (stop.pendingSequence || stop.order === 0))).toBe(false);
+  });
+
+  it("pino agrupado no raio com icone fora nao entra sozinho", () => {
+    const grouped = run(initial(), {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [{ groupId: "bloco", pointIds: ["b", "c"], vehicleStop: { lat: c.lat, lng: c.lng } }],
+    });
+    const parked = run(grouped, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    expect(parked.draft?.pointIds).not.toContain("b");
+    expect(parked.draft?.pointIds).not.toContain("c");
+    expect(parked.stops.some((stop) => stop.pendingSequence && stop.pointIds.includes("b") && stop.pointIds.includes("c"))).toBe(true);
+  });
+
+  it("grupo com icone fora do raio nao entra", () => {
+    const grouped = run(initial(), {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [{ groupId: "longe", pointIds: ["c", "d"], vehicleStop: { lat: c.lat, lng: c.lng } }],
+    });
+    const parked = run(grouped, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    expect(parked.draft?.pointIds).not.toContain("c");
+    expect(parked.draft?.pointIds).not.toContain("d");
+    expect(parked.stops.some((stop) => stop.pointIds.includes("c") && stop.pointIds.includes("d"))).toBe(true);
+  });
+
+  it("diminuir o raio sem tirar o icone nao parte o grupo", () => {
+    const grouped = run(initial(), {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [{ groupId: "bloco", pointIds: ["b", "e", "c"], vehicleStop: { lat: b.lat, lng: b.lng } }],
+    });
+    const parked = run(grouped, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    const wider = run(parked, { type: "SET_DRAFT_RADIUS", radiusMeters: 60 });
+    const narrower = run(wider, { type: "SET_DRAFT_RADIUS", radiusMeters: 30 });
+    expect(narrower.draft?.pointIds).toEqual(expect.arrayContaining(["b", "e", "c"]));
+    expect(narrower.stops.some((stop) => stop.pendingSequence && stop.pointIds.includes("c"))).toBe(true);
+  });
+
+  it("cancelar a parada preserva o grupo", () => {
+    const grouped = run(initial(), {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [{ groupId: "bloco", pointIds: ["b", "e", "c"], vehicleStop: { lat: b.lat, lng: b.lng } }],
+    });
+    const parked = run(grouped, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    const cancelled = run(parked, { type: "CANCEL_DRAFT" });
+    expect(cancelled.draft).toBeNull();
+    expect(cancelled.stops.some((stop) => stop.pendingSequence && stop.pointIds.includes("b") && stop.pointIds.includes("e") && stop.pointIds.includes("c"))).toBe(true);
+  });
+
+  it("desmarcar um endereco do grupo absorvido nao o recoloca ao reaplicar o raio", () => {
+    const grouped = run(initial(), {
+      type: "SET_NEUTRAL_GESTURE_GROUPS",
+      groups: [{ groupId: "bloco", pointIds: ["b", "e", "c"], vehicleStop: { lat: b.lat, lng: b.lng } }],
+    });
+    const parked = run(grouped, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    const withoutC = run(parked, { type: "TOGGLE_DRAFT_POINT", pointId: "c" });
+    const reapplied = run(withoutC, { type: "SET_DRAFT_RADIUS", radiusMeters: 30 });
+    expect(reapplied.draft?.pointIds).not.toContain("c");
+    expect(reapplied.draft?.pointIds).toEqual(expect.arrayContaining(["b", "e"]));
+  });
+
+  it("parada numerada com icone no raio nao e absorvida", () => {
+    const sequenced = withStopAB(initial());
+    const parked = run(sequenced, {
+      type: "OPEN_PARK_DRAFT",
+      stopId: "stop_park_1",
+      vehicleStop: { lat: a.lat, lng: a.lng },
+      anchorLabel: "Rua Reta",
+    });
+    expect(parked.draft?.pointIds).not.toContain("a");
+    expect(parked.draft?.pointIds).not.toContain("b");
+    expect(parked.stops.find((stop) => stop.id === "stop_a")?.pointIds).toEqual(["a", "b"]);
   });
 
   it("TOGGLE_DRAFT_POINT opts a candidate in (re-sweeping the order) and out", () => {

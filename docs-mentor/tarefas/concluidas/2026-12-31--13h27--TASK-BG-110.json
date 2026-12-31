@@ -1,0 +1,306 @@
+{
+  "id": "TASK-BG-110",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "No Meu roteiro, o grupo cujo icone esta no raio entra inteiro na parada, mesmo com endereco fora do circulo",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/12/26 20:03",
+  "iniciada_em": "30/12/26 20:05",
+  "commit_base": "871ed56992805369a46677eecaed3246f9100a12",
+  "concluida_em": "31/12/26 13:27",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "src/utils/routing/builder.ts - na parada do carro o raio ignora pino de endereco agrupado; o grupo entra e sai pelo icone; o hexagono so some ao salvar; cancelar preserva o grupo",
+      "src/__tests__/utils/routing/builder.test.ts - icone no raio, pino no raio com icone fora, encolher o raio, cancelar e salvar",
+      "docs-mentor/arquitetura/ADR/ADR-014.md - formaliza a restricao de isolamento do laboratorio na 3a reconfirmacao",
+      ".agents/skills/consistencia-do-projeto/SKILL.md - copia gerada da habilidade apos a ADR-014",
+      ".claude/skills/consistencia-do-projeto/SKILL.md - copia gerada da habilidade apos a ADR-014",
+      ".agents/skills/.mentor-skills.json - inventario gerado das copias de skills",
+      ".claude/skills/.mentor-skills.json - inventario gerado das copias de skills"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Grupo com icone no raio entra inteiro, mesmo com endereco original fora. O hexagono permanece durante a edicao",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > grupo com icone no raio entra inteiro mesmo com endereco fora"
+      },
+      {
+        "texto": "Endereco agrupado cujo pino esta no raio e cujo icone esta fora nao entra sozinho; o hexagono permanece",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > pino agrupado no raio com icone fora nao entra sozinho"
+      },
+      {
+        "texto": "Encolher o raio sem tirar o icone nao parte o grupo",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > diminuir o raio sem tirar o icone nao parte o grupo"
+      },
+      {
+        "texto": "Cancelar a criacao devolve o mapa com o grupo intacto",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > cancelar a parada preserva o grupo"
+      },
+      {
+        "texto": "Salvar grava o grupo na parada e o hexagono some",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > grupo com icone no raio entra inteiro mesmo com endereco fora"
+      },
+      {
+        "texto": "Endereco livre continua entrando pelo pino. Parada numerada continua de fora",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > parada numerada com icone no raio nao e absorvida"
+      }
+    ],
+    "pedido_original": "existe um grupo que eu criei, então eu resolvo criar uma parada arbitrariamente, com raio pegando o grupo, o grupo é desfeito em parte, fica 1 endereço preso no grupo, os outros 2 entrão na parada que eu criei. O comportamento que eu esperava é incluir TODOS do grupo na parada que eu criei, pq o icone do grupo estava dentro do raio.",
+    "solucao_sugerida": "Se o icone do grupo estiver dentro do raio, todos os enderecos desse grupo entram na lista da edicao, mesmo que algum endereco esteja fora do circulo.",
+    "impacto": "Meu roteiro, na parada criada no carro e no ajuste do raio da edicao. O laco continua agrupando como hoje. O laboratorio nao muda.",
+    "riscos": [
+      "A parada pode receber um endereco alem do raio, porque o grupo entra como unidade. O aviso de endereco longe (RN-17) continua valendo."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o grupo como unidade no raio, no cancelar e no salvar. A proposta usa o grupo, o icone e o rascunho que ja existem. Dois arquivos de produto, do tamanho do pedido. A ADR-014 entra so porque a 3a reconfirmacao da restricao de laboratorio exige registro.",
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-014",
+        "aplicacao": "A restricao de nao alterar agrupamento do produto vale para o laboratorio. Esta tarefa e correcao de produto no Meu roteiro, com plano aprovado pelo mantenedor."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "pointsWithinRadius",
+        "withoutNeutralPoints",
+        "haversine",
+        "grupos neutros com vehicleStop"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "A regra do icone do grupo precisava ser fechada antes do codigo.",
+          "origem": "skill"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "O raio e a posicao do icone sao distancias em metros.",
+          "origem": "skill"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "O caso do video falha no comportamento atual e passa no novo.",
+          "origem": "skill"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "A inclusao continua em metros, agora pelo icone do grupo.",
+          "origem": "skill"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "baixa",
+        "dimensao_dominante": "acoplamento",
+        "perfil_modelo": "geral",
+        "effort": "baixo",
+        "justificativa": "A causa esta no redutor. O cuidado e o encolher do raio depois que o hexagono some."
+      },
+      "execucao": {
+        "tamanho": "P",
+        "complexidade": "moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "perfil_modelo": "geral",
+        "effort": "medio",
+        "justificativa": "O teste precisa distinguir pino fora do circulo de icone do grupo dentro do circulo."
+      }
+    },
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Não alterar custo, ranking, seleção, agrupamento ou motores do produto.",
+        "onde_foi_escrita": "TASK-BG-075 e plano da TASK-RF-097; isolamento experimental do routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Eliminaria mudar como o grupo do Meu roteiro entra na parada.",
+        "reconfirmada": true,
+        "porque": "Reconfirmada no sentido original: laboratorio, custo, ranking e motores do produto nao mudam. O agrupamento do laco no Meu roteiro muda so na absorcao pelo raio, com aprovacao do mantenedor."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "O teste prova a lista do rascunho e o grupo no estado. So o mapa mostra se o hexagono permanece na edicao, se cancelar o devolve e se salvar o transforma na parada.",
+      "roteiro": "npm --prefix /run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/eu-roteirizo-wt/task-TASK-BG-110 run dev -- --host 127.0.0.1 --port 5173 --strictPort — Meu roteiro, laco no grupo de 3, Criar parada aqui com o icone no raio: a lista mostra os 3 e o hexagono permanece; cancelar devolve o grupo; salvar some o hexagono.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "FALHOU",
+      "vermelho_em": "30/12/26 21:15",
+      "comando": "npm run test",
+      "codigo_saida": 1,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [285 linhas omitidas] ...\n     77|     expect(output.sequence).toEqual(EXPECTED_ASYMMETRIC_OPTIMAL_SEQUEN…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯",
+      "executado_em": "30/12/26 21:18",
+      "commit_execucao": "871ed56992805369a46677eecaed3246f9100a12",
+      "arvore_hash": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-110-testes-1798676307250.log",
+      "chave_cache": null,
+      "digest_insumos": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "FALHOU",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 2,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\n__utilidades-back-office__/routing-lab/algorithms/rustAnchorSearch.ts(122,25): error TS2322: Type 'ArrayBuffer | Uint8Array<ArrayBufferLike>' is not assignable to type 'string | URL | ArrayBuffer'.\n  Type 'Uint8Array<ArrayBufferLike>' is not assignable to type 'string | URL | ArrayBuffer'.\n    Type 'Uint8Array<ArrayBufferLike>' is not assignable to type 'ArrayBuffer'.\n      The types of 'slice(...)[Symbol.toStringTag]' are incompatible between these types.\n        Type '\"Uint8Array\"' is not assignable to type '\"ArrayBuffer\"'.\nsrc/__tests__/components/map/GestureRouteOverlay.test.tsx(436,21): error TS2339: Property 'mockReturnValue' does not exist on type '() => number'.\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "30/12/26 21:16",
+      "commit_execucao": "871ed56992805369a46677eecaed3246f9100a12",
+      "arvore_hash": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-110-tipos-1798676179087.log",
+      "chave_cache": null,
+      "digest_insumos": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "FALHOU",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 1,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\n... [146 linhas omitidas] ...\n  114 errors and 0 warnings potentially fixable with the `--fix` option.\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "30/12/26 21:17",
+      "commit_execucao": "871ed56992805369a46677eecaed3246f9100a12",
+      "arvore_hash": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-110-lint-1798676231009.log",
+      "chave_cache": null,
+      "digest_insumos": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "FALHOU",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 2,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n__utilidades-back-office__/routing-lab/algorithms/rustAnchorSearch.ts(122,25): error TS2322: Type 'ArrayBuffer | Uint8Array<ArrayBufferLike>' is not assignable to type 'string | URL | ArrayBuffer'.\n  Type 'Uint8Array<ArrayBufferLike>' is not assignable to type 'string | URL | ArrayBuffer'.\n    Type 'Uint8Array<ArrayBufferLike>' is not assignable to type 'ArrayBuffer'.\n      The types of 'slice(...)[Symbol.toStringTag]' are incompatible between these types.\n        Type '\"Uint8Array\"' is not assignable to type '\"ArrayBuffer\"'.\nsrc/__tests__/components/map/GestureRouteOverlay.test.tsx(436,21): error TS2339: Property 'mockReturnValue' does not exist on type '() => number'.\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "30/12/26 21:18",
+      "commit_execucao": "871ed56992805369a46677eecaed3246f9100a12",
+      "arvore_hash": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-110-build-1798676336511.log",
+      "chave_cache": null,
+      "digest_insumos": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Operador respondeu ok validado depois do roteiro no mapa em localhost:5173: laco, criar parada com icone no raio, cancelar e salvar. Confirmacao escrita, sem detalhe passo a passo nesta mensagem.",
+      "executado_em": "30/12/26 21:42",
+      "commit_execucao": "871ed56992805369a46677eecaed3246f9100a12",
+      "arvore_hash": "93fd9280d1891c239cb1abbc04e3d7b0c4beb110",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "classe": 1,
+      "descricao": "npm audit neste worktree apontou 39 vulnerabilidades, 2 criticas (vite 7.3.7, servidor de desenvolvimento exposto na rede; cross-spawn no Windows) e 19 altas, entre elas axios, react-router e undici. Nenhuma dependencia foi alterada nesta tarefa.",
+      "destino": "descartado",
+      "ref": "Correcao de dependencias fora do recorte aprovado do grupo no raio; o aviso fica registrado, sem declarar as vulnerabilidades corrigidas."
+    }
+  ],
+  "validacao": "aprovado",
+  "validado_em": "30/12/26 21:42",
+  "validacao_motivo": "Operador respondeu ok validado depois do roteiro no mapa em localhost:5173: laco, criar parada com icone no raio, cancelar e salvar. Confirmacao escrita, sem detalhe passo a passo nesta mensagem.",
+  "tarefas_geradas": [],
+  "adrs": [
+    "ADR-014"
+  ],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-31--13h27--TASK-BG-110--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "30/12/26 21:19",
+    "commit_base": "871ed56992805369a46677eecaed3246f9100a12",
+    "digest_do_codigo": "0547b473e3a2d4dc873f78943c196b073f0bfbdd0650f1658d43ef68be01833a",
+    "duracao_ms": 3457,
+    "linhas_adicionadas": 229,
+    "arquivos": [
+      "src/__tests__/utils/routing/builder.test.ts",
+      "src/utils/routing/builder.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Revisao leve da mesma sessao sobre builder.ts e builder.test.ts desde 871ed56, depois da validacao no mapa. Conferidos: raio da parada do carro ignora pino de endereco agrupado; grupo entra e sai pelo icone; hexagono permanece ate salvar; cancelar preserva o grupo; mesmo raio nao reabsorve membro desmarcado; endereco livre continua pelo pino; parada numerada fora. Haversine em metros. RNF-15: conta por grupo, sem A*. RNF-20/21: redutor sem armazenamento e sem log de dado pessoal. Mapa recarregado no modo gestos; laco, cancelar e salvar no mapa nao foram exercidos nesta sessao. Sem REV independente.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "src/utils/routing/builder.ts",
+        "linha": 517,
+        "problema": "Na parada nascida de endereco, SET_DRAFT_RADIUS ainda desfaz o hexagono ao incluir membros.",
+        "sugestao": "Se o modo classico precisar da mesma unidade de grupo, tratar numa tarefa propria.",
+        "destino": "descartar",
+        "motivo": "O plano aprovado deixa o modo classico fora desta leva."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Na parada do carro o raio so enxerga o icone do grupo. O hexagono permanece na edicao, cancelar preserva o grupo e salvar o transforma na parada. Os 75 testes do redutor passaram. O operador validou no mapa e respondeu ok validado.",
+    "aprendizados": [
+      "Dissolver o hexagono ao abrir a edicao faz o raio voltar a medir o pino original e partir o grupo ao diminuir o circulo.",
+      "O mapa reaplica o raio a cada mudanca do rascunho; o mesmo raio nao pode reabsorver o grupo.",
+      "HTTP no IP da rede nao grava romaneio: crypto.subtle exige localhost ou HTTPS."
+    ],
+    "limites_conhecidos": [
+      "O modo classico, quando a parada nasce de um endereco, ficou fora desta leva.",
+      "Gates de tipo, lint, suite e build falharam por pendencias ja presentes na main e por osmium/OR-Tools ausentes neste ambiente.",
+      "ADR-014: laboratorio nao altera agrupamento do produto; tarefa de produto no Meu roteiro pode, com plano aprovado."
+    ]
+  }
+}

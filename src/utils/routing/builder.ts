@@ -44,6 +44,9 @@ export interface StopDraft {
   parked?: boolean;
   /** Street plus distance label, computed by the caller (the reducer has no graph). */
   anchorLabel?: string;
+  /** Neutral groups absorbed because their icon sat inside the radius. Kept so
+   *  shrinking the circle does not split a group whose hexagon already left the map. */
+  absorbedGroups?: Array<{ vehicleStop: LatLng; pointIds: string[] }>;
 }
 
 export interface RouteBuilderState {
@@ -205,6 +208,71 @@ const sequencedPointIds = (stops: RouteStop[], excludeStopId: string | null): Se
   return ids;
 };
 
+type AbsorbedGroup = { vehicleStop: LatLng; pointIds: string[] };
+
+/** Neutral groups whose hexagon sits inside the circle. The group enters whole,
+ *  even when one address pin is outside the radius. */
+const groupsWithIconInRadius = (
+  stops: RouteStop[],
+  center: LatLng,
+  radiusMeters: number,
+  excludeStopId: string | null,
+  assigned: ReadonlySet<string>,
+  ignored: ReadonlySet<string>,
+  known: ReadonlyMap<string, DeliveryPoint>
+): AbsorbedGroup[] => {
+  const absorbed: AbsorbedGroup[] = [];
+  for (const stop of stops) {
+    if (stop.id === excludeStopId || isSequencedStop(stop)) continue;
+    if (haversine(center, stop.vehicleStop) > radiusMeters) continue;
+    const pointIds = stop.pointIds.filter((id) => known.has(id) && !assigned.has(id) && !ignored.has(id));
+    if (pointIds.length === 0) continue;
+    absorbed.push({ vehicleStop: stop.vehicleStop, pointIds });
+  }
+  return absorbed;
+};
+
+const memberIdsOf = (groups: readonly AbsorbedGroup[]): string[] => {
+  const ids: string[] = [];
+  for (const group of groups) {
+    for (const id of group.pointIds) {
+      if (!ids.includes(id)) ids.push(id);
+    }
+  }
+  return ids;
+};
+
+const mergeAbsorbedGroups = (previous: readonly AbsorbedGroup[] | undefined, incoming: readonly AbsorbedGroup[]): AbsorbedGroup[] => {
+  const merged = [...(previous ?? [])];
+  for (const group of incoming) {
+    const already = merged.some((kept) => kept.pointIds.length === group.pointIds.length && kept.pointIds.every((id) => group.pointIds.includes(id)));
+    if (!already) merged.push(group);
+  }
+  return merged;
+};
+
+const absorbedMembersStillCovered = (groups: readonly AbsorbedGroup[] | undefined, center: LatLng, radiusMeters: number): Set<string> => {
+  const ids = new Set<string>();
+  for (const group of groups ?? []) {
+    if (haversine(center, group.vehicleStop) > radiusMeters) continue;
+    for (const id of group.pointIds) ids.add(id);
+  }
+  return ids;
+};
+
+/** Addresses that belong to a neutral group. On a parked stop the radius
+ *  sees only the group icon, never these original pins. */
+const neutralGroupMemberIds = (stops: RouteStop[]): Set<string> => {
+  const ids = new Set<string>();
+  for (const stop of stops) {
+    if (isSequencedStop(stop)) continue;
+    for (const id of stop.pointIds) ids.add(id);
+  }
+  return ids;
+};
+
+const neutralGroupOf = (stops: RouteStop[], pointId: string): RouteStop | undefined => stops.find((stop) => !isSequencedStop(stop) && stop.pointIds.includes(pointId));
+
 /** Drops the given addresses from neutral groups. A group left empty is removed. */
 const withoutNeutralPoints = (stops: RouteStop[], taken: ReadonlySet<string>, keepStopId: string | null): RouteStop[] => {
   if (taken.size === 0) return stops;
@@ -279,8 +347,12 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
       const radiusMeters = state.config.autoRadiusMeters;
       const taken = sequencedPointIds(state.stops, action.stopId);
       const ignored = new Set(state.ignoredPointIds);
-      const inside = pointsWithinRadius(action.vehicleStop, state.points, radiusMeters).filter((point) => !taken.has(point.id) && !ignored.has(point.id));
-      const pointIds = sweepWithSense(action.vehicleStop, inside, false);
+      const known = indexPointsById(state.points);
+      const grouped = neutralGroupMemberIds(state.stops);
+      const inside = pointsWithinRadius(action.vehicleStop, state.points, radiusMeters).filter((point) => !taken.has(point.id) && !ignored.has(point.id) && !grouped.has(point.id));
+      const absorbedGroups = groupsWithIconInRadius(state.stops, action.vehicleStop, radiusMeters, action.stopId, taken, ignored, known);
+      const memberIds = [...inside.map((point) => point.id), ...memberIdsOf(absorbedGroups).filter((id) => !inside.some((point) => point.id === id))];
+      const pointIds = sweepWithSense(action.vehicleStop, draftPoints(state, memberIds), false);
       const draft: StopDraft = {
         stopId: action.stopId,
         seedPointId: pointIds[0] ?? "",
@@ -291,8 +363,9 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         reversed: false,
         parked: true,
         anchorLabel: action.anchorLabel,
+        absorbedGroups,
       };
-      return { ...state, stops: withoutNeutralPoints(state.stops, new Set(pointIds), action.stopId), draft };
+      return { ...state, draft };
     }
 
     case "SET_DRAFT_ANCHOR_LABEL": {
@@ -374,26 +447,35 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
 
       const assignedElsewhere = sequencedPointIds(state.stops, draft.stopId);
       const ignoredSet = new Set(state.ignoredPointIds);
-      const neutralIds = new Set<string>();
-      for (const stop of state.stops) {
-        if (stop.id === draft.stopId || isSequencedStop(stop)) continue;
-        for (const id of stop.pointIds) neutralIds.add(id);
-      }
+      const known = indexPointsById(state.points);
+      const grouped = draft.parked ? neutralGroupMemberIds(state.stops) : new Set<string>();
 
       let updatedPointIds = [...draft.pointIds];
 
       if (newRadius > oldRadius) {
         // Engloba novos candidatos livres dentro do raio expandido
-        const inNewRadius = pointsWithinRadius(center, state.points, newRadius).filter((p) => !assignedElsewhere.has(p.id) && !ignoredSet.has(p.id) && !updatedPointIds.includes(p.id));
+        const inNewRadius = pointsWithinRadius(center, state.points, newRadius).filter(
+          (p) => !assignedElsewhere.has(p.id) && !ignoredSet.has(p.id) && !updatedPointIds.includes(p.id) && !grouped.has(p.id)
+        );
         updatedPointIds = [...updatedPointIds, ...inNewRadius.map((p) => p.id)];
       } else if (newRadius < oldRadius) {
         // Ao reduzir o raio, remove os pontos que estavam no raio anterior mas ficaram além do novo raio.
         // A semente de uma parada nascida de endereço fica; na parada do carro, quem saiu do raio sai da parada.
+        // Membro de grupo fica enquanto o ícone do grupo continuar no círculo.
+        const coveredByGroup = absorbedMembersStillCovered(draft.absorbedGroups, center, newRadius);
+        const absorbedMemberIds = new Set((draft.absorbedGroups ?? []).flatMap((group) => group.pointIds));
         updatedPointIds = updatedPointIds.filter((id) => {
           if (!draft.parked && id === draft.seedPointId) return true;
+          if (draft.parked) {
+            const group = neutralGroupOf(state.stops, id);
+            if (group) return haversine(center, group.vehicleStop) <= newRadius;
+          }
+          if (coveredByGroup.has(id)) return true;
           const point = state.points.find((p) => p.id === id);
           if (!point) return false;
           const dist = haversine(center, point);
+          if (dist <= newRadius) return true;
+          if (absorbedMemberIds.has(id)) return false;
           if (dist > newRadius && dist <= oldRadius) {
             return false;
           }
@@ -401,9 +483,22 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         });
       }
 
-      // A group inside the circle is not a stop yet: its addresses join this one.
-      const groupedInside = pointsWithinRadius(center, state.points, newRadius).filter((p) => neutralIds.has(p.id) && !assignedElsewhere.has(p.id) && !ignoredSet.has(p.id) && !updatedPointIds.includes(p.id));
-      updatedPointIds = [...updatedPointIds, ...groupedInside.map((p) => p.id)];
+      // A group whose icon is inside the circle is not a stop yet: it joins whole.
+      const newlyAbsorbed = groupsWithIconInRadius(state.stops, center, newRadius, draft.stopId, assignedElsewhere, ignoredSet, known);
+      const absorbedGroups = mergeAbsorbedGroups(draft.absorbedGroups, newlyAbsorbed).filter((group) => haversine(center, group.vehicleStop) <= newRadius);
+      if (!draft.parked || newRadius > oldRadius) {
+        for (const id of memberIdsOf(newlyAbsorbed)) {
+          if (!updatedPointIds.includes(id)) updatedPointIds.push(id);
+        }
+      }
+      // Restore a dissolved group only when the circle grows back over its icon.
+      // Reapplying the same radius (the map does this on every draft change)
+      // must not put back an address the operator just unchecked.
+      if (newRadius > oldRadius) {
+        for (const id of absorbedMembersStillCovered(absorbedGroups, center, newRadius)) {
+          if (!assignedElsewhere.has(id) && !ignoredSet.has(id) && !updatedPointIds.includes(id)) updatedPointIds.push(id);
+        }
+      }
 
       const sameMembers = updatedPointIds.length === draft.pointIds.length && updatedPointIds.every((id) => draft.pointIds.includes(id));
       if (sameMembers && newRadius === oldRadius) return state;
@@ -414,11 +509,12 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
         radiusMeters: newRadius,
         pointIds: updatedPointIds,
         seedPointId,
+        absorbedGroups,
       };
 
       return {
         ...state,
-        stops: withoutNeutralPoints(state.stops, new Set(updatedPointIds), draft.stopId),
+        stops: draft.parked ? state.stops : withoutNeutralPoints(state.stops, new Set(updatedPointIds), draft.stopId),
         draft: resweepDraft(state, updatedDraft),
       };
     }
@@ -437,7 +533,7 @@ export const routeBuilderReducer = (state: RouteBuilderState, action: RouteBuild
        *  (RF-006.6 — the old "append when manual" branch died with manual order).
        *  A park draft has no seed until the first address is included. */
       const seedPointId = draft.seedPointId || point.id;
-      const stops = withoutNeutralPoints(state.stops, new Set([point.id]), draft.stopId);
+      const stops = draft.parked ? state.stops : withoutNeutralPoints(state.stops, new Set([point.id]), draft.stopId);
       return { ...state, stops, draft: resweepDraft(state, { ...draft, seedPointId, pointIds: [...draft.pointIds, point.id] }) };
     }
 
@@ -959,7 +1055,8 @@ export const draftCandidateIds = (state: RouteBuilderState): string[] => {
   if (!draft) return [];
   const inRadius = idsWithinDraftRadius(state);
   const taken = sequencedPointIds(state.stops, draft.stopId);
-  return state.points.filter((p) => inRadius.has(p.id) && !taken.has(p.id) && !draft.pointIds.includes(p.id)).map((p) => p.id);
+  const grouped = draft.parked ? neutralGroupMemberIds(state.stops) : new Set<string>();
+  return state.points.filter((p) => inRadius.has(p.id) && !taken.has(p.id) && !grouped.has(p.id) && !draft.pointIds.includes(p.id)).map((p) => p.id);
 };
 
 /** How far a chosen point can sit from the anchor before the soft warning (RN-17). */

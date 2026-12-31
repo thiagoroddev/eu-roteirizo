@@ -13,7 +13,11 @@ Em caso de dúvida ou necessidade de aprofundamento de contexto e alternativas c
 
 ## Diretrizes Vigentes
 
-Nenhuma diretriz com estado "aceita" vigente no momento.
+### DIR-ADR-014-01 · Laboratorio nao altera o produto
+- **ADR de origem**: `ADR-014`
+- **Alcance**: `laboratorio/routing-lab`
+- **Regra**: Não alterar custo, ranking, seleção, agrupamento ou motores do produto.
+- **Exceções**: Tarefa de produto no Meu roteiro com plano aprovado pelo mantenedor
 
 ## Decisões Legadas em Linguagem Natural
 
